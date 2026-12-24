@@ -1,0 +1,81 @@
+# BSP 九周冲刺计划 · Docker Compose 部署
+#
+# 首次使用：
+#   docker compose --profile setup run --rm --build setup   # 生成 .env（账号、密码哈希、会话密钥、域名）
+#   docker compose up -d --build                            # 启动 app + caddy（自动 HTTPS）
+#
+# 如果服务器上已经有 Caddy / Nginx：只启动 app 即可（docker compose up -d --build app），
+# app 只绑定宿主机 127.0.0.1:3000，供宿主机上的反向代理使用，不直接暴露公网。
+
+services:
+  app:
+    build: .
+    image: bsp-study-plan:latest
+    restart: unless-stopped
+    environment:
+      AUTH_USERNAME: ${AUTH_USERNAME:-admin}
+      AUTH_PASSWORD_HASH: ${AUTH_PASSWORD_HASH:-}
+      SESSION_SECRET: ${SESSION_SECRET:-}
+      SESSION_TTL_DAYS: ${SESSION_TTL_DAYS:-30}
+      # 容器前一定有一层反向代理（自带的 caddy 或宿主机上的 Caddy/Nginx）：
+      # 信任 X-Forwarded-* 头，HTTPS 请求自动给 Cookie 加 Secure
+      TRUST_PROXY: "1"
+      COOKIE_SECURE: "auto"
+      HOST: "0.0.0.0"
+      PORT: "3000"
+      DATA_DIR: "/data"
+    volumes:
+      - study_data:/data
+    ports:
+      # 只绑定宿主机回环地址：给宿主机上已有的 Caddy/Nginx 用；公网访问统一走 80/443
+      - "127.0.0.1:3000:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 5s
+      retries: 4
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      # DOMAIN 从项目目录的 .env 读取；留空时回退到 localhost（自签证书，仅本机测试）
+      DOMAIN: ${DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+  # 一次性初始化工具：docker compose --profile setup run --rm --build setup
+  # 把宿主机当前目录挂到 /host，脚本会在其中生成 .env。
+  # 默认以 root 写 .env 并 chown 给 HOST_UID:HOST_GID（未指定时保持 root 所有）；
+  # 非 root 用户（在 docker 组里）这样用：HOST_UID=$(id -u) HOST_GID=$(id -g) docker compose --profile setup run --rm --build setup
+  setup:
+    profiles: ["setup"]
+    build: .
+    image: bsp-study-plan:latest
+    user: "${HOST_UID:-0}:${HOST_GID:-0}"
+    environment:
+      HOST_UID: "${HOST_UID:-0}"
+      HOST_GID: "${HOST_GID:-0}"
+    entrypoint:
+      - sh
+      - -c
+      - 'node /host/scripts/setup.mjs; s=$$?; if [ $$s -eq 0 ] && [ -f /host/.env ]; then chown $${HOST_UID}:$${HOST_GID} /host/.env 2>/dev/null || true; fi; exit $$s'
+    volumes:
+      - ./:/host
+    stdin_open: true
+    tty: true
+
+volumes:
+  study_data:
+  caddy_data:
+  caddy_config:

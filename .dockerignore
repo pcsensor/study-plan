@@ -1,0 +1,17 @@
+# 不要把密钥或运行时数据打进镜像
+.env
+.env.*
+data/
+backup/
+node_modules/
+*.log
+
+# 与运行镜像无关的文件
+.git/
+.gitignore
+README.md
+docker-compose.yml
+Dockerfile
+.dockerignore
+Caddyfile
+deploy/

@@ -1,0 +1,9 @@
+# Caddy 会自动为 {$DOMAIN} 申请并续期 Let's Encrypt 证书，并把 HTTP 自动跳转到 HTTPS
+# （前提：域名 A/AAAA 记录已指向本机，且服务器放行 80 / 443 端口）。
+# DOMAIN 来自 .env（由 docker-compose.yml 传入）；未设置时回退到 localhost（自签证书，仅供本机测试）。
+{$DOMAIN:localhost} {
+	reverse_proxy app:3000 {
+		# 关闭响应缓冲，保证 /api/events 的 SSE 实时推送立即到达浏览器
+		flush_interval -1
+	}
+}

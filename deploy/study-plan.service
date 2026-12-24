@@ -1,0 +1,18 @@
+[Unit]
+Description=BSP Study Plan (login + cloud sync)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/study-plan
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=3
+Environment=NODE_ENV=production
+
+# 推荐：用专门的低权限用户运行，并保证它能读写项目目录下的 data/
+# User=studyplan
+# Group=studyplan
+
+[Install]
+WantedBy=multi-user.target

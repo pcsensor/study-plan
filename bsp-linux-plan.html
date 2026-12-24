@@ -1,0 +1,3061 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>BSP 九周冲刺计划</title>
+<meta name="description" content="面向春招的 BSP / Linux 驱动开发学习计划：把野火三套教程拆成 57 个学习日，含进度记录、教程拆解、取舍清单与项目交付。">
+<style>
+/* ============================================================
+   设计令牌 —— 主题：工程图纸 / 调试台
+   冷灰蓝底 + 墨绿信号色（青），琥珀色只用于春节/截止/选做
+   ============================================================ */
+:root{
+  --bg:#edf2f3; --bg-2:#e3eaec;
+  --surface:#ffffff; --surface-2:#f4f8f8; --surface-3:#eaf1f2;
+  --ink:#0f1f1e; --ink-2:#2c4244; --muted:#52696b;
+  --line:#d0dcde; --line-strong:#9ab1b4;
+  --accent:#0f5d68; --accent-fill:#0f5d68; --accent-ink:#093f47; --accent-soft:#d7ecee; --on-accent:#ffffff;
+  --amber:#93470a; --amber-ink:#7a3904; --amber-soft:#faeedc; --amber-line:#dcb482;
+  --good:#14643a; --good-soft:#dbf1e2;
+  --danger:#b3261e; --danger-soft:#fbe7e4; --danger-line:#e3a8a2;
+  --grid-line:rgba(15,93,104,.085);
+  --heat1:#d8ecee; --heat2:#a8d5da; --heat3:#59b0b9; --heat4:#0f5d68;
+  --heat1-ink:#0f1f1e; --heat2-ink:#0f1f1e; --heat3-ink:#04262a; --heat4-ink:#ffffff;
+  --shadow:0 1px 2px rgba(15,40,42,.05), 0 10px 28px -14px rgba(15,40,42,.22);
+  --font-sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:ui-monospace,"SF Mono","JetBrains Mono","Cascadia Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --font-num:"DIN Alternate","Bahnschrift","Avenir Next Condensed","Helvetica Neue",Arial,sans-serif;
+  --tb:58px;
+  --wrap:1200px;
+  --r:12px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1314; --bg-2:#0f1a1b;
+    --surface:#121d1f; --surface-2:#172528; --surface-3:#1c2d30;
+    --ink:#e6f0ef; --ink-2:#b9cbcc; --muted:#8aa1a3;
+    --line:#243638; --line-strong:#3c5659;
+    --accent:#5ec8d1; --accent-fill:#0e6b76; --accent-ink:#a9e9ee; --accent-soft:#10343a; --on-accent:#ffffff;
+    --amber:#e8a55d; --amber-ink:#f3c58e; --amber-soft:#33250f; --amber-line:#5c4322;
+    --good:#6fd99b; --good-soft:#12301f;
+    --danger:#ff9a8f; --danger-soft:#3a1714; --danger-line:#6b2f2a;
+    --grid-line:rgba(94,200,209,.07);
+    --heat1:#123034; --heat2:#174349; --heat3:#1f6870; --heat4:#5ec8d1;
+    --heat1-ink:#d7e9e9; --heat2-ink:#d7e9e9; --heat3-ink:#ecfafa; --heat4-ink:#04262b;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 28px -14px rgba(0,0,0,.6);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1314; --bg-2:#0f1a1b;
+  --surface:#121d1f; --surface-2:#172528; --surface-3:#1c2d30;
+  --ink:#e6f0ef; --ink-2:#b9cbcc; --muted:#8aa1a3;
+  --line:#243638; --line-strong:#3c5659;
+  --accent:#5ec8d1; --accent-fill:#0e6b76; --accent-ink:#a9e9ee; --accent-soft:#10343a; --on-accent:#ffffff;
+  --amber:#e8a55d; --amber-ink:#f3c58e; --amber-soft:#33250f; --amber-line:#5c4322;
+  --good:#6fd99b; --good-soft:#12301f;
+  --danger:#ff9a8f; --danger-soft:#3a1714; --danger-line:#6b2f2a;
+  --grid-line:rgba(94,200,209,.07);
+  --heat1:#123034; --heat2:#174349; --heat3:#1f6870; --heat4:#5ec8d1;
+  --heat1-ink:#d7e9e9; --heat2-ink:#d7e9e9; --heat3-ink:#ecfafa; --heat4-ink:#04262b;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 28px -14px rgba(0,0,0,.6);
+  color-scheme:dark;
+}
+
+/* ---------- 基础 ---------- */
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:var(--font-sans); font-size:16px; line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));
+  text-rendering:optimizeLegibility; -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+h1,h2,h3,h4,p,ul,ol,figure{margin:0}
+ul{padding:0;list-style:none}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:var(--wrap);margin-inline:auto}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:16px;top:-60px;z-index:100;background:var(--accent-fill);color:var(--on-accent);padding:8px 14px;border-radius:8px;text-decoration:none;transition:top .2s}
+.skip:focus{top:8px}
+[hidden]{display:none!important}
+
+/* ---------- 顶栏 ---------- */
+.topbar{
+  position:sticky; top:env(safe-area-inset-top,0px); z-index:30;
+  background:color-mix(in srgb,var(--bg) 88%,transparent);
+  -webkit-backdrop-filter:saturate(1.4) blur(12px); backdrop-filter:saturate(1.4) blur(12px);
+  border-bottom:1px solid var(--line);
+}
+@supports not (background:color-mix(in srgb,red,blue)){ .topbar{background:var(--bg)} }
+.topbar-inner{max-width:var(--wrap);margin-inline:auto;display:flex;align-items:center;gap:14px;min-height:var(--tb);padding-block:8px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);flex:none}
+.brand-mark{font-family:var(--font-mono);font-size:12px;font-weight:700;letter-spacing:.06em;background:var(--ink);color:var(--bg);padding:4px 7px;border-radius:5px}
+.brand-name{font-size:14.5px;font-weight:700;letter-spacing:.01em}
+.nav{display:flex;gap:2px;flex:1 1 320px;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:none;font-size:13.5px;color:var(--ink-2);text-decoration:none;padding:5px 10px;border-radius:6px;white-space:nowrap;transition:background .15s,color .15s}
+.nav a:hover{background:var(--surface-2);color:var(--ink)}
+.nav a.active{background:var(--accent-soft);color:var(--accent-ink);font-weight:700}
+.topbar-tools{display:flex;align-items:center;gap:10px;margin-left:auto;flex:none}
+.top-progress{display:flex;align-items:center;gap:8px}
+.top-progress-pct{font-family:var(--font-mono);font-size:12.5px;font-weight:700;color:var(--accent-ink);min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+.top-progress-track{width:76px;height:6px;border-radius:3px;background:var(--surface-3);overflow:hidden;border:1px solid var(--line)}
+.top-progress-track i{display:block;height:100%;width:0%;background:var(--accent-fill);border-radius:3px;transition:width .45s cubic-bezier(.2,.7,.2,1)}
+.icon-btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);cursor:pointer;font-size:12.5px;font-weight:600;color:var(--ink-2);transition:border-color .15s,background .15s}
+.icon-btn:hover{border-color:var(--accent);color:var(--ink)}
+.icon-btn svg{width:15px;height:15px;flex:none}
+.icon-btn[disabled]{opacity:.5;cursor:not-allowed}
+.sync-pill{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:12.5px;font-weight:600;color:var(--ink-2);white-space:nowrap;user-select:none;flex:none}
+.sync-pill .sync-dot{width:7px;height:7px;border-radius:50%;background:var(--muted);flex:none}
+.sync-pill[data-state="synced"] .sync-dot{background:var(--good)}
+.sync-pill[data-state="syncing"] .sync-dot{background:var(--amber);animation:syncPulse 1s ease-in-out infinite}
+.sync-pill[data-state="offline"]{color:var(--danger);border-color:var(--danger-line);background:var(--danger-soft)}
+.sync-pill[data-state="offline"] .sync-dot{background:var(--danger)}
+@keyframes syncPulse{0%,100%{opacity:1}50%{opacity:.25}}
+.warn-strip .btn{margin-left:8px}
+
+/* ---------- Hero ---------- */
+.hero{
+  position:relative; overflow:hidden;
+  border-bottom:1px solid var(--line);
+  background-color:var(--bg);
+  background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);
+  background-size:28px 28px;
+  background-position:center top;
+}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 0%,transparent 40%,var(--bg) 100%)}
+.hero-inner{position:relative;z-index:1;max-width:var(--wrap);margin-inline:auto;padding-block:56px 40px;display:grid;gap:26px}
+.hero-kicker{display:inline-flex;align-items:center;gap:10px;font-family:var(--font-mono);font-size:13px;color:var(--accent-ink);letter-spacing:.02em}
+.hero-kicker::before{content:"";width:9px;height:9px;background:var(--accent-fill);border-radius:2px;flex:none}
+.hero h1{font-size:clamp(38px,6.4vw,72px);line-height:1.06;font-weight:800;letter-spacing:-.015em;text-wrap:balance;max-width:15em}
+.hero-lede{font-size:clamp(15.5px,1.5vw,18px);line-height:1.75;color:var(--ink-2);max-width:64ch}
+.hero-facts{display:flex;flex-wrap:wrap;gap:8px}
+.fact{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--ink-2);background:var(--surface);border:1px solid var(--line-strong);border-radius:6px;padding:5px 10px}
+.fact b{font-weight:700;color:var(--ink)}
+.fact .dot{width:6px;height:6px;border-radius:50%;background:var(--accent-fill);flex:none}
+.fact.is-amber .dot{background:var(--amber)}
+.readout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.readout-cell{padding:16px 18px 15px;border-left:1px solid var(--line);min-width:0;display:flex;flex-direction:column;gap:4px}
+.readout-cell:first-child{border-left:0;flex-direction:row;align-items:center;gap:14px}
+.readout-label{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.06em;color:var(--muted);font-weight:600}
+.readout-value{font-family:var(--font-num);font-size:clamp(28px,3.4vw,40px);line-height:1;font-weight:700;letter-spacing:.01em;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:4px}
+.readout-value small{font-family:var(--font-sans);font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0}
+.readout-sub{font-size:12.5px;color:var(--muted);line-height:1.45}
+.ring{width:58px;height:58px;flex:none;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:7}
+.ring .ring-track{stroke:var(--surface-3)}
+.ring .ring-fill{stroke:var(--accent-fill);stroke-linecap:round;transition:stroke-dashoffset .6s cubic-bezier(.2,.7,.2,1)}
+
+/* ---------- 区块 ---------- */
+.section{padding-block:52px 8px;scroll-margin-top:calc(var(--tb) + 12px)}
+.section + .section{padding-top:56px}
+.sec-head{display:grid;gap:10px;margin-bottom:24px;max-width:78ch}
+.sec-head h2{font-size:clamp(25px,3vw,34px);line-height:1.2;font-weight:800;letter-spacing:-.01em;text-wrap:balance;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.sec-tag{font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--accent-ink);background:var(--accent-soft);border-radius:5px;padding:3px 8px;letter-spacing:.04em;transform:translateY(-2px)}
+.sec-desc{color:var(--ink-2);font-size:15.5px;line-height:1.75}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+
+/* ---------- 按钮 ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13.5px;font-weight:600;line-height:1.3;padding:8px 13px;border-radius:8px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);cursor:pointer;text-decoration:none;transition:border-color .15s,background .15s,color .15s,transform .1s;white-space:nowrap}
+.btn:hover{border-color:var(--accent);color:var(--ink)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent-fill);border-color:transparent;color:var(--on-accent)}
+.btn.primary:hover{filter:brightness(1.08);color:var(--on-accent)}
+.btn.ghost{background:transparent;border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--accent)}
+.btn.small{padding:5px 10px;font-size:12.5px;border-radius:7px}
+.btn.danger{color:var(--danger);border-color:var(--danger-line);background:transparent}
+.btn.danger:hover{border-color:var(--danger);background:var(--danger-soft)}
+.btn.danger.armed{background:var(--danger);color:var(--bg);border-color:var(--danger)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* ---------- 徽标 ---------- */
+.badge{display:inline-flex;align-items:center;font-size:12px;font-weight:700;line-height:1.4;padding:2px 8px;border-radius:5px;border:1px solid transparent;white-space:nowrap;letter-spacing:.02em}
+.b-core{color:var(--accent-ink);background:var(--accent-soft)}
+.b-opt{color:var(--amber-ink);background:var(--amber-soft)}
+.b-skim{color:var(--ink-2);background:transparent;border-color:var(--line-strong)}
+.b-skip{color:var(--muted);background:transparent;border-color:var(--line);text-decoration:line-through;text-decoration-thickness:1px}
+.legend-inline{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:13px;color:var(--ink-2)}
+.legend-inline span{display:inline-flex;align-items:center;gap:6px}
+
+/* ---------- 总览 ---------- */
+.overview-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.card-pad{padding:20px 22px}
+.card-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.card-title h3{font-size:17px;font-weight:750;line-height:1.3}
+.card-title .hint{font-size:12.5px;color:var(--muted)}
+.cal{display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr));gap:5px}
+.cal-wd{font-family:var(--font-mono);font-size:11px;color:var(--muted);text-align:center;padding-bottom:2px}
+.cal-wk{font-family:var(--font-mono);font-size:11px;color:var(--muted);display:flex;align-items:center;white-space:nowrap}
+.cal-cell{position:relative;aspect-ratio:1/1;min-height:34px;border-radius:7px;border:1px solid var(--line);background:var(--surface-2);padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.1;color:var(--muted);cursor:default;overflow:hidden;transition:transform .12s,box-shadow .12s}
+button.cal-cell{cursor:pointer}
+button.cal-cell:hover{transform:translateY(-1px);box-shadow:0 0 0 1px var(--accent),0 6px 14px -8px rgba(0,0,0,.35)}
+.cal-cell .c-d{font-family:var(--font-mono);font-size:11px;font-weight:600}
+.cal-cell .c-n{font-family:var(--font-mono);font-size:10px;opacity:.85}
+.cal-cell.blank{background:transparent;border-color:transparent}
+.cal-cell.heat0{background:var(--surface-2);color:var(--muted)}
+.cal-cell.heat1{background:var(--heat1);color:var(--heat1-ink);border-color:transparent}
+.cal-cell.heat2{background:var(--heat2);color:var(--heat2-ink);border-color:transparent}
+.cal-cell.heat3{background:var(--heat3);color:var(--heat3-ink);border-color:transparent}
+.cal-cell.heat4{background:var(--heat4);color:var(--heat4-ink);border-color:transparent}
+.cal-cell.rest{background:repeating-linear-gradient(135deg,var(--amber-soft) 0 5px,var(--surface) 5px 10px);color:var(--amber-ink);border-color:var(--amber-line);cursor:default}
+.cal-cell.today{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
+.cal-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;font-size:12.5px;color:var(--ink-2)}
+.cal-legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:4px;border:1px solid var(--line);flex:none;display:inline-block}
+.sw.h0{background:var(--surface-2)} .sw.h1{background:var(--heat1)} .sw.h2{background:var(--heat2)} .sw.h3{background:var(--heat3)} .sw.h4{background:var(--heat4)}
+.sw.rest{background:repeating-linear-gradient(135deg,var(--amber-soft) 0 3px,var(--surface) 3px 6px);border-color:var(--amber-line)}
+.sw.today{background:transparent;box-shadow:inset 0 0 0 2px var(--accent)}
+.next-card{margin-top:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line)}
+.next-card .k{font-family:var(--font-mono);font-size:11.5px;color:var(--muted);letter-spacing:.05em;display:block}
+.next-card .v{font-size:14.5px;font-weight:700}
+.phase-progress{display:grid;gap:12px}
+.pp-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:10px;align-items:center}
+.pp-code{font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);border-radius:5px;text-align:center;padding:3px 0}
+.pp-main{min-width:0}
+.pp-name{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:650;margin-bottom:5px}
+.pp-name span:last-child{font-family:var(--font-mono);font-weight:600;font-size:12px;color:var(--muted);white-space:nowrap}
+.bar{height:7px;border-radius:4px;background:var(--surface-3);overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;width:0;background:var(--accent-fill);border-radius:4px;transition:width .5s cubic-bezier(.2,.7,.2,1)}
+.pp-days{font-family:var(--font-mono);font-size:11.5px;color:var(--muted);white-space:nowrap}
+.data-actions{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.data-actions .note{font-size:12.5px;color:var(--muted);margin-left:4px}
+
+/* ---------- 路线图 / 甘特 ---------- */
+.gantt-scroll{overflow-x:auto;padding-bottom:6px}
+.gantt{min-width:820px;position:relative}
+.gantt-months{position:relative;height:22px;margin-left:150px;margin-bottom:6px}
+.gantt-months span{position:absolute;top:0;font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--ink-2);border-left:2px solid var(--line-strong);padding-left:6px;white-space:nowrap}
+.gantt-body{position:relative}
+.gantt-row{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;height:36px}
+.gantt-label{display:flex;align-items:center;gap:8px;padding-right:10px;min-width:0}
+.gantt-label .gl-code{font-family:var(--font-mono);font-size:11.5px;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);border-radius:4px;padding:1px 6px;flex:none}
+.gantt-label .gl-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gantt-track{position:relative;height:24px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line)}
+.gantt-bar{position:absolute;top:2px;bottom:2px;border-radius:5px;background:var(--accent-fill);color:var(--on-accent);font-size:11.5px;font-weight:700;display:flex;align-items:center;padding:0 8px;overflow:hidden;white-space:nowrap;min-width:8px;cursor:default;transition:filter .15s}
+.gantt-bar:hover{filter:brightness(1.12)}
+.gantt-bar.is-rest{background:repeating-linear-gradient(135deg,var(--amber-soft) 0 5px,var(--surface) 5px 10px);color:var(--amber-ink);border:1px dashed var(--amber-line)}
+.gantt-bar.is-now{background:var(--accent-fill);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
+.gantt-now{position:absolute;top:-22px;bottom:0;width:0;border-left:2px dashed var(--amber);pointer-events:none;z-index:2}
+.gantt-now span{position:absolute;top:-2px;left:4px;font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--amber-ink);background:var(--amber-soft);padding:1px 5px;border-radius:4px;white-space:nowrap}
+.gantt-axis{position:relative;height:24px;margin-left:150px;margin-top:4px}
+.gantt-axis span{position:absolute;top:4px;font-family:var(--font-mono);font-size:11px;color:var(--muted);transform:translateX(-50%);white-space:nowrap}
+.gantt-axis span:first-child{transform:none}
+.gantt-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--ink-2);margin-bottom:12px}
+.gantt-legend span{display:inline-flex;align-items:center;gap:6px}
+.lg-bar{width:22px;height:10px;border-radius:3px;background:var(--accent-fill);display:inline-block}
+.lg-rest{width:22px;height:10px;border-radius:3px;border:1px dashed var(--amber-line);background:repeating-linear-gradient(135deg,var(--amber-soft) 0 3px,var(--surface) 3px 6px);display:inline-block}
+.lg-now{width:0;height:14px;border-left:2px dashed var(--amber);display:inline-block}
+.phase-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-top:20px}
+.phase-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px 16px;display:flex;flex-direction:column;gap:10px;min-width:0;transition:border-color .15s,box-shadow .15s}
+.phase-card:hover{border-color:var(--line-strong);box-shadow:var(--shadow)}
+.pc-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pc-code{font-family:var(--font-mono);font-size:12px;font-weight:700;background:var(--ink);color:var(--bg);padding:2px 7px;border-radius:5px}
+.pc-date{font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+.pc-badge{margin-left:auto}
+.phase-card h3{font-size:18px;font-weight:750;line-height:1.3}
+.pc-goal{font-size:14px;color:var(--ink-2);line-height:1.65}
+.pc-out{font-size:13.5px;color:var(--ink-2);line-height:1.6;padding-left:16px;position:relative}
+.pc-out::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;background:var(--amber);border-radius:1px}
+.pc-ref{font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+.pc-foot{margin-top:auto;display:flex;align-items:center;gap:10px;padding-top:6px}
+.pc-foot .bar{flex:1}
+.pc-foot .num{font-family:var(--font-mono);font-size:12px;color:var(--muted);white-space:nowrap}
+
+/* ---------- 教程拆解 ---------- */
+.book{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:18px;overflow:hidden}
+.book-head{padding:20px 22px 14px;display:grid;gap:8px;border-bottom:1px solid var(--line);background:var(--surface-2)}
+.book-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.book-code{font-family:var(--font-mono);font-size:11.5px;font-weight:700;letter-spacing:.05em;color:var(--on-accent);background:var(--accent-fill);padding:2px 7px;border-radius:5px}
+.book-head h3{font-size:21px;font-weight:800;line-height:1.3;letter-spacing:-.005em}
+.book-note{font-size:14px;color:var(--ink-2);line-height:1.7;max-width:82ch}
+.book-stats{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--ink-2);align-items:center}
+.book-link{font-size:13px;white-space:nowrap}
+.table-scroll{overflow-x:auto}
+table.chap{width:100%;border-collapse:collapse;min-width:680px}
+table.chap th{font-family:var(--font-mono);font-size:11.5px;font-weight:600;letter-spacing:.05em;color:var(--muted);text-align:left;padding:9px 12px;border-bottom:1px solid var(--line-strong);white-space:nowrap}
+table.chap td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px;line-height:1.6}
+table.chap tr:last-child td{border-bottom:0}
+.chap-no{font-family:var(--font-mono);font-size:12px;color:var(--muted);width:40px;white-space:nowrap}
+.chap-t{font-weight:650;color:var(--ink);min-width:150px}
+.chap-d{color:var(--ink-2);font-size:13.5px;min-width:220px}
+.chap-k{white-space:nowrap;width:64px}
+.chap-days{font-family:var(--font-mono);font-size:12px;color:var(--accent-ink);white-space:nowrap;width:86px}
+tr.grp td{background:var(--surface-2);font-weight:750;font-size:13px;color:var(--ink);padding:7px 12px;letter-spacing:.02em}
+tr.row-skip td{color:var(--muted)}
+tr.row-skip .chap-t{font-weight:500;color:var(--muted)}
+
+/* ---------- 取舍清单 ---------- */
+.trade-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.trade-col{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
+.trade-col h3{font-size:16.5px;font-weight:750;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.trade-col .tc-sub{font-size:13px;color:var(--muted);margin-bottom:10px}
+.trade-col li{position:relative;padding:6px 0 6px 16px;font-size:14px;line-height:1.6;color:var(--ink-2);border-top:1px dashed var(--line)}
+.trade-col li:first-child{border-top:0}
+.trade-col li::before{content:"";position:absolute;left:2px;top:1.02em;width:6px;height:6px;border-radius:1px;background:var(--line-strong)}
+.trade-col.t-core li::before{background:var(--accent-fill)}
+.trade-col.t-opt li::before{background:var(--amber)}
+.trade-col li b{color:var(--ink);font-weight:650}
+.trade-note{margin-top:14px;padding:14px 18px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);font-size:14px;color:var(--ink-2);line-height:1.75}
+.trade-note b{color:var(--ink)}
+.trade-note + .trade-note{margin-top:10px}
+
+/* ---------- 每日任务 ---------- */
+.toolbar{display:grid;gap:10px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:16px}
+.toolbar-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.search{flex:1 1 200px;min-width:0;max-width:320px;position:relative}
+.search input{width:100%;height:36px;padding:0 12px 0 32px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface-2);color:var(--ink);font-size:13.5px}
+.search input::placeholder{color:var(--muted)}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px;flex:1 1 240px;min-width:0}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink-2);border-radius:7px;padding:5px 10px;font-size:12.5px;font-weight:650;cursor:pointer;font-family:var(--font-mono);white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+select.sel{height:36px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface-2);padding:0 8px;font-size:13px;color:var(--ink)}
+.tb-count{font-size:13px;color:var(--muted);margin-right:auto}
+.phase-block{margin-top:26px}
+.phase-block:first-child{margin-top:6px}
+.pb-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;padding:0 2px}
+.pb-head .pb-code{font-family:var(--font-mono);font-size:12px;font-weight:700;background:var(--ink);color:var(--bg);padding:2px 7px;border-radius:5px}
+.pb-head h3{font-size:18px;font-weight:750}
+.pb-head .pb-range{font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+.pb-head .pb-prog{margin-left:auto;font-family:var(--font-mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.rest-banner{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:10px;border:1px dashed var(--amber-line);background:var(--amber-soft);color:var(--amber-ink);font-size:14px;line-height:1.65}
+.rest-banner b{display:block;font-size:14.5px;margin-bottom:2px}
+.rest-banner .rb-date{font-family:var(--font-mono);font-size:12px;white-space:nowrap;padding-top:2px}
+.day{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin-bottom:8px;overflow:hidden;transition:border-color .15s,box-shadow .15s;scroll-margin-top:96px}
+.day.is-today{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.day.open{border-color:var(--line-strong);box-shadow:var(--shadow)}
+.day.is-today.open{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),var(--shadow)}
+.day-head{display:grid;grid-template-columns:auto 50px minmax(0,1fr) auto auto;gap:12px;align-items:center;width:100%;padding:11px 14px;background:none;border:0;cursor:pointer;text-align:left;color:inherit}
+.day-head:hover{background:var(--surface-2)}
+.day-no{font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);border-radius:5px;padding:2px 6px;white-space:nowrap}
+.day-date{display:flex;flex-direction:column;line-height:1.2}
+.day-date b{font-family:var(--font-mono);font-size:13.5px;font-weight:700}
+.day-date span{font-size:11.5px;color:var(--muted)}
+.day-title{font-size:15.5px;font-weight:650;line-height:1.4;min-width:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tag-today{font-size:11px;font-weight:700;color:var(--on-accent);background:var(--accent-fill);border-radius:4px;padding:1px 6px;white-space:nowrap}
+.tag-rest-mini{font-size:11px;font-weight:700;color:var(--amber-ink);background:var(--amber-soft);border-radius:4px;padding:1px 6px;white-space:nowrap}
+.day-status{font-family:var(--font-mono);font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:5px;border:1px solid var(--line-strong);color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.day-status[data-s="doing"]{color:var(--amber-ink);background:var(--amber-soft);border-color:transparent}
+.day-status[data-s="done"]{color:var(--accent-ink);background:var(--accent-soft);border-color:transparent}
+.day-chev{width:18px;height:18px;color:var(--muted);transition:transform .22s;flex:none}
+.day.open .day-chev{transform:rotate(180deg)}
+.day-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .26s cubic-bezier(.2,.7,.2,1)}
+.day.open .day-body{grid-template-rows:1fr}
+.day-body-in{overflow:hidden;min-height:0}
+.day-body-pad{padding:2px 16px 16px;border-top:1px solid var(--line);margin-top:0;padding-top:14px}
+.day-focus{font-size:14px;color:var(--ink-2);line-height:1.7;padding:4px 0 4px 12px;border-left:3px solid var(--line-strong);margin-bottom:12px;max-width:80ch}
+.grp{margin-top:12px}
+.grp-h{display:flex;align-items:center;gap:7px;font-family:var(--font-mono);font-size:11.5px;font-weight:700;letter-spacing:.05em;color:var(--muted);margin-bottom:4px}
+.grp-h .g-ico{width:16px;height:16px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:10px;font-weight:700;flex:none}
+.g-learn .g-ico{background:var(--accent-soft);color:var(--accent-ink)}
+.g-do .g-ico{background:var(--surface-3);color:var(--ink)}
+.g-out .g-ico{background:var(--amber-soft);color:var(--amber-ink)}
+.g-ask .g-ico{background:var(--surface-3);color:var(--amber-ink)}
+.grp ul{display:grid;gap:1px}
+.task{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border-radius:7px;cursor:pointer;font-size:14.5px;line-height:1.62;transition:background .12s}
+.task:hover{background:var(--surface-2)}
+.task input{appearance:none;-webkit-appearance:none;width:18px;height:18px;flex:none;margin:3px 0 0;border:1.5px solid var(--line-strong);border-radius:5px;background:var(--surface);cursor:pointer;position:relative;transition:background .15s,border-color .15s,transform .1s}
+.task input:hover{border-color:var(--accent)}
+.task input:checked{background:var(--accent-fill);border-color:var(--accent-fill)}
+.task input:checked::after{content:"";position:absolute;left:4.5px;top:1px;width:5px;height:10px;border:solid var(--on-accent);border-width:0 2.2px 2.2px 0;transform:rotate(42deg)}
+.task input:active{transform:scale(.92)}
+.task .t-txt{min-width:0;overflow-wrap:anywhere}
+.task input:checked + .t-txt{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line-strong)}
+.grp-out{background:var(--surface-2);border:1px dashed var(--line-strong);border-radius:9px;padding:8px 10px 10px}
+.grp-out .grp-h{margin-bottom:2px;padding-left:2px}
+.grp-ask .task{font-size:14px}
+.grp-ask .t-txt{color:var(--ink-2)}
+.day-log{margin-top:16px;padding:12px 14px;border-radius:9px;background:var(--surface-2);border:1px solid var(--line);display:grid;gap:10px}
+.log-row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.log-field{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--ink-2)}
+.log-field input[type="number"]{width:70px;height:32px;padding:0 8px;border:1px solid var(--line-strong);border-radius:7px;background:var(--surface);font-family:var(--font-mono);font-size:13px;font-variant-numeric:tabular-nums}
+.conf{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2);border:0;padding:0;margin:0}
+.conf-seg{display:inline-flex}
+.conf-seg input{position:absolute;opacity:0;width:1px;height:1px}
+.conf-seg label{display:inline-flex;align-items:center;justify-content:center;width:30px;height:32px;border:1px solid var(--line-strong);border-right-width:0;background:var(--surface);font-family:var(--font-mono);font-size:12.5px;font-weight:700;color:var(--ink-2);cursor:pointer;transition:background .12s,color .12s}
+.conf-seg label:first-of-type{border-radius:7px 0 0 7px}
+.conf-seg label:last-of-type{border-right-width:1px;border-radius:0 7px 7px 0}
+.conf-seg input:checked + label{background:var(--accent-fill);color:var(--on-accent);border-color:var(--accent-fill)}
+.conf-seg input:focus-visible + label{outline:2px solid var(--accent);outline-offset:-2px;position:relative;z-index:1}
+.log-note{width:100%;min-height:58px;resize:vertical;padding:8px 10px;border:1px solid var(--line-strong);border-radius:7px;background:var(--surface);font-size:13.5px;line-height:1.6}
+.log-note::placeholder{color:var(--muted)}
+.log-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.log-saved{font-family:var(--font-mono);font-size:11.5px;color:var(--muted);margin-left:auto}
+.log-saved.ok{color:var(--good)}
+.no-result{padding:28px 16px;text-align:center;color:var(--muted);font-size:14px;border:1px dashed var(--line-strong);border-radius:10px}
+
+/* ---------- 项目 ---------- */
+.proj-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+.diagram-scroll{overflow-x:auto;padding:6px 2px 2px}
+.diagram-scroll svg{display:block;width:100%;min-width:720px;height:auto}
+.dg-band{fill:var(--surface-2);stroke:var(--line-strong);stroke-width:1.2}
+.dg-band-k{fill:var(--surface);stroke:var(--accent);stroke-width:1.4}
+.dg-title{fill:var(--ink);font-family:var(--font-sans);font-size:15px;font-weight:750}
+.dg-sub{fill:var(--ink-2);font-family:var(--font-sans);font-size:12.5px}
+.dg-label{fill:var(--muted);font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:.04em}
+.dg-chip{fill:var(--accent-soft)}
+.dg-chip-t{fill:var(--accent-ink);font-family:var(--font-sans);font-size:12.5px;font-weight:650}
+.dg-chip-a{fill:var(--amber-soft)}
+.dg-chip-at{fill:var(--amber-ink);font-family:var(--font-sans);font-size:12.5px;font-weight:650}
+.dg-flow{stroke:var(--line-strong);stroke-width:1.6;fill:none}
+.dg-flow-k{stroke:var(--accent);stroke-width:1.8;fill:none}
+.dg-note{fill:var(--muted);font-family:var(--font-mono);font-size:11px}
+.deliver-list{display:grid;gap:8px}
+.deliver{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 12px;border-radius:9px;background:var(--surface-2);border:1px solid var(--line)}
+.deliver .d-n{font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);border-radius:5px;text-align:center;padding:1px 0;margin-top:1px}
+.deliver .d-t{font-size:14px;font-weight:650;line-height:1.5}
+.deliver .d-d{font-size:13px;color:var(--ink-2);line-height:1.6}
+.deliver .d-day{font-family:var(--font-mono);font-size:11.5px;color:var(--muted);white-space:nowrap;margin-top:2px}
+table.buy{width:100%;border-collapse:collapse;min-width:560px}
+table.buy th{font-family:var(--font-mono);font-size:11.5px;font-weight:600;letter-spacing:.05em;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line-strong)}
+table.buy td{padding:8px 10px;border-bottom:1px solid var(--line);font-size:13.5px;vertical-align:top;line-height:1.55}
+table.buy tr:last-child td{border-bottom:0}
+.must{font-weight:700;color:var(--accent-ink)}
+.opt-t{color:var(--amber-ink);font-weight:600}
+.star-box{margin-top:16px;padding:16px 18px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);font-size:14px;line-height:1.75;color:var(--ink-2)}
+.star-box b{color:var(--ink)}
+.star-box li{padding-left:16px;position:relative}
+.star-box li::before{content:"";position:absolute;left:2px;top:.72em;width:6px;height:6px;background:var(--accent-fill);border-radius:1px}
+
+/* ---------- 冲刺 / 说明 ---------- */
+.sprint-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.sprint-card{padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.sprint-card h3{font-size:15.5px;font-weight:750;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.sprint-card h3 .n{font-family:var(--font-mono);font-size:11.5px;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);border-radius:4px;padding:1px 6px}
+.sprint-card li{font-size:13.5px;color:var(--ink-2);line-height:1.6;padding:3px 0 3px 14px;position:relative}
+.sprint-card li::before{content:"";position:absolute;left:1px;top:.86em;width:5px;height:5px;border-radius:50%;background:var(--line-strong)}
+.usage-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.usage-card{padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.usage-card h3{font-size:15.5px;font-weight:750;margin-bottom:6px}
+.usage-card p,.usage-card li{font-size:14px;color:var(--ink-2);line-height:1.7}
+.usage-card ol{padding-left:1.2em;margin:0}
+.usage-card li{padding:2px 0}
+.warn-strip{margin-top:14px;padding:12px 16px;border-radius:10px;background:var(--amber-soft);color:var(--amber-ink);border:1px solid var(--amber-line);font-size:13.5px;line-height:1.65;display:none}
+.warn-strip.show{display:block}
+footer{margin-top:56px;padding:22px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px;line-height:1.7}
+
+/* ---------- Toast ---------- */
+.toast{position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom,0px));transform:translate(-50%,14px);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:9px;font-size:13.5px;font-weight:600;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:1020px){
+  .overview-grid,.proj-grid{grid-template-columns:minmax(0,1fr)}
+  .trade-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:820px){
+  :root{--tb:auto}
+  .topbar-inner{padding-block:8px}
+  .brand-name{display:none}
+  .nav{order:3;flex-basis:100%;padding-bottom:2px}
+  .top-progress-track{width:56px}
+  .hero-inner{padding-block:40px 30px}
+  .readout{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .readout-cell:nth-child(3){border-left:0}
+  .readout-cell:nth-child(n+3){border-top:1px solid var(--line)}
+  .readout-cell:first-child{grid-column:auto}
+  .section{padding-block:40px 6px;scroll-margin-top:116px}
+  .day{scroll-margin-top:128px}
+  .card-pad{padding:16px 16px}
+  .book-head{padding:16px 16px 12px}
+}
+@media (max-width:640px){
+  .day-head{grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"no date status chev" "title title title title";gap:6px 10px;padding:11px 12px}
+  .day-no{grid-area:no}
+  .day-date{grid-area:date;flex-direction:row;align-items:baseline;gap:6px}
+  .day-title{grid-area:title;font-size:15px;padding-top:2px}
+  .day-status{grid-area:status}
+  .day-chev{grid-area:chev}
+  .day-body-pad{padding:12px 12px 14px}
+  .cal{grid-template-columns:34px repeat(7,minmax(0,1fr));gap:4px}
+  .cal-cell{min-height:0;border-radius:6px}
+  .cal-cell .c-n{display:none}
+  .toast{font-size:13px}
+  .sync-pill{padding:0;width:34px;justify-content:center}
+  .sync-pill #syncText{display:none}
+  .phase-card{padding:16px}
+  .toolbar{padding:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition-duration:.001ms !important;animation-duration:.001ms !important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#overview">跳到主要内容</a>
+
+<header class="topbar" id="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#overview" aria-label="BSP 九周冲刺计划，回到顶部">
+      <span class="brand-mark">BSP</span><span class="brand-name">九周冲刺计划</span>
+    </a>
+    <nav class="nav" id="nav" aria-label="章节导航">
+      <a href="#overview" data-sec="overview">总览</a>
+      <a href="#roadmap" data-sec="roadmap">路线图</a>
+      <a href="#books" data-sec="books">教程拆解</a>
+      <a href="#tradeoffs" data-sec="tradeoffs">取舍</a>
+      <a href="#schedule" data-sec="schedule">每日任务</a>
+      <a href="#project" data-sec="project">项目</a>
+      <a href="#sprint" data-sec="sprint">冲刺</a>
+      <a href="#usage" data-sec="usage">说明</a>
+    </nav>
+    <div class="topbar-tools">
+      <div class="top-progress" aria-label="总体进度">
+        <span class="top-progress-pct" id="topPct">0%</span>
+        <span class="top-progress-track" aria-hidden="true"><i id="topBar"></i></span>
+      </div>
+      <span class="sync-pill" id="syncPill" data-state="syncing" role="status" aria-live="polite" title="同步状态：连接中">
+        <i class="sync-dot" aria-hidden="true"></i><span id="syncText">同步中…</span>
+      </span>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="切换配色主题">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <span id="themeLabel">自动</span>
+      </button>
+      <button class="icon-btn" id="logoutBtn" type="button" aria-label="退出登录" title="退出登录">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+        <span>退出</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ================= HERO ================= -->
+  <section class="hero" id="hero">
+    <div class="hero-inner">
+      <p class="hero-kicker">2026.12.27 — 2027.02.28 · 野火鲁班猫 2（RK3568）· Gen SDK</p>
+      <h1>BSP 开发工程师<br>九周冲刺计划</h1>
+      <p class="hero-lede">把野火三套教程拆成 57 个学习日的具体任务：每天看哪几节、做什么实验、交出什么、面试会问什么。目标是在 2 月底带着一个能演示、能复现的网关 BSP 项目，和一份对齐岗位的简历进入春招。</p>
+      <ul class="hero-facts" aria-label="计划前提">
+        <li class="fact"><span class="dot"></span><b>57</b> 个学习日</li>
+        <li class="fact is-amber"><span class="dot"></span><b>7</b> 天春节休整（2/4–2/10）</li>
+        <li class="fact"><span class="dot"></span>每天 <b>8–10 小时</b></li>
+        <li class="fact"><span class="dot"></span>主线：<b>鲁班猫 2 · Debian/Ubuntu lite</b></li>
+        <li class="fact"><span class="dot"></span>目标：<b>3 月 1 日</b>春招</li>
+      </ul>
+      <div class="readout" role="group" aria-label="关键数据">
+        <div class="readout-cell">
+          <svg class="ring" viewBox="0 0 58 58" aria-hidden="true">
+            <circle class="ring-track" cx="29" cy="29" r="24"></circle>
+            <circle class="ring-fill" id="ovRing" cx="29" cy="29" r="24" stroke-dasharray="150.8" stroke-dashoffset="150.8"></circle>
+          </svg>
+          <div>
+            <div class="readout-label">总体进度</div>
+            <div class="readout-value"><span id="ovPct">0</span><small>%</small></div>
+            <div class="readout-sub">按已勾选任务统计</div>
+          </div>
+        </div>
+        <div class="readout-cell">
+          <div class="readout-label">已完成天数</div>
+          <div class="readout-value"><span id="ovDays">0</span><small>/ 57 天</small></div>
+          <div class="readout-sub">已写学习记录 <span id="ovLogged">0</span> 天</div>
+        </div>
+        <div class="readout-cell">
+          <div class="readout-label">累计记录时长</div>
+          <div class="readout-value"><span id="ovHours">0</span><small>h / 约 513h</small></div>
+          <div class="readout-sub">来自每日记录里的投入小时</div>
+        </div>
+        <div class="readout-cell">
+          <div class="readout-label">距 3 月 1 日</div>
+          <div class="readout-value"><span id="ovCount">—</span><small>天</small></div>
+          <div class="readout-sub" id="ovCountSub">计划开始前</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 总览 ================= -->
+  <section class="section" id="overview">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>进度总览 <span class="sec-tag">总览</span></h2>
+        <p class="sec-desc">所有勾选、时长和备注都会自动保存到你的私有服务器；在手机、平板或电脑上打开同一网址并登录，就能继续上次的进度。本机同时保留一份缓存，短暂断网也不会丢失修改。</p>
+      </div>
+      <div class="overview-grid">
+        <div class="panel card-pad">
+          <div class="card-title"><h3>打卡日历 · 57 个学习日</h3><span class="hint">点日期跳到当天任务</span></div>
+          <div class="cal" id="cal" role="group" aria-label="打卡日历"></div>
+          <div class="cal-legend">
+            <span><i class="sw h0"></i>未开始</span>
+            <span><i class="sw h1"></i>1–33%</span>
+            <span><i class="sw h2"></i>34–66%</span>
+            <span><i class="sw h3"></i>67–99%</span>
+            <span><i class="sw h4"></i>已完成</span>
+            <span><i class="sw rest"></i>春节休整</span>
+            <span><i class="sw today"></i>今天</span>
+          </div>
+        </div>
+        <div class="panel card-pad">
+          <div class="card-title"><h3>阶段进度</h3><span class="hint">按已勾选任务数计算</span></div>
+          <div class="phase-progress" id="phaseProgress"></div>
+          <div class="next-card" id="nextCard">
+            <div style="min-width:0">
+              <span class="k" id="nextK">建议先做</span>
+              <span class="v" id="nextTitle">—</span>
+            </div>
+            <button class="btn primary small" id="nextBtn" type="button" style="margin-left:auto">打开这天</button>
+          </div>
+        </div>
+      </div>
+      <div class="data-actions">
+        <button class="btn small" id="exportBtn" type="button">导出进度 JSON</button>
+        <button class="btn small" id="importBtn" type="button">导入进度</button>
+        <button class="btn small danger" id="resetBtn" type="button">重置进度</button>
+        <span class="note" id="dataNote">云端同步已开启：修改会自动保存到服务器，并在其他设备上同步。</span>
+      </div>
+      <div class="warn-strip" id="storageWarn" role="alert">当前浏览器禁用了本地存储（可能是隐私模式或站点设置）：离线缓存不可用，网络断开期间的修改可能无法保留。请保持网络畅通，或用「导出进度 JSON」手动备份。</div>
+      <div class="warn-strip" id="syncWarn" role="alert">暂时无法连接服务器，修改已先保存在本机，恢复连接后会自动同步。<button class="btn small" id="retrySyncBtn" type="button">立即重试</button></div>
+    </div>
+  </section>
+
+  <!-- ================= 路线图 ================= -->
+  <section class="section" id="roadmap">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>九周路线图 <span class="sec-tag">路线图</span></h2>
+        <p class="sec-desc">7 个阶段加 1 个春节休整，从 12 月 27 日到 2 月 28 日共 64 天，其中 57 天学习。按每天约 9 小时估算总投入约 513 小时；每个阶段最后都留了复盘或缓冲，落后时优先用它们，不要挤占项目期。</p>
+      </div>
+      <div class="gantt-legend">
+        <span><i class="lg-bar"></i>阶段学习</span>
+        <span><i class="lg-rest"></i>春节休整 7 天（2/4–2/10）</span>
+        <span><i class="lg-now"></i>今天</span>
+        <span>悬停色条可看起止日期</span>
+      </div>
+      <div class="panel card-pad">
+        <div class="gantt-scroll" id="ganttScroll"></div>
+      </div>
+      <div class="phase-cards" id="phaseCards"></div>
+    </div>
+  </section>
+
+  <!-- ================= 教程拆解 ================= -->
+  <section class="section" id="books">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>野火教程都讲了什么 <span class="sec-tag">教程拆解</span></h2>
+        <p class="sec-desc">三套教程按 rk356x（鲁班猫 0/1/2 系列）编写，共 74 个内容章节（不含常见问题与版权页）。每一章都标了处置方式和对应计划日：<b>精学</b>要自己写出代码或跑通流程，<b>选做</b>时间紧时可压缩到会用，<b>速览</b>能讲清概念即可，<b>跳过</b>是 9 周内明确不看的。</p>
+      </div>
+      <div class="legend-inline" style="margin-bottom:16px">
+        <span><span class="badge b-core">精学</span> 必须自己写代码 / 跑通</span>
+        <span><span class="badge b-opt">选做</span> 计划内，时间紧可压缩</span>
+        <span><span class="badge b-skim">速览</span> 能讲清概念和流程</span>
+        <span><span class="badge b-skip">跳过</span> 9 周内不做</span>
+      </div>
+      <div id="bookList"></div>
+    </div>
+  </section>
+
+  <!-- ================= 取舍清单 ================= -->
+  <section class="section" id="tradeoffs">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>取舍清单 <span class="sec-tag">取舍</span></h2>
+        <p class="sec-desc">9 周学完三本书的全部内容不现实。主线只保留「面试高频 + 项目能落地」的部分：驱动模型、设备树、中断、并发、启动与构建、调试。下面三列就是明确的边界，时间不够时从右往左砍。</p>
+      </div>
+      <div class="trade-grid">
+        <div class="trade-col t-core">
+          <h3><span class="badge b-core">精学</span> 核心，必须自己动手</h3>
+          <p class="tc-sub">占计划时间约 85%，要能写出代码、跑通流程、讲清原理</p>
+          <ul>
+            <li><b>开发工具</b>：Makefile、GDB、strace、Git 基本流程</li>
+            <li><b>系统编程</b>：文件 I/O、进程与信号、线程与锁、IPC、socket + epoll</li>
+            <li><b>用户态外设</b>：GPIO、input、串口、I2C、SPI、PWM（只做应用层）</li>
+            <li><b>系统构建</b>：Gen SDK、U-Boot 命令与编译、内核编译与裁剪、设备树编译、Debian/Ubuntu lite rootfs、systemd</li>
+            <li><b>驱动基础</b>：内核模块、字符设备、设备模型、platform、设备树与插件、并发、定时器</li>
+            <li><b>驱动框架</b>：pinctrl/GPIO、中断与分层、阻塞/非阻塞与 poll、input、I2C、SPI、sysfs、Runtime PM、IIO</li>
+          </ul>
+        </div>
+        <div class="trade-col t-opt">
+          <h3><span class="badge b-opt">选做</span> 计划内，可压缩</h3>
+          <p class="tc-sub">时间紧时压缩到「会用 + 能讲清流程」，不追求独立重写</p>
+          <ul>
+            <li><b>Regmap</b>：用 regmap 重写一次 I2C 寄存器访问</li>
+            <li><b>PWM 子系统</b>：调亮度或背光实验</li>
+            <li><b>ADC / ADS1115</b>：IIO 的应用，能讲清即可</li>
+            <li><b>DMA 与 IOMMU</b>：概念 + 读实验，不做也可</li>
+            <li><b>异步通知</b>：理解 fasync / SIGIO 流程</li>
+            <li><b>启动 logo</b>、修改 rootfs.img 内部文件</li>
+          </ul>
+        </div>
+        <div class="trade-col">
+          <h3><span class="badge b-skip">跳过</span> 9 周内明确不做</h3>
+          <p class="tc-sub">离目标岗位远或体量太大，3 月以后有余力再补</p>
+          <ul>
+            <li><b>显示方向</b>：framebuffer、DRM（介绍 / legacy / atomic）、文字与图片显示（基础书第 7 章 7.7–7.12 节 + 驱动书进阶篇第 2、3 章）</li>
+            <li><b>触摸与 RTC</b>：触摸驱动（GT911）跳过；RTC 只速览，不做 PCF8563 实验</li>
+            <li><b>其他 rootfs</b>：Docker 构建 rootfs、deb 包制作、Chip SDK 实操</li>
+            <li><b>驱动进阶</b>：块设备、USB、TTY、SCSI、PCI、网络子系统</li>
+            <li><b>部署进阶</b>：SSD 启动；A/B 与 OTA 只要求能讲清概念</li>
+            <li><b>Yocto</b>：只要求能说出它与 Buildroot 的区别与适用场景，不实操</li>
+          </ul>
+        </div>
+      </div>
+      <div class="trade-note"><b>为什么这么砍：</b>BSP / 驱动岗面试最常问的是「驱动模型 + 设备树 + 中断 + 并发 + 启动与构建 + 调试」，项目里能落地的是 I2C / SPI / IIO / Runtime PM。显示、USB、存储这些子系统体量大、离目标岗位远，9 周内投入产出比低；把它们学成半成品，不如把主线做扎实。</div>
+      <div class="trade-note"><b>Buildroot 的取舍：</b>野火 Gen SDK 的 Buildroot 目前只官方支持 RK3576 / RK3562（鲁班猫 3、1HS），你选的鲁班猫 2（RK3568）走 SDK 原生支持的 Debian 12 lite 或 Ubuntu 22.04 lite + overlay + systemd。面试被问到时，讲清「为什么用 Debian lite」以及「Buildroot / Yocto 各自适合什么场景」，比硬移植一个半成品更有说服力。</div>
+      <div class="trade-note"><b>放到 3 月以后：</b>Yocto 实操、Buildroot 移植到 RK3568、DRM / 显示、USB gadget、A/B 与 OTA 实操、看门狗与热管理、RT 补丁。</div>
+    </div>
+  </section>
+
+  <!-- ================= 每日任务 ================= -->
+  <section class="section" id="schedule">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>每日任务 <span class="sec-tag">日程</span></h2>
+        <p class="sec-desc">按天展开，每条任务都能勾选，勾选后阶段与总进度自动更新。每天按「学习 → 动手 → 交付 → 自测」推进，收尾时填一下投入小时和卡点。默认展开今天；今天不在计划内时展开第 1 天。</p>
+      </div>
+      <div class="toolbar" id="toolbar">
+        <div class="toolbar-row">
+          <label class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input id="searchInput" type="search" placeholder="搜索：关键词、章节、驱动名…" aria-label="搜索任务">
+          </label>
+          <div class="chips" id="phaseChips" role="group" aria-label="按阶段筛选"></div>
+          <select class="sel" id="statusSel" aria-label="按状态筛选">
+            <option value="all">全部状态</option>
+            <option value="todo">未开始</option>
+            <option value="doing">进行中</option>
+            <option value="done">已完成</option>
+          </select>
+        </div>
+        <div class="toolbar-row">
+          <span class="tb-count" id="tbCount">显示 57 / 57 天</span>
+          <button class="btn small ghost" id="expandAll" type="button">展开全部</button>
+          <button class="btn small ghost" id="collapseAll" type="button">收起全部</button>
+          <button class="btn small primary" id="todayBtn" type="button">跳到今天</button>
+        </div>
+      </div>
+      <div id="dayList"></div>
+    </div>
+  </section>
+
+  <!-- ================= 项目 ================= -->
+  <section class="section" id="project">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>独立项目：工业物联网网关 BSP <span class="sec-tag">项目</span></h2>
+        <p class="sec-desc">基于鲁班猫 2（RK3568）做一个「能采集、能上报、能显示状态」的网关：U-Boot 定制 → 内核裁剪 → 板级设备树 → 两个以上自写驱动 → 自定义镜像与开机自启 → C 采集服务 → 性能测试与排障记录。它是简历上需要你讲 30 分钟的东西，也是前五个阶段所有知识的落点，安排在 2 月 11 日到 21 日共 11 天。</p>
+      </div>
+      <div class="proj-grid">
+        <div class="panel card-pad">
+          <div class="card-title"><h3>系统框图</h3><span class="hint">右侧数据路径：传感器 → 驱动 → 服务 → MQTT</span></div>
+          <div class="diagram-scroll">
+            <svg viewBox="0 0 980 520" role="img" aria-label="项目系统框图：应用层 gateway-service，rootfs 为 Debian 或 Ubuntu lite 加 systemd，内核为 Linux 6.1 与设备树，含三个自写驱动；引导层 U-Boot，硬件层鲁班猫 2 RK3568 与外设">
+              <defs>
+                <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M0 0L10 5L0 10z" fill="var(--line-strong)"></path>
+                </marker>
+              </defs>
+              <!-- left labels -->
+              <text class="dg-label" x="8" y="63">应用</text>
+              <text class="dg-label" x="8" y="152">用户态</text>
+              <text class="dg-label" x="8" y="280">内核</text>
+              <text class="dg-label" x="8" y="407">引导</text>
+              <text class="dg-label" x="8" y="478">硬件</text>
+              <!-- band: app -->
+              <rect class="dg-band" x="64" y="14" width="896" height="90" rx="10"></rect>
+              <text class="dg-title" x="84" y="40">应用层 · gateway-service（C 语言）</text>
+              <rect class="dg-chip" x="84" y="54" width="112" height="30" rx="6"></rect><text class="dg-chip-t" x="140" y="74" text-anchor="middle">采集线程</text>
+              <rect class="dg-chip" x="204" y="54" width="100" height="30" rx="6"></rect><text class="dg-chip-t" x="254" y="74" text-anchor="middle">环形缓冲</text>
+              <rect class="dg-chip" x="312" y="54" width="128" height="30" rx="6"></rect><text class="dg-chip-t" x="376" y="74" text-anchor="middle">epoll 网络线程</text>
+              <rect class="dg-chip" x="448" y="54" width="104" height="30" rx="6"></rect><text class="dg-chip-t" x="500" y="74" text-anchor="middle">MQTT 发布</text>
+              <rect class="dg-chip" x="560" y="54" width="112" height="30" rx="6"></rect><text class="dg-chip-t" x="616" y="74" text-anchor="middle">看门狗 / 日志</text>
+              <text class="dg-sub" x="684" y="63">信号优雅退出 · 配置文件</text>
+              <text class="dg-sub" x="684" y="81">JSON 负载 · 断线重连</text>
+              <!-- band: rootfs -->
+              <rect class="dg-band" x="64" y="118" width="896" height="58" rx="10"></rect>
+              <text class="dg-title" x="84" y="142">Rootfs · Debian 12 lite / Ubuntu 22.04 lite</text>
+              <text class="dg-sub" x="84" y="162">systemd：gateway.service 开机自启（Restart=always）· rootfs overlay 集成 · Gen SDK 构建</text>
+              <!-- band: kernel -->
+              <rect class="dg-band-k" x="64" y="188" width="896" height="176" rx="10"></rect>
+              <text class="dg-title" x="84" y="212">Linux 6.1 Kernel + Device Tree（rk3568-lubancat-2.dts + overlay）</text>
+              <rect class="dg-chip" x="84" y="224" width="110" height="26" rx="6"></rect><text class="dg-chip-t" x="139" y="242" text-anchor="middle">pinctrl / GPIO</text>
+              <rect class="dg-chip" x="202" y="224" width="96" height="26" rx="6"></rect><text class="dg-chip-t" x="250" y="242" text-anchor="middle">中断子系统</text>
+              <rect class="dg-chip" x="306" y="224" width="98" height="26" rx="6"></rect><text class="dg-chip-t" x="355" y="242" text-anchor="middle">Runtime PM</text>
+              <rect class="dg-chip" x="412" y="224" width="80" height="26" rx="6"></rect><text class="dg-chip-t" x="452" y="242" text-anchor="middle">Regmap</text>
+              <rect class="dg-chip" x="500" y="224" width="88" height="26" rx="6"></rect><text class="dg-chip-t" x="544" y="242" text-anchor="middle">并发与锁</text>
+              <rect class="dg-chip" x="596" y="224" width="70" height="26" rx="6"></rect><text class="dg-chip-t" x="631" y="242" text-anchor="middle">sysfs</text>
+              <text class="dg-label" x="684" y="241">自写驱动 · compatible 匹配</text>
+              <!-- driver boxes -->
+              <rect class="dg-chip" x="84" y="262" width="272" height="86" rx="8"></rect>
+              <text class="dg-chip-t" x="100" y="286">i2c-sensor 驱动（核心）</text>
+              <text class="dg-sub" x="100" y="306">IIO 通道 · 采样与换算 · 自检</text>
+              <text class="dg-sub" x="100" y="324">设备树匹配 · Runtime PM</text>
+              <rect class="dg-chip" x="368" y="262" width="272" height="86" rx="8"></rect>
+              <text class="dg-chip-t" x="384" y="286">spi-oled 驱动（核心）</text>
+              <text class="dg-sub" x="384" y="306">字符设备 · 显存 · ioctl 刷新</text>
+              <text class="dg-sub" x="384" y="324">SSD1306 初始化 · 局部刷新</text>
+              <rect class="dg-chip-a" x="652" y="262" width="292" height="86" rx="8"></rect>
+              <text class="dg-chip-at" x="668" y="286">gpio-alarm 驱动（可选）</text>
+              <text class="dg-sub" x="668" y="306">platform · 按键中断 · 消抖</text>
+              <text class="dg-sub" x="668" y="324">sysfs 控制蜂鸣器 / LED</text>
+              <!-- band: uboot -->
+              <rect class="dg-band" x="64" y="376" width="896" height="52" rx="10"></rect>
+              <text class="dg-title" x="84" y="398">U-Boot v2017.09（定制）</text>
+              <text class="dg-sub" x="330" y="398">环境变量 · bootargs · bootdelay · 启动耗时标注 · 加载 kernel DTB</text>
+              <!-- band: hw -->
+              <rect class="dg-band" x="64" y="440" width="896" height="66" rx="10"></rect>
+              <text class="dg-title" x="84" y="462">鲁班猫 2 · RK3568（4×Cortex-A55）</text>
+              <rect class="dg-chip" x="84" y="472" width="196" height="26" rx="6"></rect><text class="dg-chip-t" x="182" y="490" text-anchor="middle">I2C 传感器（MPU6050 / ADS1115）</text>
+              <rect class="dg-chip" x="288" y="472" width="136" height="26" rx="6"></rect><text class="dg-chip-t" x="356" y="490" text-anchor="middle">SPI OLED（SSD1306）</text>
+              <rect class="dg-chip" x="432" y="472" width="100" height="26" rx="6"></rect><text class="dg-chip-t" x="482" y="490" text-anchor="middle">蜂鸣器 / LED</text>
+              <rect class="dg-chip-a" x="540" y="472" width="110" height="26" rx="6"></rect><text class="dg-chip-at" x="595" y="490" text-anchor="middle">[可选] RS485</text>
+              <rect class="dg-chip" x="658" y="472" width="76" height="26" rx="6"></rect><text class="dg-chip-t" x="696" y="490" text-anchor="middle">以太网</text>
+              <!-- arrows -->
+              <path class="dg-flow-k" d="M512 116 L512 107" marker-end="url(#ah)"></path>
+              <path class="dg-flow-k" d="M512 186 L512 177" marker-end="url(#ah)"></path>
+              <path class="dg-flow-k" d="M512 374 L512 365" marker-end="url(#ah)"></path>
+              <path class="dg-flow-k" d="M512 438 L512 429" marker-end="url(#ah)"></path>
+              <text class="dg-note" x="524" y="133">数据上报</text>
+            </svg>
+          </div>
+        </div>
+        <div class="panel card-pad">
+          <div class="card-title"><h3>9 项交付物</h3><span class="hint">原计划清单，逐项落到计划日</span></div>
+          <div class="deliver-list">
+            <div class="deliver"><span class="d-n">1</span><div><div class="d-t">U-Boot 定制与启动流程分析</div><div class="d-d">改默认环境 / bootargs，输出 patch；串口抓完整启动日志，标注各阶段耗时并写成文档</div></div><span class="d-day">D42</span></div>
+            <div class="deliver"><span class="d-n">2</span><div><div class="d-t">Linux 内核裁剪、编译和移植</div><div class="d-d">配置片段 + 逐项裁剪理由；对比裁剪前后 Image 体积、编译耗时与启动时间</div></div><span class="d-day">D43</span></div>
+            <div class="deliver"><span class="d-n">3</span><div><div class="d-t">板级设备树编写</div><div class="d-d">读懂 rk3568-lubancat-2.dts；写项目节点与 overlay：I2C 传感器、SPI OLED、GPIO 告警</div></div><span class="d-day">D41</span></div>
+            <div class="deliver"><span class="d-n">4</span><div><div class="d-t">至少两种自主编写的外设驱动</div><div class="d-d">I2C 传感器驱动（IIO，带 Runtime PM）+ SPI OLED 驱动（字符设备）；可选 GPIO 告警驱动</div></div><span class="d-day">D44–D46</span></div>
+            <div class="deliver"><span class="d-n">5</span><div><div class="d-t">自定义系统镜像与开机自启</div><div class="d-d">Gen SDK 构建 Debian / Ubuntu lite，rootfs overlay 集成驱动、服务与配置，烧录后上电即运行</div></div><span class="d-day">D43、D48</span></div>
+            <div class="deliver"><span class="d-n">6</span><div><div class="d-t">C 语言数据采集服务</div><div class="d-d">采集线程 + 环形缓冲 + epoll 网络线程 + MQTT 发布 + 日志 + 看门狗 + 优雅退出</div></div><span class="d-day">D47–D48</span></div>
+            <div class="deliver"><span class="d-n">7</span><div><div class="d-t">性能测试</div><div class="d-d">启动耗时、内存占用、中断延迟（cyclictest 或中断时间戳），全部写明测量条件</div></div><span class="d-day">D49</span></div>
+            <div class="deliver"><span class="d-n">8</span><div><div class="d-t">故障排查记录</div><div class="d-d">至少 5 个真实问题：现象 → 定位手段 → 根因 → 修复（probe 失败、I2C 无应答、pinctrl 冲突、vermagic、EPROBE_DEFER…）</div></div><span class="d-day">D50</span></div>
+            <div class="deliver"><span class="d-n">9</span><div><div class="d-t">可复现的 Git 仓库与 README</div><div class="d-d">目录规范、patch、scripts/build.sh 一条命令重建镜像、打 tag v1.0，从干净目录验证一遍</div></div><span class="d-day">D50</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel card-pad" style="margin-top:18px">
+        <div class="card-title"><h3>采购清单（下单参考）</h3><span class="hint">以野火官方店铺和教程接线说明为准</span></div>
+        <div class="table-scroll">
+          <table class="buy">
+            <thead><tr><th>物品</th><th>用途</th><th>建议</th><th>优先级</th></tr></thead>
+            <tbody>
+              <tr><td>鲁班猫 2（RK3568）</td><td>全部实验与项目的主板</td><td>教程按 rk356x 编写，板级设备树为 rk3568-lubancat-2.dts；内存 ≥4GB 更从容</td><td class="must">必须</td></tr>
+              <tr><td>TF 卡（16–32GB）+ 读卡器</td><td>烧录启动镜像、备份</td><td>Class10 / A1，至少 2 张或做好镜像备份</td><td class="must">必须</td></tr>
+              <tr><td>USB 转 TTL 串口模块</td><td>U-Boot 交互、抓启动日志、控制台</td><td>CH340 / CP2102，3.3V 电平；配杜邦线</td><td class="must">必须</td></tr>
+              <tr><td>MPU6050 模块（GY-521）</td><td>驱动 1：I2C 子系统实验与项目传感器</td><td>教程 I2C 章节同款；也可换 SHT30 / AHT20 温湿度</td><td class="must">必须</td></tr>
+              <tr><td>SPI OLED（SSD1306，7 针）</td><td>驱动 2：SPI 子系统实验与项目状态屏</td><td>0.96 或 1.3 寸，确认 SPI 接口与教程一致</td><td class="must">必须</td></tr>
+              <tr><td>ADS1115 模块</td><td>ADC / IIO 实验（可选）</td><td>I2C 接口 16 位 ADC，工业采集味道更足</td><td class="opt-t">可选</td></tr>
+              <tr><td>蜂鸣器 / LED / 电阻 / 面包板 / 杜邦线</td><td>GPIO、PWM、中断、告警驱动</td><td>有源蜂鸣器或 LED + 限流电阻即可</td><td class="opt-t">可选</td></tr>
+              <tr><td>USB 转 RS485 模块</td><td>网关场景加分项（Modbus RTU）</td><td>时间富余再做，不列入必须交付</td><td class="opt-t">可选</td></tr>
+              <tr><td>网线 / 5V 电源</td><td>联网与供电</td><td>按板卡官方电源规格购买</td><td class="must">必须</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="star-box">
+        <b>面试怎么讲这个项目（3 分钟版框架）</b>
+        <ul style="margin-top:6px;display:grid;gap:4px">
+          <li><b>背景：</b>一块 RK3568 工业网关板，需要采集现场传感器数据并上报，同时本地显示状态。</li>
+          <li><b>任务：</b>我负责从 U-Boot 到应用服务的整条 BSP 链：裁剪内核、写设备树、两个驱动、系统镜像集成和采集服务。</li>
+          <li><b>行动：</b>设备树 overlay 描述外设 → IIO 注册 I2C 传感器、字符设备封装 SPI OLED → systemd 托管采集服务 → MQTT 上报。</li>
+          <li><b>结果：</b>裁剪后 Image 体积下降 __%，启动时间从 __s 降到 __s，常驻内存 __MB，中断延迟 max __µs；踩过的坑写进了排障记录。</li>
+          <li><b>追问准备：</b>每个数字都写清测量方法；每个设计都准备「为什么」和「换一种会怎样」。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 冲刺 ================= -->
+  <section class="section" id="sprint">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>简历与面试冲刺 <span class="sec-tag">冲刺</span></h2>
+        <p class="sec-desc">2 月 22 日到 28 日共 7 天：前两天把简历和项目讲透，中间两天过高频题，最后三天模拟面试并开始投递。投递从 2 月 26 日启动，首批 10–20 家，后面边投边补。</p>
+      </div>
+      <div class="sprint-grid">
+        <div class="sprint-card">
+          <h3><span class="n">D51</span>简历定稿</h3>
+          <ul>
+            <li>一页纸；技能清单按 JD 关键词分组</li>
+            <li>项目经历用 STAR，带量化数据</li>
+            <li>针对 3 份目标 JD 做关键词对齐</li>
+            <li>3 分钟与 1 分钟两版讲述稿，计时演练</li>
+          </ul>
+        </div>
+        <div class="sprint-card">
+          <h3><span class="n">D52</span>项目 30 问</h3>
+          <ul>
+            <li>每个设计决策：为什么、替代方案、如果重做</li>
+            <li>难点、数据怎么测的、哪部分独立完成</li>
+            <li>白板画系统框图并完整口述，录音回听</li>
+          </ul>
+        </div>
+        <div class="sprint-card">
+          <h3><span class="n">D53</span>C 与系统编程</h3>
+          <ul>
+            <li>volatile / const / static / extern、内存对齐、大小端、位操作</li>
+            <li>手写 memcpy / strcpy、链表反转、SPSC 环形缓冲区</li>
+            <li>进程线程、fork/COW、IPC、epoll 与 LT/ET</li>
+          </ul>
+        </div>
+        <div class="sprint-card">
+          <h3><span class="n">D54</span>驱动与内核</h3>
+          <ul>
+            <li>字符设备、platform 与 probe、设备树、中断、并发、I2C/SPI、PM、IIO</li>
+            <li>启动流程、页表、SLUB/伙伴系统、CFS/EEVDF、DMA 与 cache 一致</li>
+            <li>做成 60 张卡片，自测正确率 ≥80%</li>
+          </ul>
+        </div>
+        <div class="sprint-card">
+          <h3><span class="n">D55–D56</span>模拟面试 ×2 与投递</h3>
+          <ul>
+            <li>完整流程：自我介绍 → 项目 → 驱动 → 系统 → 手撕 → 反问</li>
+            <li>1 分钟英文自我介绍、5 个行为面问题</li>
+            <li>首批投递 10–20 家，建跟踪表（公司 / 岗位 / 渠道 / 日期 / 进度）</li>
+          </ul>
+        </div>
+        <div class="sprint-card">
+          <h3><span class="n">D57</span>复盘与 3 月计划</h3>
+          <ul>
+            <li>完成率、三个最大收获、未完成项</li>
+            <li>3 月边投边补：按 JD 补弱，每天 1–2 小时复习</li>
+            <li>可选扩展：Yocto 概念、OTA、看门狗、RT 补丁</li>
+          </ul>
+        </div>
+      </div>
+      <div class="panel card-pad" style="margin-top:16px">
+        <div class="card-title"><h3>岗位与投递关键词</h3><span class="hint">搜索 JD 时优先匹配这些词</span></div>
+        <p style="display:flex;flex-wrap:wrap;gap:8px">
+          <span class="badge b-core">BSP 工程师</span><span class="badge b-core">Linux 驱动工程师</span><span class="badge b-core">嵌入式软件工程师（Linux）</span><span class="badge b-core">系统软件工程师</span><span class="badge b-core">固件工程师</span><span class="badge b-skim">设备树</span><span class="badge b-skim">platform</span><span class="badge b-skim">字符设备</span><span class="badge b-skim">I2C / SPI</span><span class="badge b-skim">中断子系统</span><span class="badge b-skim">U-Boot</span><span class="badge b-skim">内核裁剪</span><span class="badge b-skim">systemd</span><span class="badge b-skim">Runtime PM</span><span class="badge b-skim">IIO</span><span class="badge b-skim">调试</span>
+        </p>
+        <p style="font-size:13.5px;color:var(--ink-2);margin-top:10px">目标公司类型：芯片原厂（SoC 平台 BSP）、方案商 / ODM、工业网关与物联网终端厂商、车载与消费电子底层软件团队。渠道：公司官网与公众号、牛客、内推；每个岗位记录 JD 里的三个硬性关键词，面试前对照补短板。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 说明 ================= -->
+  <section class="section" id="usage">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>怎么用这份计划 <span class="sec-tag">说明</span></h2>
+      </div>
+      <div class="usage-grid">
+        <div class="usage-card">
+          <h3>每天怎么用</h3>
+          <ol>
+            <li>打开「每日任务」，点「跳到今天」，先读当天的那句重点。</li>
+            <li>按「学习 → 动手 → 交付 → 自测」做，完成一项勾一项。</li>
+            <li>收尾时填投入小时、掌握度和卡点，点「保存记录」。</li>
+            <li>当天全部勾完，日历上这一天会填满颜色。</li>
+          </ol>
+        </div>
+        <div class="usage-card">
+          <h3>进度存在哪</h3>
+          <p>勾选、记录和主题设置会通过登录账号自动保存到你的私有服务器，并在多台设备之间同步；本机同时保留一份缓存，断网时修改会先存在本地，恢复连接后自动上传。换设备只需打开同一网址并登录；仍可随时用「导出进度 JSON」做一份手动备份。</p>
+        </div>
+        <div class="usage-card">
+          <h3>落后了怎么办</h3>
+          <ul>
+            <li>先保「精学」，砍「选做」：Regmap、PWM、ADC、DMA 只做要点。</li>
+            <li>当天至少完成「学习 + 动手」，交付和自测可以顺延到阶段缓冲日。</li>
+            <li>缓冲在 D06、D12、D19、D34、D39；春节 7 天不补课。</li>
+            <li>项目期 D40–D50 不压缩，宁可压缩 D31–D34 的复习。</li>
+          </ul>
+        </div>
+        <div class="usage-card">
+          <h3>超前了怎么办</h3>
+          <ul>
+            <li>把「选做」做完，或给驱动加 Runtime PM、电源管理细节。</li>
+            <li>给项目加第三个驱动，或做 RS485 / Modbus RTU 采集。</li>
+            <li>内核专题多读一段源码，把口述稿讲得更短更准。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>BSP 九周冲刺计划 · 2026.12.27 — 2027.02.28 · 整理于 2026-12-24</p>
+    <p>教程章节与实验名称依据野火《Linux 基础与应用开发实战指南》《嵌入式 Linux 镜像构建与部署》《Linux 驱动开发实战指南》（rk356x）文档目录整理；板型、SDK 与 Buildroot 支持情况以野火文档最新说明为准。进度与记录保存在你的私有服务器并自动同步。</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+<script>
+/* ============================================================
+   数据：阶段 / 57 个学习日 / 三套教程拆解
+   ============================================================ */
+const PLAN = {
+  meta: {
+    start: '2026-12-27', end: '2027-02-28',
+    rest: { from: '2027-02-04', to: '2027-02-10' },
+    spring: '2027-03-01', totalHours: 513, studyDays: 57
+  },
+
+  phases: [
+    { id:'p1', code:'P1', name:'Linux 系统编程速通', start:'2026-12-27', end:'2027-01-01', hours:54,
+      goal:'用 6 天把 C 语言拉到「Linux 系统编程」水平：文件 I/O、进程线程、IPC、epoll，并先从用户态认识六种外设接口。',
+      out:'mycp / myls / epoll 服务器 / 生产者消费者等可运行程序 + 系统编程速查表',
+      ref:'野火《Linux 基础与应用开发实战指南》第 1–7 章（选学）' },
+    { id:'p2', code:'P2', name:'系统移植与镜像构建', start:'2027-01-02', end:'2027-01-07', hours:54,
+      goal:'跑通 Gen SDK 全流程：同步源码、编译 U-Boot 与内核 6.1、构建 Debian 12 lite rootfs、烧录启动；会用 systemd 和 overlay 集成自己的东西。',
+      out:'一份可复现的构建记录 + hello-bsp.service 开机自启 + 裁剪前后内核对比',
+      ref:'野火《嵌入式 Linux 镜像构建与部署》第 1–16 章（选学）' },
+    { id:'p3', code:'P3', name:'驱动基础', start:'2027-01-08', end:'2027-01-14', hours:63,
+      goal:'从内核模块写到 platform + 设备树 + 字符设备 + 并发 + 定时器，能独立写出一个完整的 platform 字符设备驱动。',
+      out:'字符设备 / platform / 设备树 / overlay / 并发 / 定时器实验代码 + 驱动模板库',
+      ref:'野火《Linux 驱动开发实战指南》基础篇 第 1–12 章' },
+    { id:'p4', code:'P4', name:'驱动框架与项目准备', start:'2027-01-15', end:'2027-01-29', hours:135,
+      goal:'把常用子系统走一遍：pinctrl/GPIO、中断与分层、阻塞非阻塞、input、I2C、SPI、sysfs、电源管理、IIO；最后三天定稿项目设计。',
+      out:'MPU6050 IIO 驱动雏形、SSD1306 驱动雏形 + 项目设计文档与仓库骨架',
+      ref:'野火《Linux 驱动开发实战指南》框架篇 第 1–16 章（选学）' },
+    { id:'p5', code:'P5', name:'内核机制专题 + 项目启动', start:'2027-01-30', end:'2027-02-03', hours:45,
+      goal:'用 5 个专题把原计划的内核核心机制补齐：启动流程、调度（CFS/EEVDF）、内存与 DMA/IOMMU、并发与 RCU、设备模型 probe 全流程。',
+      out:'5 篇专题笔记 + 2 个内核实验模块 + 启动流程图',
+      ref:'原计划「Linux 内核核心机制」+ 驱动书进阶篇选读' },
+    { id:'p6', code:'P6', name:'独立项目：工业物联网网关 BSP', start:'2027-02-11', end:'2027-02-21', hours:99,
+      goal:'11 天完成 9 项交付物：U-Boot 定制、内核裁剪、设备树 overlay、两个以上自写驱动、自定义镜像、C 采集服务、性能测试与排障记录。',
+      out:'可演示、可复现的网关 BSP 仓库 v1.0 + 性能数据 + 排障记录 + 简历素材',
+      ref:'原计划「独立工程项目」9 项交付物' },
+    { id:'p7', code:'P7', name:'简历与面试冲刺', start:'2027-02-22', end:'2027-02-28', hours:63,
+      goal:'把项目变成简历和讲述，过一遍 C / 系统 / 驱动 / 内核高频题，完成两次模拟面试并开始投递。',
+      out:'简历终稿 + 项目 30 问 + 60 张知识卡片 + 投递跟踪表',
+      ref:'原计划「春招求职」' }
+  ],
+
+  days: [
+  /* ================= P1 ================= */
+  { id:'D01', date:'2026-12-27', phase:'p1', title:'环境就绪：开发主机 + 第一段系统调用',
+    focus:'今天只做两件事：把 Ubuntu 22.04 开发环境配到能编译、能调试、能提交；用一份自己写的 ls -l 打通「系统调用 → 文件属性」的链路。',
+    learn:[
+      '基础书 第1章 1–4 节（速览）：Linux 系统简介与开发环境搭建，只装 Ubuntu 22.04，记录虚拟机配置',
+      '基础书 第2章 1–3 节（速览）：终端、文件目录结构、Shell 基础——重点 man、管道、重定向、环境变量、权限',
+      '基础书 3.2 节：Git——clone / add / commit / log / diff / branch / remote',
+      '基础书 3.3 节：GCC 工具链——预处理、编译、汇编、链接四阶段，-E -S -c -o -g -Wall -O2',
+      '基础书 3.4 节：Makefile——目标与依赖、伪目标、变量、自动变量、模式规则',
+      '基础书 3.5 节：调试工具 GDB / strace / Valgrind——break、run、bt、p、x；strace -f；valgrind --leak-check'
+    ],
+    do:[
+      '安装 Ubuntu 22.04（虚拟机建议 ≥4 核 8GB 内存、≥100GB 磁盘），安装 build-essential gdb git make strace valgrind tree，配置 Git 用户名 / 邮箱 / SSH key',
+      '下单鲁班猫 2（RK3568，≥4GB 内存）+ TF 卡 + USB 转 TTL + MPU6050 + SPI OLED（清单见「项目 · 采购清单」）',
+      '写 hello.c 与 Makefile：用 gcc -E / -S / -c 分别产出 .i / .s / .o；用 gdb 单步；用 strace 看 write(1, …)；用 valgrind 查一次内存泄漏',
+      '建学习仓库 bsp-9week：00-notes/ 01-app/ 02-drivers/ 03-project/，提交今天的 hello 与 Makefile'
+    ],
+    out:['仓库首次提交：README 写明 Ubuntu 22.04、gcc、make、gdb 版本号，附第一份 Makefile'],
+    ask:['gcc -E / -S / -c 各停在哪一步、产出什么文件？','strace ./hello 里的 write(1, …) 中 1 代表什么？fd 0/1/2 分别是什么？','Makefile 里 $@ $< $^ 各指什么？.PHONY 解决什么问题？'] },
+
+  { id:'D02', date:'2026-12-28', phase:'p1', title:'文件 I/O：从 open 到 inode',
+    focus:'系统调用 I/O 与标准 I/O 的差别是笔试和面试的常客；今天要能说清 fd → file → inode → dentry，并亲手实现 ls -l 的骨架。',
+    learn:[
+      '基础书 4.1 节：Linux 文件系统概述——7 种文件类型、inode、VFS、伪文件系统（/proc、/sys）',
+      '基础书 4.2 节：系统调用 I/O——open / close / read / write / lseek / ioctl，fd 的本质，errno 与错误处理',
+      '基础书 4.3 节：标准 I/O——FILE*、全缓冲 / 行缓冲 / 无缓冲、setvbuf、fflush',
+      '基础书 4.4–4.5 节（速览）：文件属性操作 stat / fstat / access / chmod；目录操作 opendir / readdir'
+    ],
+    do:[
+      '用 open / read / lseek / write / close 实现文件复制 mycp，正确处理短读、短写与 EINTR',
+      '用 opendir / readdir / stat 实现 myls -l：输出权限位、硬链接数、uid/gid、大小、mtime、文件名',
+      '对照实验：printf 输出到终端（行缓冲）与重定向到文件（全缓冲）时，fork 前后输出差异；用 strace 观察 write 次数',
+      '浏览 /proc/self/fd 与 /sys/class，理解「一切皆文件」'
+    ],
+    out:['mycp.c、myls.c 提交；笔记：fd → struct file → inode / dentry 关系图 + 缓冲模式对照表'],
+    ask:['read 返回 0、-1（EINTR / EAGAIN）分别意味着什么？为什么要循环处理短读？','标准 I/O 的缓冲区在哪里？fork 之后缓冲区为什么会被复制一份？','ls -l 里的 inode 号、硬链接数、权限位分别来自哪个结构体？'] },
+
+  { id:'D03', date:'2026-12-29', phase:'p1', title:'进程与信号：fork / exec / wait / sigaction',
+    focus:'进程是「一个 open 对应一个进程上下文」的根；今天把 fork、exec、wait 和信号处理写熟，为后面驱动里的阻塞唤醒打底。',
+    learn:[
+      '基础书 5.1 节：进程——进程状态、PCB、PID/PPID、孤儿与僵尸进程、fork、exec 系列、wait / waitpid、进程优先级',
+      '基础书 5.2 节：信号——信号编号、处理流程、signal 与 sigaction、kill / raise / alarm、信号阻塞与 sigprocmask',
+      '基础书 5.3 节（速览）：管道——匿名管道 pipe 与命名管道 FIFO 的读写端规则'
+    ],
+    do:[
+      '写 fork_demo.c：父子进程各打印 PID/PPID，父进程 waitpid 回收；让子进程先退出，用 ps -ef 观察僵尸进程再回收',
+      '写 sig_demo.c：sigaction 捕获 SIGINT / SIGTERM，用 volatile sig_atomic_t 置退出标志；用 alarm 做超时；对比 signal 与 sigaction',
+      '写 pipe_demo.c：父写子读，验证「所有读端关闭后读到 EOF」的规则',
+      '用 strace -f 观察 fork / clone / execve / wait4 的调用序列'
+    ],
+    out:['fork_demo.c、sig_demo.c、pipe_demo.c 提交；笔记：进程状态转换图（R / S / D / T / Z）'],
+    ask:['fork 为什么返回两次？写时复制（COW）省了什么？','僵尸进程怎么产生、怎么回收？孤儿进程被谁接管？','信号处理函数里为什么不能调 printf？sig_atomic_t 有什么用？'] },
+
+  { id:'D04', date:'2026-12-30', phase:'p1', title:'IPC 与线程：共享内存、pthread 与锁',
+    focus:'采集服务要用线程 + 环形缓冲 + 互斥锁；今天把 pthread 的创建、同步、退出写熟，并知道进程间 IPC 各适合什么场景。',
+    learn:[
+      '基础书 5.4–5.6 节（速览）：消息队列、System V 信号量、共享内存（ftok / shmget / shmat / shmdt / shmctl）',
+      '基础书 5.7 节：线程——pthread_create / join / exit / detach、线程栈、线程与进程对比',
+      '基础书 5.8–5.9 节：POSIX 信号量 sem_wait / sem_post；POSIX 互斥锁、死锁的四个条件与规避'
+    ],
+    do:[
+      '写 shm_demo.c：写进程与读进程通过共享内存传递一个结构体，用信号量或互斥机制同步',
+      '写 thread_demo.c：4 个线程累加共享计数器，先不加锁看到结果错误，再加 pthread_mutex_t 修正',
+      '写 producer_consumer.c：互斥锁 + 条件变量实现容量为 8 的环形缓冲区',
+      '用 ps -L 或 top -H 观察线程；用 -fsanitize=thread 或 valgrind --tool=helgrind 查一次数据竞争'
+    ],
+    out:['shm_demo.c、thread_demo.c、producer_consumer.c 提交；笔记：进程 vs 线程对比表 + 五种 IPC 适用场景'],
+    ask:['线程共享哪些资源、独占哪些资源？为什么线程栈不能共享？','pthread_cond_wait 为什么必须和 mutex 一起用？它内部做了什么？','进程间共享内存为什么还需要额外的同步手段？'] },
+
+  { id:'D05', date:'2026-12-31', phase:'p1', title:'网络编程：socket 与 epoll（LT / ET）',
+    focus:'采集服务要一边收传感器数据、一边收网络命令，epoll 是必需件；今天写出 TCP 服务端和 epoll 的两种触发模式，并理解五种 I/O 模型。',
+    learn:[
+      '基础书 6.1–6.2 节：网络编程基础、套接字——socket / bind / listen / accept / connect / send / recv、字节序与地址结构',
+      '基础书 6.3 节：select、poll、epoll 的区别——同步 / 异步 / 阻塞 / 非阻塞 / 多路复用五种 I/O 模型',
+      '补充：epoll 的 EPOLLIN | EPOLLET、非阻塞 fd、epoll_ctl 的 ADD / MOD / DEL 与 EAGAIN 处理'
+    ],
+    do:[
+      '写 TCP 回显服务器 echo_server.c + 客户端 echo_client.c，用 nc 127.0.0.1 9000 测试；处理 SIGPIPE',
+      '写 epoll_server.c：单线程管理多个客户端；先 LT 模式，再改 ET 模式（非阻塞 + 循环读到 EAGAIN）',
+      '用 strace -e trace=network 看 socket / bind / listen / accept4；用 ss -lntp 看监听状态',
+      '用 shell 并发起 200 个连接（nc 循环）观察 epoll 行为与 fd 上限'
+    ],
+    out:['echo_server.c、epoll_server.c 提交；笔记：五种 I/O 模型对比表 + LT / ET 区别与适用场景'],
+    ask:['epoll 为什么比 select 高效？（红黑树 + 就绪链表 + 回调）','ET 模式为什么要配非阻塞 fd？漏读 EAGAIN 会怎样？','阻塞、非阻塞、同步、异步四个词各自描述哪一层？'] },
+
+  { id:'D06', date:'2027-01-01', phase:'p1', title:'用户态看外设 + 第一阶段复盘（缓冲日）',
+    focus:'写驱动之前，先从应用层把 GPIO、input、串口、I2C、SPI、PWM 各摸一遍——知道用户态看到什么，后面才知道驱动要向上提供什么。下午做阶段复盘和缓冲。',
+    learn:[
+      '基础书 7.1 节：GPIO 子系统——sysfs 接口（export / direction / value）、引脚编号计算、libgpiod 命令行',
+      '基础书 7.2 节：input 子系统——/dev/input/event*、evtest、input_event 结构体',
+      '基础书 7.3 节：串口通讯——termios、stty、tcgetattr / tcsetattr、ioctl',
+      '基础书 7.4 节：I2C 通讯——i2cdetect / i2cget / i2cset、ioctl 的 I2C_RDWR、读 MPU6050',
+      '基础书 7.5 节：SPI 通讯——spidev、spi_ioc_transfer、回环与 OLED 实验（先读代码，板子到货后复跑）',
+      '基础书 7.6 节：PWM——sysfs 接口（export / period / duty_cycle / enable）'
+    ],
+    do:[
+      '整理「用户态外设接口速查表」：GPIO / input / UART / I2C / SPI / PWM 六行 ×（设备节点、核心 API、常用工具、典型实验）',
+      '板子到货则按教程烧录官方 Debian 镜像，跑通 GPIO 与 i2cdetect；未到货则对照教程列出到货后要补的实验',
+      '阶段复盘：对照 P1 六天清单检查完成度，未完成项移入今天下午或 1 月 2 日缓冲',
+      '把 6 天笔记合并成《Linux 系统编程速通笔记》，标出 10 个面试高频点'
+    ],
+    out:['速查表 + P1 复盘记录（完成率、欠账清单、10 个高频点）提交'],
+    ask:['用户态 open("/dev/i2c-1") 后，一次 ioctl(I2C_RDWR) 在内核里会走到哪些函数？','sysfs 控制 GPIO 和 libgpiod 控制 GPIO 有什么本质区别？','为什么写驱动前要先会用 evtest / i2cdetect / spidev_test？'] },
+
+  /* ================= P2 ================= */
+  { id:'D07', date:'2027-01-02', phase:'p2', title:'系统构成 + Gen SDK 同步 + 首次烧录',
+    focus:'今天的目标是把官方镜像变成自己编译出来的镜像：理解 U-Boot / Kernel / DTB / rootfs 四件套，搭好 SDK，完成第一次自动构建和烧录。',
+    learn:[
+      '构建书 第1章：Linux 系统构成——U-Boot、内核、设备树、根文件系统的职责与启动顺序',
+      '构建书 第2章：不同 LubanCat SDK 对比——Gen SDK 与 Chip SDK 的区别、板卡支持情况（确认鲁班猫 2 走 Gen SDK）',
+      '构建书 第3章 3.1–3.7：Gen SDK 简介、extboot 分区、环境搭建、源码获取、自动构建、分步构建、build.sh 命令',
+      '构建书 3.2 节：extboot 分区——所有板卡 DTB 放在 extboot，U-Boot 按硬件 ID 自动选择，支持 overlay；rkboot 已停止支持'
+    ],
+    do:[
+      '安装 repo、配置 Git、切换 Python 3，按教程下载并同步 Gen SDK（预留 ≥100GB 磁盘，同步耗时长，可挂着跑）',
+      '执行 ./build.sh chip → ./build.sh lunch 选择鲁班猫 2（Debian 12 lite 或 Ubuntu 22.04 lite，Kernel 6.1）→ 自动构建，记录每步耗时与产物路径',
+      '用 ./mkfirmware.sh 打包，按「SD 卡启动镜像烧录」烧录 TF 卡；接 USB 转 TTL，上电看到 U-Boot 与内核日志并登录',
+      '记录 uname -a、cat /proc/device-tree/model、ls /boot、cat /proc/cmdline'
+    ],
+    out:['docs/01-build-log.md：SDK 版本与分支、lunch 选项、各步骤耗时、产物清单、烧录步骤、首次启动日志片段'],
+    ask:['extboot 分区里放了什么？U-Boot 怎么知道该加载哪个 DTB？','Gen SDK 的 ./build.sh 各子命令分别做什么？kerneldeb 是什么？','为什么 Debian 12 lite 对应 Kernel 6.1，而 Debian 11 对应 5.10？'] },
+
+  { id:'D08', date:'2027-01-03', phase:'p2', title:'U-Boot：命令、环境变量与启动流程',
+    focus:'U-Boot 是 BSP 面试必问项；今天在串口里把常用命令敲一遍，读懂 bootargs 与 bootcmd，知道 U-Boot 如何加载内核、DTB 和 rootfs。',
+    learn:[
+      '构建书 第5章：U-Boot 介绍——启动方式、快捷键、常见命令（mmc、文件系统操作）、启动内核过程、环境参数（bootargs、bootcmd、bootdelay）',
+      '构建书 第6章：U-Boot 的修改与编译——源码获取、配置文件 defconfig、设备树文件、编译流程'
+    ],
+    do:[
+      '串口进入 U-Boot 命令行：printenv、bdinfo、mmc list、mmc dev 1、mmc part、ls mmc 1:1 /、md、setenv、saveenv、boot',
+      '把 bootargs 抄下来逐项解释（console、root、rootwait、rw、loglevel 等）；临时改 loglevel=7 后 boot，观察内核日志变化',
+      '在 SDK 的 u-boot 源码中按教程改一处配置或默认环境 → 编译 → 替换并重新打包烧录，确认改动生效',
+      '记录上电到 U-Boot 提示符、到内核启动、到登录提示的时间点（串口日志时间戳或秒表）'
+    ],
+    out:['docs/02-uboot.md：U-Boot 命令速查、bootargs 逐项解释、一次 U-Boot 修改的 diff 与验证结果'],
+    ask:['U-Boot 启动内核的完整步骤？Image 和 DTB 分别从哪个分区、哪个文件加载？','bootargs 和 bootcmd 的区别？环境变量存在哪里？','U-Boot 的设备树和内核的设备树是同一份吗？'] },
+
+  { id:'D09', date:'2027-01-04', phase:'p2', title:'内核：配置、裁剪、编译、设备树编译',
+    focus:'第一次自己编译内核并做一次「有理由的裁剪」；同时把设备树从源码到 dtb 的路径走通，为第 3 阶段的设备树实验做准备。',
+    learn:[
+      '构建书 第7章（速览）：Linux 介绍——单内核与微内核、内核组成',
+      '构建书 第8章：Linux 内核编译——工程结构、配置选项、Gen SDK 修改内核配置、编译、构建内核 deb 包',
+      '构建书 第10–11章：设备树的简介与编译——DTB 文件位置、在 extboot 分区替换设备树',
+      '构建书 第9章（选做）：修改启动 logo'
+    ],
+    do:[
+      '在 SDK 内核目录按教程生成 .config（make menuconfig 保存），用 scripts/diffconfig 生成配置差异',
+      '裁剪实验：关掉 2–3 个用不到的功能（如某文件系统、某显示相关选项），用 ./build.sh kerneldeb 或按教程编译，对比 Image 体积、编译耗时、启动时间',
+      '用 dtc -I dtb -O dts 反编译 /boot/rk-kernel.dtb（或 extboot 里的 dtb），找到 i2c / spi 节点；对照 SDK 源码 arch/arm64/boot/dts/rockchip/rk3568-lubancat-2.dts',
+      '用 zcat /proc/config.gz 或 /boot/config-* 确认运行中内核的配置，核对裁剪项是否生效'
+    ],
+    out:['docs/03-kernel.md：裁剪前后 Image 体积 / 编译耗时 / 启动时间对比表，裁剪项及理由；设备树节点摘录'],
+    ask:['menuconfig 生成的 .config 和 defconfig 是什么关系？Image、Image.gz、vmlinux 有什么区别？','内核是怎么找到设备树的？/proc/device-tree 从哪来？','裁剪一个驱动时，Kconfig 里的依赖关系要注意什么？'] },
+
+  { id:'D10', date:'2027-01-05', phase:'p2', title:'根文件系统：Debian / Ubuntu lite 构建与结构',
+    focus:'根文件系统是用户态世界；今天用 Gen SDK 亲手构建一次 Debian 12 lite 与 Ubuntu 22.04 lite，理解 rootfs 的目录结构、启动流程和 overlay 机制。',
+    learn:[
+      '构建书 第12章：根文件系统介绍——目录结构（/etc /usr /var /dev /proc /sys /tmp /home /root）、常见根文件系统',
+      '构建书 第13章：Debian 根文件系统构建——Gen SDK 的 rootfs 构建流程、配置、overlay',
+      '构建书 第14章（速览）：Ubuntu 根文件系统构建——与 Debian 的差异',
+      '构建书 第16章（速览）：Buildroot——概念、overlay、编译单个包；Gen SDK 的 Buildroot 目前只支持 RK3576 / RK3562',
+      '构建书 第15章（跳过）：使用 Docker 构建根文件系统'
+    ],
+    do:[
+      '用 Gen SDK 构建 Debian 12 lite rootfs（./build.sh rootfs 或教程对应命令），记录耗时与 rootfs.img 大小',
+      '用 chroot 或挂载镜像查看 rootfs：/etc/os-release、/etc/passwd、/lib/systemd/system/、dpkg -l | wc -l',
+      '通过 SDK 的 overlay 目录加一个文件或改 /etc/hostname，重新构建并烧录确认生效（或用「修改 rootfs.img」的方法）',
+      '对比 Debian lite 与 Ubuntu lite 的镜像体积、已装软件、默认服务'
+    ],
+    out:['docs/04-rootfs.md：两种 rootfs 的构建命令、耗时、体积、目录结构笔记；一次 overlay 修改记录'],
+    ask:['Debian 与 Buildroot 生成的 rootfs 各适合什么场景？为什么 RK3568 推荐 Debian lite？','rootfs 里的 /dev、/proc、/sys 是真实目录还是挂载点？谁挂载的？','overlay 机制是怎么在构建时把文件「盖」进 rootfs 的？'] },
+
+  { id:'D11', date:'2027-01-06', phase:'p2', title:'systemd 服务、overlay 集成与镜像打包',
+    focus:'让「自己写的东西开机就跑」是 BSP 工程师的日常；今天写一个 systemd 服务，通过 SDK 集成进 rootfs，并完成打包、烧录、验证的闭环。',
+    learn:[
+      '构建书 部署应用 第1章：探索 Systemd——unit、依赖、配置文件、启动顺序、启动类型、systemctl、systemd-analyze、journalctl',
+      '构建书 部署应用 第3章：添加系统自启动服务——编写脚本、创建 .service、enable',
+      '构建书 部署应用 第4章：添加系统服务到根文件系统构建脚本',
+      '构建书 烧录备份 第4章：完整镜像的解包和打包；第1、5、6章（速览）：备份与量产、镜像备份、rootfs 备份'
+    ],
+    do:[
+      '写 hello-bsp.service：ExecStart 指向 /usr/local/bin/hello-bsp.sh（循环打印时间到日志），设置 Restart=always、After=multi-user.target',
+      '把它通过 overlay 集成进 rootfs 构建，重新构建 rootfs + 打包 + 烧录；用 systemctl status、journalctl -u hello-bsp -b 验证自启',
+      '用 systemd-analyze time、systemd-analyze blame、systemd-analyze critical-chain 看启动耗时，记录 Top 5 耗时服务',
+      '用 ./mkfirmware.sh 重新打包，确认输出目录下的 uboot.img、boot.img、rootfs.img 等文件'
+    ],
+    out:['hello-bsp.service + 脚本 + overlay 目录结构提交；docs/05-systemd.md：unit 文件逐行解释与 systemd-analyze 结果'],
+    ask:['systemd 的 unit 有哪些类型？WantedBy=multi-user.target 是什么意思？','服务和内核驱动怎么配合？设备节点没就绪时服务启动失败怎么办？','镜像打包时 uboot.img、boot.img、rootfs.img 各包含什么？'] },
+
+  { id:'D12', date:'2027-01-07', phase:'p2', title:'全流程复现、A/B 与 OTA 概念 + 第二阶段复盘',
+    focus:'今天把「改一行 → 重新出镜像 → 烧录 → 验证」的整条链路独立走一遍，确保不依赖教程也能复现；同时了解 A/B 与 OTA 的基本概念，补 P1 欠账。',
+    learn:[
+      '构建书 进阶 第2章（速览）：A/B 系统及 OTA / U 盘升级——A/B 分区机制、优缺点、升级脚本、槽位切换、自定义槽位引导',
+      '构建书 进阶 第1章（跳过）：引导系统从固态硬盘启动'
+    ],
+    do:[
+      '从干净状态按自己的笔记完整复现：lunch → 改一处 rootfs overlay → ./build.sh rootfs（或 kerneldeb）→ ./mkfirmware.sh → 烧录 → 串口验证；记录每步命令与耗时',
+      '补 P1 欠账（未跑完的用户态外设实验或笔记）',
+      '写一段 200 字以内的话术：向面试官解释「RK3568 上一个镜像由哪几部分组成、你是怎么构建的」'
+    ],
+    out:['docs/06-pipeline.md：可复现的构建步骤清单（命令 + 预期输出 + 耗时）；P2 复盘（完成率、欠账）'],
+    ask:['A/B 系统怎么保证升级失败还能启动？和 recovery 分区方案比有什么优缺点？','改了内核配置但板子上没生效，按什么顺序排查？','kerneldeb 方式与直接编译 Image 有什么不同？'] },
+
+  /* ================= P3 ================= */
+  { id:'D13', date:'2027-01-08', phase:'p3', title:'驱动实验环境 + 内核模块',
+    focus:'从今天起进入驱动主线。先把「内核源码 + 模块编译 + 加载卸载」的环境配好，写出第一个能传参、能导出符号的模块。',
+    learn:[
+      '驱动书 基础 第1章：实验环境搭建——编译环境、获取内核源码、编译内核、编译加载驱动模块、编译加载设备树与设备树插件',
+      '驱动书 基础 第2章：Linux 内核模块——模块概念、工作机制（insmod 流程、模块签名、vermagic）',
+      '驱动书 基础 第3章：内核模块实验——helloworld、模块传参（module_param）、符号共享（EXPORT_SYMBOL）、系统自动加载（modprobe / depmod）'
+    ],
+    do:[
+      '准备与板子同版本的内核源码树，确认板子 uname -r 与 /lib/modules/$(uname -r)/build 对应',
+      '写 hello_module.c：module_init / module_exit、MODULE_LICENSE("GPL")、module_param 传参、printk 级别；insmod / rmmod / lsmod / dmesg',
+      '写 sym_a.c 导出函数 + sym_b.c 调用；modinfo 看 vermagic 与依赖；配置 modprobe 自动加载',
+      '用 obj-m 的 Makefile 交叉编译（make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- M=$(pwd) modules），把 .ko 拷到板子加载'
+    ],
+    out:['第一个模块源码 + Makefile + 加载日志；笔记：insmod 与 modprobe 的区别、vermagic 不一致时的报错'],
+    ask:['模块是怎么被加载进内核的？module_init 的函数什么时候执行？','为什么模块要 MODULE_LICENSE("GPL")？不写会怎样？','内核源码树版本必须和板子运行的内核完全一致吗？vermagic 包含什么？'] },
+
+  { id:'D14', date:'2027-01-09', phase:'p3', title:'字符设备驱动：从 cdev 到 LED',
+    focus:'字符设备是驱动面试的第一道门槛。今天要能默写「申请设备号 → cdev → file_operations → 创建设备节点」的完整框架，并用它点灯。',
+    learn:[
+      '驱动书 基础 第4章：字符设备驱动——设备分类、字符设备抽象、dev_t、cdev、file_operations、open 的流程、一个驱动支持多个设备',
+      '驱动书 基础 第5章：字符设备驱动 LED 实验——MMU 与地址转换（ioremap）、readl / writel、点亮 LED'
+    ],
+    do:[
+      '写 chrdev_led.c：alloc_chrdev_region → cdev_init / cdev_add → class_create / device_create → file_operations（open / read / write / ioctl / release）',
+      '用 ioctl 命令宏（_IOW 等）控制 LED 亮灭，用 ioctl 或 echo 测试；ls -l /dev/xxx 看主次设备号，cat /proc/devices',
+      '实现「一个驱动支持多个设备」：container_of 从 inode->i_cdev 取私有结构；先按教程用寄存器方式，再改用 gpiod API 控制引脚',
+      '用 udevadm info 与 /sys/class/xxx 看设备节点自动创建的过程'
+    ],
+    out:['chrdev_led.c 提交；笔记：字符设备驱动框架图（用户态 open → VFS → cdev → file_operations）'],
+    ask:['主设备号、次设备号各表示什么？MKDEV、MAJOR、MINOR 怎么用？','用户态 open("/dev/xxx") 到驱动 open 之间经历了什么？','ioremap 和 phys_to_virt 的区别？为什么驱动里用 readl / writel 而不是直接指针访问？'] },
+
+  { id:'D15', date:'2027-01-10', phase:'p3', title:'设备模型与 platform 驱动',
+    focus:'「总线-设备-驱动」模型是整个驱动子系统的骨架；今天把 kobject / kset、attribute、platform_bus、probe 匹配写清楚。',
+    learn:[
+      '驱动书 基础 第6章：Linux 设备模型——总线、设备、驱动、attribute 属性文件、kobject / kset、uevent',
+      '驱动书 基础 第7章：Linux 平台设备驱动——platform_device / platform_driver、platform_bus、match 与 probe 流程、实验'
+    ],
+    do:[
+      '写 plat_demo.c：platform_driver + platform_device（或设备树匹配），实现 probe / remove，在 probe 里用 dev_info 打印 reg、irq 资源',
+      '在 /sys/bus/platform/drivers/ 与 /sys/bus/platform/devices/ 下观察绑定关系：driver 软链接、cat uevent',
+      '在 probe 中加 sysfs attribute（DEVICE_ATTR 或 device_create_file），用户态 cat / echo 读写',
+      '用 dev_err / dev_dbg 分级打印；用 devm_* 资源管理观察 remove 时的自动释放'
+    ],
+    out:['plat_demo.c 提交；笔记：总线-设备-驱动匹配流程图，of_match_table 与 .name 两种匹配方式'],
+    ask:['设备模型里 kobject、kset、subsystem 是什么关系？/sys/devices 与 /sys/bus 下是同一份吗？','platform 总线的匹配优先级是什么？probe 什么时候被调用？','devm_ 函数为什么能自动释放资源？它依赖什么机制？'] },
+
+  { id:'D16', date:'2027-01-11', phase:'p3', title:'设备树：语法、节点读取与插件（overlay）',
+    focus:'设备树是 BSP 岗的「母语」。今天要能独立写出一个节点、在驱动里用 of_* API 读出属性，并会用设备树插件而不重编内核。',
+    learn:[
+      '驱动书 基础 第8章：Linux 设备树——设备树简介、框架（dts / dtsi / dtb）、节点与属性、of_* 获取节点信息、添加节点、在驱动中获取属性',
+      '驱动书 基础 第9章：设备树 LED 实验——在 dts 中描述 LED，驱动用 of_get_named_gpio / gpiod_get 获取',
+      '驱动书 基础 第10章：设备树插件——overlay 格式（fragment、__overlay__）、status = "okay"、加载方式'
+    ],
+    do:[
+      '读 rk3568-lubancat-2.dts 及其包含的 dtsi：找到 &i2c*、&spi*、&gpio* 节点，看懂 pinctrl-0、status、compatible',
+      '写一个 dts 片段（LED 或自定义节点），用 dtc 编译成 dtb 或 overlay，通过 extboot 或 configfs 加载；在 /proc/device-tree 与 /sys/firmware/devicetree/base 下查看',
+      '写驱动 dt_led.c：of_match_table 匹配 compatible，of_property_read_* 读自定义属性，of_get_named_gpio 拿引脚',
+      '用 dtc -I dtb -O dts 反编译验证 overlay 应用后的结果（/sys/kernel/config/device-tree/overlays/）'
+    ],
+    out:['dts 片段 + dt_led.c 提交；笔记：设备树常用属性表（compatible、reg、interrupts、gpios、pinctrl-0/1、status、clocks、#address-cells）'],
+    ask:['compatible 是怎么让驱动和设备匹配上的？of_match_table 的匹配过程？','reg 属性的 #address-cells / #size-cells 怎么决定它有几个数？','overlay 加载后内核如何合并节点？status = "disabled" 的节点驱动会 probe 吗？'] },
+
+  { id:'D17', date:'2027-01-12', phase:'p3', title:'并发与竞争 + 内核定时器',
+    focus:'驱动里的锁用错就是线上事故。今天把原子操作、自旋锁、信号量、互斥体、RCU 的适用场景分清，并用定时器做一个周期性任务。',
+    learn:[
+      '驱动书 基础 第11章：并发与竞争——竞态剖析、原子操作（atomic_t）、自旋锁（spinlock）、信号量、互斥体（mutex）、对比与选型',
+      '驱动书 基础 第12章：内核定时器——定时器分类、HZ / jiffies、timer_list、mod_timer、del_timer_sync、节拍转换 API、注意事项'
+    ],
+    do:[
+      '写 race_demo.c：内核线程循环累加计数，用户态多线程通过 ioctl / read 触发；先用普通变量看到错乱，再分别用 atomic、spinlock、mutex 修正',
+      '在字符设备驱动里加 timer_list：定时翻转 LED 或更新计数器，用户态 cat 读到变化；验证 rmmod 前必须 del_timer_sync',
+      '对照教程读 spinlock 与 mutex 的对比：中断上下文能不能睡眠？spin_lock_irqsave 什么时候用？'
+    ],
+    out:['race_demo.c、定时器版 LED 驱动提交；笔记：并发手段对比表（原子 / 自旋锁 / 信号量 / 互斥体 / RCU / 顺序锁）'],
+    ask:['自旋锁和互斥体的区别？各自适合什么上下文？','中断上下文为什么不能睡眠？在中断里用 spin_lock 要注意什么？','jiffies 会溢出吗？time_after 宏为什么能正确处理回绕？'] },
+
+  { id:'D18', date:'2027-01-13', phase:'p3', title:'综合实战：不看教程独立写一个 platform 驱动',
+    focus:'今天是 P3 的检验日：不翻教程，从零写一个「platform + 设备树 + 字符设备 + sysfs + 定时器」的完整驱动，把前五天串起来。',
+    learn:[
+      '回看 基础 第4–12 章目录，自己列出「一个完整 platform 字符设备驱动」的骨架清单再动手'
+    ],
+    do:[
+      '独立写 bsp_demo.c（约 200–300 行）：platform_driver + of_match_table；probe 中 devm_gpiod_get 获取 LED，cdev + device_create 注册字符设备，提供 read / write / ioctl，sysfs 属性控制周期闪烁，timer_list 实现闪烁',
+      '写配套设备树节点（或 overlay），编译、加载、测试；再写一个小型用户态测试程序',
+      '故意制造 3 个错误并记录：compatible 拼错、忘记 del_timer_sync 导致 rmmod 卡住、设备号冲突；分别用 dmesg、/proc/devices、/sys/bus/platform/drivers 排查'
+    ],
+    out:['bsp_demo.c + dts + 测试程序 + docs/07-debug-notes.md（3 个错误的排查记录）'],
+    ask:['不看资料，口述 platform 驱动 probe 被调用的完整路径。','你的驱动 rmmod 时可能出什么问题？怎么保证安全卸载？','用户态 open 时设备还没 probe 会发生什么？怎么处理依赖？'] },
+
+  { id:'D19', date:'2027-01-14', phase:'p3', title:'阶段缓冲与复盘（P3）',
+    focus:'驱动基础内容密度最大，今天不学新内容：补欠账、整理驱动模板，并用自测题检查是否真的会了。',
+    learn:[
+      '整理「驱动模板库」：字符设备模板、platform 模板、设备树 overlay 模板、Makefile 模板，每个都能在 10 分钟内默写'
+    ],
+    do:[
+      '补 P3 欠账（未跑通的实验）',
+      '整理 30 道驱动基础自测题（模块 / 字符设备 / 设备模型 / 设备树 / 并发 / 定时器），闭卷作答后对照资料批改，正确率 < 80% 的章节回炉',
+      '把 P3 的驱动代码整理进 02-drivers/base/，每个子目录一份 README'
+    ],
+    out:['驱动模板库 + 自测题与得分记录；P3 复盘'],
+    ask:['写出字符设备驱动注册的 5 个步骤（函数名）。','设备树里 status = "okay"、pinctrl-0、compatible 各起什么作用？','一个驱动要同时支持 3 个同类设备，怎么写？'] },
+
+  /* ================= P4 ================= */
+  { id:'D20', date:'2027-01-15', phase:'p4', title:'pinctrl 与 GPIO 子系统',
+    focus:'进入框架篇。pinctrl 管引脚复用和电气属性，GPIO 管电平；先把这两个子系统在设备树里的写法搞明白。',
+    learn:[
+      '驱动书 框架 第1章：Pinctrl 子系统与 GPIO 子系统——pinmux / pinconf、pinctrl-names / pinctrl-0；gpiod API、pinctrl 与 gpio 的耦合；控制与读取电平实验'
+    ],
+    do:[
+      '读 rk3568-lubancat-2.dts 里的 pinctrl 节点与引用（如 &i2c1 { pinctrl-names = "default"; pinctrl-0 = <&i2c1_xfer>; }），用 /sys/kernel/debug/pinctrl/*/pinmux 看引脚复用状态',
+      '写驱动用 devm_gpiod_get / devm_gpiod_get_optional 获取引脚、gpiod_direction_output / input、gpiod_set_value、gpiod_get_value，读一个按键或拨码开关',
+      '用 libgpiod 的 gpioinfo / gpiodetect 在用户态对照，查看 /sys/kernel/debug/gpio'
+    ],
+    out:['gpio_demo.c + 设备树节点；笔记：pinctrl 与 gpio 在 dts 中的写法模板'],
+    ask:['引脚复用（pinmux）和电气配置（pinconf，上下拉、驱动能力）分别由谁配置？','gpiod_get 和旧的 gpio_request 有什么区别？为什么推荐 descriptor 接口？','pinctrl-0 指定的状态是什么时候被应用进硬件的？'] },
+
+  { id:'D21', date:'2027-01-16', phase:'p4', title:'中断子系统：GICv3 与 request_irq',
+    focus:'中断是驱动里「异步」的来源。今天理解 ARM GICv3 的基本概念和 Linux 中断框架，并写出第一个中断驱动（按键或 GPIO 中断）。',
+    learn:[
+      '驱动书 框架 第2章：中断子系统——中断框架、GIC v3 简介、中断驱动分析、常用 API 与数据结构（irq_desc、irq_chip、irq_domain）、实验',
+      '设备树中的中断描述：interrupt-parent、interrupts、interrupt-names'
+    ],
+    do:[
+      '写 irq_demo.c：设备树节点带 interrupts 或 gpios，驱动 platform_get_irq + devm_request_irq，中断里记录计数并 wake_up_interruptible，用户态 read 阻塞等待',
+      '用 cat /proc/interrupts 看中断号与计数；用 /proc/irq/<n>/smp_affinity 看中断绑核',
+      '查教程或芯片手册确认按键 / LED 引脚对应的 GPIO 组与中断号计算方式'
+    ],
+    out:['irq_demo.c 提交；笔记：GICv3 组成（Distributor、Redistributor、ITS）与中断从硬件到 ISR 的流程'],
+    ask:['中断上半部和下半部为什么分开？上半部有什么限制？','request_irq 的 flags（IRQF_TRIGGER_*、IRQF_SHARED、IRQF_ONESHOT）各表示什么？','设备树里 interrupts = <GIC_SPI 50 IRQ_TYPE_LEVEL_HIGH> 每个字段是什么意思？'] },
+
+  { id:'D22', date:'2027-01-17', phase:'p4', title:'中断分层：tasklet、workqueue、threaded irq',
+    focus:'中断下半部是面试高频。今天把软中断 / tasklet、工作队列、线程化中断三种机制的适用场景分清楚，并把按键驱动改成「上半部记录 + 下半部处理」。',
+    learn:[
+      '驱动书 框架 第3章：中断分层——分层逻辑、执行流程、底半部机制（软中断、tasklet、工作队列、线程化 irq）、实验'
+    ],
+    do:[
+      '把 irq_demo.c 改成三个版本：① tasklet 做消抖 / 计数；② workqueue（DECLARE_WORK / schedule_work 或 alloc_workqueue）里做耗时处理并 wake_up；③ request_threaded_irq + IRQF_ONESHOT',
+      '在 work 里调用可能睡眠的函数（如 msleep 或 i2c 读），对比 tasklet 里不能睡眠的限制',
+      '用 cat /proc/softirqs 观察 TIMER / TASKLET / RCU 计数变化；用 ps -eLo pid,tid,comm 找 kworker 线程'
+    ],
+    out:['三种版本的代码与对比笔记（上下文、能否睡眠、时延、适用场景）提交'],
+    ask:['软中断、tasklet、workqueue 的区别？tasklet 为什么不能睡眠？','线程化中断的调度优先级怎么设置？IRQF_ONESHOT 什么时候必须？','如果中断里要读 I2C 传感器，你会用哪种下半部？为什么？'] },
+
+  { id:'D23', date:'2027-01-18', phase:'p4', title:'阻塞 / 非阻塞 I/O、poll 与异步通知',
+    focus:'用户态 read 为什么能「睡」在驱动里？今天把等待队列、O_NONBLOCK、poll / select、fasync 四件事串起来。',
+    learn:[
+      '驱动书 框架 第4章：阻塞与非阻塞 IO——概念、执行流程、阻塞 IO 常用函数（wait_queue_head_t、wait_event_interruptible、wake_up_interruptible）、非阻塞 IO 常用函数',
+      '驱动书 框架 第5章：异步通知——信号基础、异步通知原理（fasync_helper、kill_fasync）、内核与用户态常用函数'
+    ],
+    do:[
+      '写 waitq_demo.c：读接口在无数据时 wait_event_interruptible 睡眠，中断或定时器产生数据后 wake_up_interruptible；支持 O_NONBLOCK 立即返回 -EAGAIN',
+      '实现 poll 接口（poll_wait + 返回 EPOLLIN），用户态用 poll / select 等待；再实现 fasync 异步通知（SIGIO）版本',
+      '用 /proc/<pid>/stack 或 wchan 看进程阻塞在哪个内核函数'
+    ],
+    out:['waitq_demo.c 提交；笔记：阻塞 / 非阻塞 / poll / 异步通知四种模型对比'],
+    ask:['wait_event_interruptible 的「可中断」是什么意思？被信号打断返回什么？','等待队列的「惊群」问题是什么？wake_up_interruptible 与 _all 的区别？','用户态 poll 是怎么和驱动的 poll 回调配合的？'] },
+
+  { id:'D24', date:'2027-01-19', phase:'p4', title:'input 子系统与 sysfs',
+    focus:'input 子系统是「子系统驱动」的最好入门：它自己就是字符设备，你只需要填 input_dev。今天写一个按键 input 驱动，并把 sysfs 属性用熟。',
+    learn:[
+      '驱动书 框架 第6章：输入子系统——input_dev / input_handler / input_handle、事件类型与按键码、input_allocate_device、input_set_capability、input_report_key、input_sync、实验',
+      '驱动书 框架 第11章：Sysfs 文件系统——概念与目录结构、核心结构体（kobject、attribute、attribute_group）、DEVICE_ATTR、device_create_file、sysfs_create_group、实验'
+    ],
+    do:[
+      '写 key_input.c：platform 驱动 + 中断 + input_dev，上报 EV_KEY / KEY_*；用户态用 evtest 或 cat /dev/input/eventX 验证',
+      '把 D21–D22 的按键驱动改成 input 版本（去掉自己写的字符设备），对比代码量',
+      '写 sysfs 属性组：/sys/class/xxx/ 下暴露 mode、count、interval 等读写属性，用 cat / echo 验证'
+    ],
+    out:['key_input.c + sysfs 属性代码提交；笔记：input 子系统三层结构图（设备驱动层 → 核心层 → 事件处理层）'],
+    ask:['input_dev、input_handler、input_handle 各代表什么？evdev 是干什么的？','/dev/input/event0 是谁创建的？用户态读到的 input_event 包含什么？','sysfs attribute 的 show / store 回调在什么上下文被调用？'] },
+
+  { id:'D25', date:'2027-01-20', phase:'p4', title:'I2C 子系统（上）：框架与 MPU6050 寄存器读取',
+    focus:'I2C 是项目驱动 1 的基础。今天理解 i2c_adapter / i2c_algorithm / i2c_client / i2c_driver 四件套，并用 i2c_transfer 读出 MPU6050 的 WHO_AM_I。',
+    learn:[
+      '驱动书 框架 第7章：I2C 子系统——I2C 基础知识、子系统结构、工作流程、核心结构体、总线驱动源码分析、核心函数（i2c_transfer、i2c_smbus_*）、实验'
+    ],
+    do:[
+      '板子接好 MPU6050（SDA / SCL / VCC / GND），用 i2cdetect -y <bus> 找到地址（0x68 / 0x69）；确认设备树 i2c 节点 status = "okay" 及 pinctrl',
+      '写 mpu6050_raw.c：i2c_driver + of_match_table（或 i2c_device_id），probe 中 i2c_smbus_read_byte_data(client, 0x75) 读 WHO_AM_I 应为 0x68；初始化（PWR_MGMT_1 0x6B 唤醒、配置量程）',
+      '读加速度 / 陀螺仪寄存器（0x3B 起 14 字节），用 i2c_transfer 或 i2c_smbus_read_i2c_block_data 读出并打印原始值',
+      '看 /sys/bus/i2c/devices/ 下设备与驱动的绑定，i2cdetect 是否显示 UU'
+    ],
+    out:['mpu6050_raw.c 提交；笔记：I2C 子系统四层结构（adapter / algorithm / client / driver）与一次读寄存器的调用链'],
+    ask:['设备树里 i2c 设备节点怎么描述？为什么需要 reg = <0x68>？','i2c_transfer 和 i2c_smbus_* 是什么关系？一条 i2c_msg 包含什么？','i2cdetect 能扫到地址但驱动 probe 不进，怎么排查？'] },
+
+  { id:'D26', date:'2027-01-21', phase:'p4', title:'I2C 子系统（下）：完整驱动 + Regmap',
+    focus:'把裸寄存器驱动升级成「能用的驱动」：输出物理量，并学会用 Regmap 简化寄存器访问。',
+    learn:[
+      '驱动书 框架 第9章（选做）：Regmap API——概念、regmap_config、devm_regmap_init_i2c、regmap_read / write / update_bits、实验',
+      '复习 框架 第7章 7.6–7.7：核心函数与实验代码'
+    ],
+    do:[
+      '用 regmap 重写 MPU6050 驱动：devm_regmap_init_i2c、regmap_read / regmap_bulk_read，把原始值换算成加速度（g）与角速度（°/s），通过 sysfs 或字符设备输出',
+      '处理 i2c_check_functionality 或 i2c_smbus_* 的返回值错误；probe 里用 dev_err_probe 处理 -EPROBE_DEFER',
+      '写用户态测试程序读数据；对比 Regmap 版与直接 i2c_transfer 版的代码行数'
+    ],
+    out:['mpu6050.c（regmap 版）提交；笔记：regmap 的优点（统一接口、缓存、位操作）'],
+    ask:['regmap_config 里 reg_bits / val_bits / max_register 各是什么？','regmap_update_bits 做了什么？读-改-写为什么要注意并发？','probe 返回 -EPROBE_DEFER 是什么含义？谁会在什么时候重试？'] },
+
+  { id:'D27', date:'2027-01-22', phase:'p4', title:'SPI 子系统（上）：框架与 spidev 验证 SSD1306',
+    focus:'SPI 是项目驱动 2 的基础。今天理解 spi_controller / spi_device / spi_driver / spi_message / spi_transfer，并先用 spidev 验证 OLED 通路。',
+    learn:[
+      '驱动书 框架 第8章：SPI 子系统——SPI 基础（CPOL / CPHA、四种模式）、子系统结构、工作流程、核心结构体、核心函数（spi_write、spi_read、spi_sync、spi_message）、实验'
+    ],
+    do:[
+      '接好 SPI OLED（SSD1306，7 针：GND VCC D0 D1 RES DC CS）；确认设备树 SPI 控制器 status = "okay"，并在节点下配置 reg、spi-max-frequency、spi-cpol / spi-cpha',
+      '用 spidev_test 或 ls /dev/spidev* 验证通路；按教程做回环测试（MOSI 接 MISO）',
+      '写用户态小程序通过 spidev 向 SSD1306 发初始化序列（0xAE、0xD5、0xA8、0x8D、0xAF 等），确认屏能亮或读到响应'
+    ],
+    out:['spidev 初始化脚本或 C 程序；笔记：SPI 四种模式（CPOL / CPHA）时序图 + SPI 子系统结构体关系'],
+    ask:['CPOL 和 CPHA 各决定什么？SSD1306 用哪种模式？','spi_transfer、spi_message、spi_sync 是什么关系？spi_async 呢？','设备树里 SPI 设备节点的 reg 对应什么？片选是怎么选的？'] },
+
+  { id:'D28', date:'2027-01-23', phase:'p4', title:'SPI 子系统（下）：自写 OLED 驱动 + PWM（选做）',
+    focus:'把 spidev 换成自己的 spi_driver + 字符设备，向上提供「写显存、刷新、清屏」的接口；有余力再看 PWM 子系统。',
+    learn:[
+      '驱动书 框架 第8章 8.4–8.7：SPI 核心结构体与函数、实验代码',
+      '驱动书 框架 第10章（选做）：PWM 子系统——PWM 概念、子系统结构、核心结构体与函数、PWM 实验'
+    ],
+    do:[
+      '写 oled_spi.c：spi_driver + of_match_table，probe 中 spi_setup、spi_write 发初始化序列；注册字符设备，提供 ioctl（清屏、刷新、写像素）或 write 显存',
+      '在驱动里分配显存（128×64 / 8 = 1024 字节），实现 oled_refresh 整屏刷新，用 spi_sync 按页写入（SSD1306 页地址模式）',
+      '写用户态测试程序显示 "BSP" 或一个简单图标',
+      '选做：用 pwm 子系统（pwm_request / pwm_config / pwm_enable 或 pwmchip sysfs）调一个 LED 亮度或蜂鸣器'
+    ],
+    out:['oled_spi.c + 测试程序提交；笔记：SSD1306 初始化序列与页地址模式'],
+    ask:['spi_driver 的 probe 里 spi->mode、spi->max_speed_hz 从哪里来？','为什么 SPI 驱动里要自己分配显存？spi_write 一次最多传多少、要不要分片？','PWM 子系统的 pwm_chip、pwm_device、pwm_state 是什么关系？（选做）'] },
+
+  { id:'D29', date:'2027-01-24', phase:'p4', title:'电源管理：Runtime PM 与 regulator',
+    focus:'原计划点名要「内核电源管理 + Runtime PM」；今天理解系统休眠、Runtime PM 的回调与引用计数，并把它加进 MPU6050 驱动。',
+    learn:[
+      '驱动书 框架 第12章：电源管理——核心概念、电源管理机制（系统 suspend / resume、Runtime PM、regulator）、核心结构体 dev_pm_ops、核心函数（pm_runtime_get_sync / put_sync、pm_runtime_enable、pm_runtime_set_autosuspend_delay）、常用电源调节器驱动、实验'
+    ],
+    do:[
+      '给 mpu6050.c 加 Runtime PM：dev_pm_ops（runtime_suspend / runtime_resume），probe 里 pm_runtime_enable + set_autosuspend_delay + use_autosuspend；读数据前 pm_runtime_get_sync，读完 pm_runtime_put_autosuspend',
+      '观察 /sys/bus/i2c/devices/<x>-0068/power/ 下 runtime_status、runtime_usage、control、autosuspend_delay_ms 的变化',
+      '用 regulator API（devm_regulator_get / regulator_enable）理解驱动如何控制供电，查看 /sys/class/regulator/',
+      '了解系统 suspend：echo mem > /sys/power/state（先确认板子支持），看 dmesg 中的 suspend / resume 流程'
+    ],
+    out:['带 Runtime PM 的 mpu6050.c 提交；笔记：Runtime PM 引用计数与 autosuspend 时序图'],
+    ask:['Runtime PM 的 usage_count 怎么变化？pm_runtime_get_sync 失败要 put 吗？','runtime_suspend 回调里能做什么、不能做什么？','regulator 框架里驱动和 regulator 是什么关系？设备树里怎么描述供电？'] },
+
+  { id:'D30', date:'2027-01-25', phase:'p4', title:'IIO 子系统 + ADC（ADS1115，选做）',
+    focus:'工业传感器驱动在 Linux 里通常走 IIO；今天把 MPU6050 改成 IIO 驱动（项目驱动 1 的最终形态），有余力再做 ADC。',
+    learn:[
+      '驱动书 框架 第13章：IIO 子系统——核心概念、核心结构体（iio_dev、iio_info、iio_chan_spec）、枚举类型、核心函数（iio_device_alloc / register、iio_push_to_buffers、triggered buffer）、实验',
+      '驱动书 框架 第14章（选做）：ADC 驱动——ADC 概念、SAR 型 ADC 原理、Rockchip ADC 驱动、实验'
+    ],
+    do:[
+      '写 mpu6050_iio.c：devm_iio_device_alloc、iio_info.read_raw（返回 IIO_VAL_INT 或 IIO_VAL_INT_PLUS_MICRO）、iio_chan_spec 定义 accel_x/y/z、temp、gyro_x/y/z，devm_iio_device_register',
+      '用 iio_info 或直接读 /sys/bus/iio/devices/iio:deviceX/in_accel_x_raw 等属性验证',
+      '选做：接 ADS1115（I2C），用 iio_info 看 in_voltage*_raw，或写一个简单 i2c 驱动读 ADC',
+      '对比字符设备驱动与 IIO 驱动的代码结构和用户态接口'
+    ],
+    out:['mpu6050_iio.c 提交；笔记：IIO 通道属性命名规则（in_<type>_<modifier>_raw / scale）与 read_raw 返回类型'],
+    ask:['IIO 的 read_raw 返回 IIO_VAL_INT 与 IIO_VAL_INT_PLUS_MICRO 分别表示什么？','IIO 的 triggered buffer 需要哪些组件（trigger、iio_buffer_setup_ops）？','为什么工业传感器驱动更推荐 IIO 而不是自己写字符设备？'] },
+
+  { id:'D31', date:'2027-01-26', phase:'p4', title:'RTC 速览 + 独立重写 I2C 驱动',
+    focus:'RTC 只做速览（会讲清 rtc_device / rtc_class_ops 即可）；今天的主要时间用来合上教程重写一个 I2C 驱动，检验是否真会。',
+    learn:[
+      '驱动书 框架 第15章（速览）：RTC 子系统——核心概念、rtc_device / rtc_class_ops、核心 API、板载 RTC 情况、内核自带 RTC 驱动（不做实验）',
+      '驱动书 框架 第16章（跳过）：触摸驱动'
+    ],
+    do:[
+      '合上教程从零写 sht30_i2c.c 或 mpu6050_v2.c：i2c_driver + probe + 读寄存器 + 换算 + sysfs 输出；限时 60 分钟，卡住再查资料并记录卡点',
+      '查看板子 RTC：ls /sys/class/rtc/、hwclock、cat /sys/class/rtc/rtc0/since_epoch；读内核 drivers/rtc/ 里一个简单驱动，说清 rtc_class_ops 的 read_time / set_time'
+    ],
+    out:['独立重写的 I2C 驱动 + 卡点记录；RTC 一页笔记'],
+    ask:['RTC 子系统和字符设备是什么关系？/dev/rtc0 是谁注册的？','合上教程写一个 I2C 驱动，你的步骤是什么？（匹配 → 初始化 → 注册接口 → 释放）'] },
+
+  { id:'D32', date:'2027-01-27', phase:'p4', title:'驱动子系统地图 + 20 题自测',
+    focus:'框架篇 16 章学完，今天画一张「子系统地图」把零散知识挂到同一棵树上，并用自测题找出盲区。',
+    learn:[
+      '回看 框架篇目录，整理每个子系统的「设备树写法 + 核心结构体 + 注册函数 + 用户态接口」'
+    ],
+    do:[
+      '画驱动子系统地图（手绘或 Excalidraw）：字符设备 / platform / 设备树 / 中断 / 等待队列 / input / I2C / SPI / regmap / PWM / sysfs / PM / IIO / RTC 之间的调用关系',
+      '20 道自测题（probe 时机、中断上半部能否睡眠、i2c_transfer 构造消息、Runtime PM 引用计数、IIO read_raw 返回值、reg 属性等），闭卷作答后批改',
+      '把 P4 的代码整理进 02-drivers/framework/，每个驱动一份 README（功能、设备树、测试方法、踩坑）'
+    ],
+    out:['子系统地图 + 自测得分（目标 ≥ 16/20）；P4 前半段复盘'],
+    ask:['从设备树节点到驱动 probe，再到用户态读写，这条链路你能完整讲一遍吗？','哪个子系统你讲不清？今天补掉它。'] },
+
+  { id:'D33', date:'2027-01-28', phase:'p4', title:'项目设计定稿',
+    focus:'项目期之前先把设计定下来：需求、框图、接口、测试指标、目录结构都写进 docs/00-design.md，后面 11 天只执行不纠结。',
+    learn:[
+      '重读「项目 · 9 项交付物」「系统框图」「STAR 框架」，对照已掌握内容评估风险',
+      '参考：Linux IIO 文档、SSD1306 数据手册（命令表、页地址模式）、MQTT 最小知识（CONNECT / PUBLISH / SUBSCRIBE）'
+    ],
+    do:[
+      '写 docs/00-design.md：项目背景与目标、系统框图（应用 / rootfs / 内核 / U-Boot / 硬件）、三个驱动的接口设计（设备节点、sysfs / IIO 属性、ioctl 命令）、采集服务数据流、性能指标、里程碑',
+      '确定驱动选型：驱动 1 = MPU6050（I2C，IIO，Runtime PM）；驱动 2 = SSD1306（SPI，字符设备）；驱动 3（可选）= GPIO 告警（platform + 中断 + sysfs）',
+      '定仓库目录：bsp-gateway/ { docs/ drivers/ dts/ patches/ rootfs-overlay/ app/ scripts/ tests/ }，写 README 初稿'
+    ],
+    out:['docs/00-design.md 定稿 + README 初稿'],
+    ask:['你的项目要解决什么问题？和「跟着教程做一遍」有什么区别？','三个驱动分别挂在哪个子系统上？为什么这么选？','性能测试的三个指标各自怎么测、基线是什么？'] },
+
+  { id:'D34', date:'2027-01-29', phase:'p4', title:'项目仓库骨架 + 构建脚本 + MQTT 准备（阶段缓冲）',
+    focus:'今天把项目仓库、构建脚本和 MQTT 环境准备好，让 2 月 11 日进入项目期时能直接写代码；同时补 P4 欠账。',
+    learn:[
+      '回顾 构建书 第3章 ./build.sh 与 ./mkfirmware.sh 的用法，确认项目里要固化的命令',
+      '了解 mosquitto（mosquitto_sub / mosquitto_pub）在本机与板子上的安装与测试'
+    ],
+    do:[
+      '建仓库 bsp-gateway：目录骨架、.gitignore、README.md、scripts/build.sh（封装：编译驱动 ko、编译 app、拷贝到 rootfs-overlay、构建 rootfs、打包镜像）',
+      '本机安装 mosquitto，mosquitto_sub -t "gateway/#" -v 订阅；在板子或本机用 mosquitto_pub 发一条测试消息',
+      '写 app/ 骨架：main.c、Makefile、config.ini（设备路径、上报间隔、broker 地址），先打印 hello',
+      '补 P4 欠账'
+    ],
+    out:['bsp-gateway 仓库首次提交（design 文档、目录骨架、build.sh、app 骨架）；P4 复盘'],
+    ask:['scripts/build.sh 里每一步失败了怎么定位？脚本要不要 set -e？','你的采集服务怎么知道传感器数据更新了？（轮询 / poll / IIO trigger）'] },
+
+  /* ================= P5 ================= */
+  { id:'D35', date:'2027-01-30', phase:'p5', title:'专题 1：内核启动流程与设备树展开',
+    focus:'把「从上电到 init 进程」讲成一条完整链路，这是 BSP 面试的第一道大题；今天结合源码把 start_kernel → rest_init 的关键节点串起来。',
+    learn:[
+      '源码：head.S → primary_entry → start_kernel（setup_arch、setup_machine_fdt、unflatten_device_tree、sched_init、init_IRQ、rest_init）→ kernel_init → init 进程',
+      '关键机制：earlycon、early_param、设备树扫描（of_scan_flat_dt）、initcall 的 7 个 level（initcall_debug）'
+    ],
+    do:[
+      '读 init/main.c 的 start_kernel，标出 10 个关键调用并各写一句话作用',
+      '读 drivers/of/fdt.c 的 unflatten_device_tree / of_scan_flat_dt，理解扁平设备树（DTB）如何展开成 device_node 树',
+      '板子 bootargs 加 initcall_debug 启动，看 initcall 耗时，找出最慢的 3 个',
+      '画一张 ARM64 启动流程图：BootROM → U-Boot → Image → start_kernel → init → systemd'
+    ],
+    out:['启动流程图 + docs/08-boot-flow.md（关键函数清单与 initcall 耗时）'],
+    ask:['start_kernel 里 setup_arch 做了什么？设备树在哪里被解析？','initcall 有哪些级别？驱动 probe 和 initcall 是什么关系？','内核启动后第一个用户态进程是什么？kernel_init 怎么变成 init 进程的？'] },
+
+  { id:'D36', date:'2027-01-31', phase:'p5', title:'专题 2：进程调度、上下文切换、CFS 与 EEVDF',
+    focus:'调度器是内核核心机制里最高频的面试题。今天理解调度实体、CFS 的 vruntime、EEVDF 的改进、上下文切换的代价，以及和驱动的关系（睡眠、唤醒、优先级）。',
+    learn:[
+      '调度基础：task_struct、sched_class（stop / dl / rt / fair / idle）、sched_entity、rq、prio / static_prio / normal_prio / rt_priority、nice 值',
+      'CFS：vruntime、红黑树、sched_latency / sched_min_granularity、权重与 nice 的对应、wakeup_preempt',
+      'EEVDF（Linux 6.6+ 引入，6.1 仍是 CFS）：eligible、deadline、virtual deadline、lag，为什么替代 CFS',
+      '上下文切换：context_switch、switch_mm、switch_to、寄存器保存；__schedule 主流程；抢占（TIF_NEED_RESCHED）',
+      '驱动书 进阶 第10章（速览）：SMP 启动过程、rk3568 处理器基本介绍'
+    ],
+    do:[
+      '读 kernel/sched/core.c 的 __schedule 与 kernel/sched/fair.c 的 pick_next_task_fair（或 pick_eevdf，看你读的内核版本）',
+      '用 perf stat 看一个 CPU 密集 + 睡眠交替的小程序的 context-switches；用 chrt 设置实时 / 普通调度策略观察差异',
+      '把「wait_event_interruptible 睡眠 → wake_up 唤醒 → 调度器选任务」的完整过程写成一段话'
+    ],
+    out:['docs/09-scheduler.md：CFS vs EEVDF 对比表、一次上下文切换的步骤、驱动睡眠唤醒与调度的关系'],
+    ask:['CFS 的 vruntime 怎么计算？nice 值如何影响权重？','EEVDF 相比 CFS 解决了什么问题？','进程上下文切换保存了哪些东西？为什么 switch_mm 很贵？','实时进程（SCHED_FIFO）会不会被普通进程抢占？'] },
+
+  { id:'D37', date:'2027-02-01', phase:'p5', title:'专题 3：内存管理（MMU、页表、伙伴系统、SLUB、虚拟内存）+ DMA / IOMMU',
+    focus:'内存管理是驱动工程师的必修课：kmalloc 和 vmalloc 的区别、alloc_pages 从哪来、DMA 地址为什么不是物理地址，都要能答。',
+    learn:[
+      'MMU 与页表：ARM64 4 级页表（PGD / PUD / PMD / PTE）、虚拟地址翻译、TLB、virt_to_phys / phys_to_virt / ioremap',
+      '物理内存：伙伴系统、alloc_pages / get_free_pages、GFP 标志、内存碎片',
+      'slab 分配器：SLUB、kmalloc / kzalloc / kfree、kmem_cache、vmalloc 与 kmalloc 的区别',
+      '虚拟内存：mm_struct、VMA、缺页异常、匿名页与文件页、page cache、OOM、/proc/meminfo',
+      'DMA 与 IOMMU：DMA 地址 vs 物理地址、dma_alloc_coherent / dma_map_single、cache 一致性（dma_sync_*）、IOMMU（SMMU）；驱动书 进阶 第1章（选做）'
+    ],
+    do:[
+      '读 mm/page_alloc.c 的 __alloc_pages 与 mm/slub.c 的 kmem_cache_alloc 关键路径；读 include/linux/slab.h 的 kmalloc 大小分级',
+      '用 /proc/meminfo、/proc/slabinfo、/proc/vmallocinfo、/proc/buddyinfo 观察板子内存；写小程序看 free 与 /proc/self/maps',
+      '写内核模块：kmalloc、vmalloc、alloc_pages 各分配一次，打印 virt_to_phys / page_to_phys 结果对比地址范围',
+      '理解 dma_alloc_coherent 返回的地址与 virt_to_phys 的差异（IOMMU 开启时）'
+    ],
+    out:['docs/10-memory.md：页表层级图、kmalloc / vmalloc / alloc_pages 对比表、DMA 映射流程图'],
+    ask:['ARM64 4 级页表各级名字？4KB 页、2MB 大页、1GB 大页各在哪一级？','kmalloc 和 vmalloc 的区别？kmalloc 最大能分配多大？','伙伴系统和 SLUB 是什么关系？为什么内核需要 slab？','dma_alloc_coherent 和 dma_map_single 的区别？cache 一致性怎么保证？'] },
+
+  { id:'D38', date:'2027-02-02', phase:'p5', title:'专题 4：并发与同步——原子操作、Mutex、Spinlock、RCU',
+    focus:'把驱动书第 11 章再往深挖一层：内核里到底有哪些同步原语、各自的开销与适用场景、RCU 为什么读多写少时几乎零开销。',
+    learn:[
+      '原子操作与内存屏障：atomic_t、cmpxchg、smp_mb / barrier、READ_ONCE / WRITE_ONCE',
+      '锁：spinlock（spin_lock_irqsave、raw_spinlock）、mutex（mutex_lock、可中断版本）、rwlock / seqlock、rtmutex 与优先级反转',
+      'RCU：读侧（rcu_read_lock、rcu_dereference）、写侧（synchronize_rcu、call_rcu）、宽限期、kfree_rcu',
+      '无锁与 per-CPU：this_cpu_inc、percpu_counter、smp_load_acquire'
+    ],
+    do:[
+      '读 kernel/locking/mutex.c（__mutex_lock_common 的 fast path 与 slow path）与 kernel/rcu/tree.c 的宽限期概念',
+      '写 RCU 示例模块：链表节点用 list_add_rcu / list_del_rcu + call_rcu 释放，读侧 rcu_read_lock 遍历；对比 spinlock 保护版本的开销',
+      '用 lockdep（打开 CONFIG_PROVE_LOCKING）或 perf lock 看锁的使用'
+    ],
+    out:['RCU 示例模块 + docs/11-sync.md：同步原语对比表（上下文、能否睡眠、开销、适用场景）'],
+    ask:['spinlock 和 mutex 在实现上的区别？为什么 spinlock 在 UP 上要关抢占？','RCU 的宽限期是什么？synchronize_rcu 和 call_rcu 的区别？','优先级反转是什么？mutex 怎么缓解？','什么时候用 seqlock？读写锁为什么可能饿死写者？'] },
+
+  { id:'D39', date:'2027-02-03', phase:'p5', title:'专题 5：设备模型 probe 全流程 + 节前备份',
+    focus:'把设备模型学到底：从 driver_register 到 really_probe，再到 devres 释放；下午做节前备份和 P5 复盘，然后安心过春节。',
+    learn:[
+      'driver_register → bus_add_driver → driver_attach → bus_for_each_dev → __driver_match_device → really_probe（pinctrl_bind_pins、dma_configure、driver_sysfs_add、devres_release_all）',
+      'EPROBE_DEFER 机制：driver_deferred_probe_add、deferred_probe_work；device_link',
+      'devres（devm_*）：devres_add、devres_release_all 在 remove 时的调用'
+    ],
+    do:[
+      '读 drivers/base/dd.c 的 really_probe、driver_probe_device 与 drivers/base/core.c 的 device_add',
+      '用 dev_dbg 或 CONFIG_DEBUG_DRIVER 观察 probe 顺序；用 ls -l /sys/bus/platform/drivers/*/ 看绑定关系',
+      '节前备份：仓库 push 到远端（Gitee / GitHub 私有仓），导出学习进度 JSON，镜像与 TF 卡备份，笔记同步',
+      'P5 复盘：5 个专题各用 3 句话复述；写 2 月 11 日项目启动清单'
+    ],
+    out:['docs/12-probe-flow.md（probe 全流程图与函数清单）+ 节前备份检查清单'],
+    ask:['really_probe 里做了哪几件关键的事？pinctrl 什么时候绑定？','-EPROBE_DEFER 在什么场景下返回？内核怎么重试？','devm_ 资源什么时候、由谁释放？'] },
+
+  /* ================= P6 ================= */
+  { id:'D40', date:'2027-02-11', phase:'p6', title:'项目 Day 1：需求冻结与仓库初始化',
+    focus:'项目第一天只做「定」：把设计文档冻结成 v1.0，仓库、任务清单、分支规范就位，之后每天按清单推进。',
+    learn:[
+      '重读 docs/00-design.md 与 9 项交付物，把每项拆成可验收条目（验收标准写清楚）',
+      '复习 驱动书 基础 第8–10章 设备树写法，框架 第7、8、13章 的驱动模板'
+    ],
+    do:[
+      '在 docs/tasks.md 建任务清单（D41 设备树、D42 U-Boot、D43 内核与镜像、D44–D46 驱动、D47–D48 服务与联调、D49 性能、D50 文档）',
+      '建分支：main（稳定）、dev（开发）、feature/*；配置 .gitignore、README 结构、docs/ 索引',
+      '把前几个阶段的驱动模板复制进 drivers/ 作为起点，改成项目命名（i2c-sensor、spi-oled、gpio-alarm）'
+    ],
+    out:['仓库 v0.1：docs/tasks.md（验收清单）、分支与目录就绪、README 更新'],
+    ask:['9 项交付物各自的验收标准是什么？哪一项风险最大？','你打算怎么安排这 11 天？哪几天是缓冲？'] },
+
+  { id:'D41', date:'2027-02-12', phase:'p6', title:'项目 Day 2：板级设备树与 overlay',
+    focus:'不改内核源码，用 overlay 描述项目外设：I2C 传感器、SPI OLED、GPIO 告警。今天要产出可编译、可加载的 dts。',
+    learn:[
+      '读 rk3568-lubancat-2.dts 与对应 dtsi：找到项目用到的 i2c / spi 控制器节点名、pinctrl 组、引脚号',
+      '设备树绑定：MPU6050 的 binding、ssd1306 的 SPI 设备写法、gpio-keys / gpio-leds'
+    ],
+    do:[
+      '写 dts/bsp-gateway-overlay.dts：&i2cX 下 mpu6050@68（compatible、reg = <0x68>、interrupts）；&spiX 下 oled@0（compatible = "bsp,ssd1306"、reg、spi-max-frequency、dc-gpios、reset-gpios）；以及 GPIO 告警节点',
+      '用 dtc 或内核 Makefile 编译 overlay 为 dtbo；在板子上通过 /sys/kernel/config/device-tree/overlays/ 或 extboot 加载，cat /proc/device-tree/... 验证节点出现',
+      '导出 patch：git diff 或 git format-patch 到 dts/patches/'
+    ],
+    out:['dts/bsp-gateway-overlay.dts + 编译产物 + 加载验证记录'],
+    ask:['为什么用 overlay 而不是直接改 dts？两者各适合什么场景？','SPI 设备的 reg 和 spi-max-frequency 怎么定？dc-gpios 这种自定义属性驱动里怎么读？','如果 i2c 节点 status 是 disabled，overlay 里写 status = "okay" 能生效吗？'] },
+
+  { id:'D42', date:'2027-02-13', phase:'p6', title:'项目 Day 3：U-Boot 定制与启动流程分析',
+    focus:'交付物 1：改 U-Boot 的默认环境与 bootargs，并把启动日志变成一份带时间标注的分析文档。',
+    learn:[
+      '构建书 第5–6章：U-Boot 环境变量、启动参数、编译与修改',
+      '板子上电串口日志：完整保存一份 logs/boot-uboot.log'
+    ],
+    do:[
+      '定制 U-Boot：修改默认环境（bootdelay、bootargs 加 loglevel=7 或 initcall_debug、自定义环境变量），按教程编译并替换 uboot.img 后重新烧录',
+      '串口抓完整启动日志：从 BootROM / U-Boot 到内核、到 systemd 登录；在日志上标注各阶段时间点（U-Boot 开始、加载内核、内核解压、start_kernel、init、登录）',
+      '写 docs/13-uboot.md：改了什么、为什么、patch、验证方式；启动流程时间轴'
+    ],
+    out:['U-Boot 配置 patch + logs/boot-uboot.log + docs/13-uboot.md（交付物 1）'],
+    ask:['你改了 U-Boot 的哪个文件或配置？怎么确认改动生效了？','从日志里怎么判断 U-Boot 花了多久、内核花了多久？','如果 bootargs 写错导致起不来，怎么救？'] },
+
+  { id:'D43', date:'2027-02-14', phase:'p6', title:'项目 Day 4：内核裁剪、镜像集成与 build.sh',
+    focus:'交付物 2 和 5 的前半：产出裁剪配置与理由，把驱动、overlay、服务都集成进 rootfs 构建流程，并固化 scripts/build.sh。',
+    learn:[
+      '构建书 第8章 内核配置与编译、第13章 Debian rootfs 构建与 overlay、部署应用 第4章 服务集成'
+    ],
+    do:[
+      '在项目内核配置基础上裁剪：关闭不需要的子系统 / 驱动（如 DRM 显示、触摸、音频、部分文件系统），保存为 kernel/bsp-gateway.config，写每项裁剪理由',
+      '编译裁剪后的内核（kerneldeb 或 Image），对比 Image 体积、编译时间、启动时间，记录到 docs/14-kernel.md',
+      '完善 scripts/build.sh：build_drivers → build_app → 拷贝到 rootfs-overlay/ → build_rootfs → mkfirmware；跑通一次完整构建',
+      '定稿 rootfs-overlay/：/lib/modules/.../extra/*.ko、/usr/local/bin/gateway-service、/etc/systemd/system/gateway.service、/etc/gateway/config.ini'
+    ],
+    out:['kernel/bsp-gateway.config + docs/14-kernel.md（裁剪前后对比表）+ scripts/build.sh 一键构建（交付物 2、5 前半）'],
+    ask:['裁剪掉某个选项后发现启动异常，怎么快速定位是哪个选项？','rootfs-overlay 和直接改 rootfs.img 有什么区别？','build.sh 怎么保证「干净目录也能构建」？依赖了 SDK 里哪些东西？'] },
+
+  { id:'D44', date:'2027-02-15', phase:'p6', title:'项目 Day 5：驱动 1 —— I2C 传感器驱动（IIO + Runtime PM）',
+    focus:'交付物 4 的核心：把 MPU6050 做成项目级 IIO 驱动，具备自检、换算、Runtime PM 与 sysfs 信息，能通过 iio_info 看到。',
+    learn:[
+      '驱动书 框架 第7、9、12、13章 的 I2C / regmap / Runtime PM / IIO 章节',
+      'Documentation/iio/ 与内核 drivers/iio/imu/ 下的同类驱动'
+    ],
+    do:[
+      '在 drivers/i2c-sensor/ 写 bsp_mpu6050.c：i2c_driver + of_match_table（compatible 与 dts 一致）；regmap 访问寄存器；IIO 通道（accel_x/y/z、gyro_x/y/z、temp）；read_raw 返回换算后的值',
+      '加入 Runtime PM（runtime_suspend / resume、autosuspend）与 devm_ 资源管理；probe 中读 WHO_AM_I 自检，失败返回错误码',
+      '交叉编译 ko，拷到板子 insmod 或经 overlay 安装；iio_info 查看设备与通道，读 in_accel_x_raw / scale',
+      '把驱动与测试记录写进 docs/15-driver-i2c.md'
+    ],
+    out:['bsp_mpu6050.c + Makefile + 加载与读数记录（交付物 4 之一）'],
+    ask:['你的 read_raw 怎么把原始值换算成 mg 或 °/s？scale 怎么设？','probe 里自检失败应该返回什么错误？dev_err_probe 的好处？','Runtime PM 在 read_raw 里怎么配对使用？'] },
+
+  { id:'D45', date:'2027-02-16', phase:'p6', title:'项目 Day 6：驱动 1 收尾 + 驱动 2 —— SPI OLED 驱动（上）',
+    focus:'上午把驱动 1 的边界情况补完（-EPROBE_DEFER、卸载、并发），下午开始 SPI OLED 字符设备驱动：初始化、显存、整屏刷新。',
+    learn:[
+      '驱动书 框架 第8章 SPI 子系统、第4章 阻塞 / 非阻塞、第11章 sysfs',
+      'SSD1306 数据手册：命令表、页地址模式、显存映射（128×64，8 页 × 128 列）'
+    ],
+    do:[
+      '驱动 1 收尾：处理 -EPROBE_DEFER、rmmod 安全、sysfs 暴露 whoami / sample_rate；insmod / rmmod 循环 20 次无报错',
+      '在 drivers/spi-oled/ 写 bsp_oled.c：spi_driver + of_match_table，probe 中 spi_setup、读 dc-gpios / reset-gpios，发 SSD1306 初始化序列',
+      '分配显存 buf（1024 字节），实现 oled_refresh（按页写）、oled_clear、oled_draw_pixel；注册字符设备，提供 write / ioctl（清屏、刷新）',
+      '用测试程序在屏上显示文字或图案；记录接线（引脚对照表）'
+    ],
+    out:['bsp_oled.c（初版）+ 点亮照片或日志（交付物 4 之二进行中）'],
+    ask:['SSD1306 的 DC 引脚和 RES 引脚在驱动里怎么控制？为什么用 gpiod？','显存为什么是 1024 字节？页地址模式下一次 spi_write 写多少？','字符设备里并发访问显存需要加锁吗？'] },
+
+  { id:'D46', date:'2027-02-17', phase:'p6', title:'项目 Day 7：驱动 2 收尾 + 驱动 3（可选）GPIO 告警',
+    focus:'上午把 OLED 驱动做成项目级：局部刷新、ioctl 命令集、sysfs 状态；下午做可选的第三个驱动（platform + 中断 + sysfs），让项目有「中断 + 并发」的面试素材。',
+    learn:[
+      '驱动书 基础 第11章 并发、框架 第2–3章 中断、第11章 sysfs'
+    ],
+    do:[
+      'OLED 收尾：局部刷新（脏页标记）、ioctl 命令（OLED_CLEAR、OLED_REFRESH、OLED_SHOW_TEXT）、sysfs status / brightness（对比度）；rmmod 时释放显存',
+      '驱动 3 drivers/gpio-alarm/bsp_alarm.c：platform_driver + 设备树节点；按键中断（消抖定时器或 workqueue）触发告警；蜂鸣器 / LED 由 sysfs alarm 控制；记录 alarm_count',
+      '三个驱动统一用 devm_*、dev_err_probe、MODULE_LICENSE、MODULE_DEVICE_TABLE',
+      '更新 docs/16-driver-spi.md 与 docs/17-driver-gpio.md'
+    ],
+    out:['bsp_oled.c 定稿 + bsp_alarm.c（选做）+ 两份驱动文档（交付物 4 完成）'],
+    ask:['OLED 驱动里 ioctl 和 write 的职责怎么划分？','中断消抖为什么放在 workqueue / 定时器而不是 ISR 里？','三个驱动的 compatible 和 dts 里怎么一一对应？'] },
+
+  { id:'D47', date:'2027-02-18', phase:'p6', title:'项目 Day 8：C 语言数据采集服务',
+    focus:'交付物 6：写 gateway-service —— 采集线程读 IIO、环形缓冲、epoll 网络线程收命令、MQTT 发布、看门狗与优雅退出。',
+    learn:[
+      '回顾 P1 的线程、互斥锁、条件变量、环形缓冲、epoll、信号处理',
+      'MQTT 协议最小集：CONNECT、PUBLISH（QoS 0/1）、SUBSCRIBE、PINGREQ；mosquitto 客户端 API 或轻量 MQTT-C 库'
+    ],
+    do:[
+      '写 app/main.c、collect.c、net.c、ringbuf.c、mqtt.c：采集线程周期读 IIO 通道（/sys/bus/iio/devices/iio:deviceX/in_accel_*_raw）放入环形缓冲',
+      '网络线程：epoll 监听 MQTT socket 与本地控制 socket，订阅 gateway/cmd，收到命令后切换上报频率 / 清屏 / 触发告警',
+      '发布 JSON 到 gateway/data：{"ts":…,"accel":[x,y,z],"gyro":[…],"alarm":0}；断线重连（指数退避）',
+      'systemd：Type=simple、Restart=always、WatchdogSec=10（服务里 sd_notify(WATCHDOG=1)）；SIGTERM 优雅退出',
+      '解析 config.ini；日志输出到 stdout 交给 journald'
+    ],
+    out:['app/ 完整源码 + Makefile + 本机 mosquitto_sub 收到数据的日志（交付物 6）'],
+    ask:['采集线程和网络线程之间为什么用环形缓冲而不是直接加锁共享一个结构体？','MQTT QoS 0 和 QoS 1 的区别？断线重连怎么做？','服务怎么做到优雅退出？看门狗超时会发生什么？'] },
+
+  { id:'D48', date:'2027-02-19', phase:'p6', title:'项目 Day 9：系统联调与异常测试',
+    focus:'把驱动、服务、镜像、开机自启全部串起来，烧录后「上电即工作」；然后故意制造异常，验证系统健壮性并记录。',
+    learn:[
+      '构建书 部署应用 第1、3、4章 systemd 服务；内核日志与启动'
+    ],
+    do:[
+      '用 scripts/build.sh 完整构建镜像 → 烧录 → 上电：确认驱动自动加载（lsmod）、gateway.service 自动启动（systemctl status）、MQTT 收到数据、OLED 显示',
+      '异常测试：拔掉 MPU6050（I2C 无应答）看驱动与服务表现；rmmod 正在使用的模块；broker 地址写错看重连；kill -9 服务看 systemd 重启；断电重启看自恢复',
+      '修复发现的问题（如 probe 失败导致服务起不来 → systemd 依赖 / 重试）',
+      '记录联调日志 logs/integration.log'
+    ],
+    out:['可烧录的最终镜像 + 联调记录（交付物 5 完成）'],
+    ask:['上电后从 U-Boot 到 MQTT 第一条数据，中间经过哪些环节？每一环怎么验证？','传感器被拔掉后你的系统会怎样？应该怎样？','服务比驱动先启动会怎样？怎么解决？'] },
+
+  { id:'D49', date:'2027-02-20', phase:'p6', title:'项目 Day 10：性能测试',
+    focus:'交付物 7：用数据说话。启动耗时、内存占用、中断延迟三项测试，每一项写清测量条件、方法、结果与对比基线。',
+    learn:[
+      '启动耗时：systemd-analyze、串口日志时间戳、initcall_debug',
+      '内存：free -m、/proc/meminfo、ps -o rss、slabtop',
+      '中断延迟：cyclictest（rt-tests，如可装），或驱动里用 ktime_get / GPIO 翻转 + 逻辑分析仪；/proc/interrupts'
+    ],
+    do:[
+      '启动耗时：原版镜像 vs 裁剪后镜像 vs 项目镜像（三次取平均）；记录 systemd-analyze time、blame 前 5、内核时间戳',
+      '内存占用：系统总内存、gateway-service RSS、内核 slab、驱动模块占用（lsmod 的 size）、/proc/meminfo 关键项',
+      '中断延迟：写测试模块或用 cyclictest 测 10 分钟，记录 min / avg / max；或测「按键中断 → 服务收到」的端到端延迟',
+      '数据写入 docs/18-perf.md（表格 + 结论 + 测量方法 + 局限）'
+    ],
+    out:['docs/18-perf.md + tests/perf/ 脚本（交付物 7）'],
+    ask:['你的启动时间怎么测？包含哪些阶段？误差多大？','内存占用里内核、rootfs 缓存、服务各占多少？','中断延迟的 max 值受什么影响？怎么降低？'] },
+
+  { id:'D50', date:'2027-02-21', phase:'p6', title:'项目 Day 11：故障排查记录、README、v1.0 与简历素材',
+    focus:'交付物 8 和 9：把踩过的坑写成排障记录，把仓库整理到别人能复现，打 tag v1.0，并抽出简历素材。',
+    learn:[
+      '回顾整个项目的 dmesg 报错与卡点笔记，挑出 5–8 个真实问题'
+    ],
+    do:[
+      '写 docs/19-troubleshooting.md：每个问题按「现象 → 定位手段（dmesg / /sys / strace / ftrace）→ 根因 → 修复 → 如何避免」记录（probe 失败、I2C 无应答、pinctrl 冲突、vermagic 不一致、EPROBE_DEFER、overlay 不生效、systemd 启动顺序、MQTT 断线）',
+      '完成 README.md：项目简介、系统框图、目录结构、硬件接线表、构建步骤（依赖 + 命令）、烧录步骤、运行与验证、性能结果、排障记录链接、已知限制',
+      '从干净目录 clone 仓库 → 跑 scripts/build.sh → 验证产物（可复现性检查）；打 tag v1.0',
+      '写简历素材：STAR 版项目描述（4–5 条 bullet，带量化数字）+ 3 分钟讲述稿初稿'
+    ],
+    out:['仓库 v1.0（tag）+ README + 排障记录 + 简历素材（交付物 8、9 完成）'],
+    ask:['从零 clone 你的仓库，能构建出同样的镜像吗？缺什么？','你最有代表性的一个排障故事是什么？用了什么工具？','项目里哪部分是你独立设计的？如果重做你会改什么？'] },
+
+  /* ================= P7 ================= */
+  { id:'D51', date:'2027-02-22', phase:'p7', title:'简历定稿与 3 分钟讲述',
+    focus:'把项目变成一页能过筛的简历，并把 3 分钟讲述练到不打磕巴。',
+    learn:[
+      '驱动岗简历结构：教育背景、技能清单、项目经历、实习 / 竞赛、其他；一页纸原则'
+    ],
+    do:[
+      '写简历 v1：技能清单按 JD 关键词分组（C、Linux 系统编程、内核模块、设备树、中断、并发、I2C、SPI、IIO、Runtime PM、U-Boot、内核裁剪、systemd、Git、调试工具）',
+      '项目经历 4–5 条 STAR bullet，每条带数字（Image 体积 -x%、启动时间 x→y s、内存 x MB、中断延迟 max x µs、3 个驱动、5 条排障记录）',
+      '找 3 份目标 JD，把关键词逐个对齐进简历；不会的删掉，不写虚的',
+      '写 3 分钟与 1 分钟两版讲述稿，录音回听并修改'
+    ],
+    out:['简历 PDF + 讲述稿'],
+    ask:['你的简历上每一行，面试官会追问什么？你能接住哪 3 个追问？','如果面试官只给你 1 分钟，你讲什么？'] },
+
+  { id:'D52', date:'2027-02-23', phase:'p7', title:'项目深挖 30 问',
+    focus:'面试官会围着项目往深处挖；今天自己先挖一遍，把每个「为什么」都准备好。',
+    learn:[
+      '整理项目 30 问：设计决策（为什么用 overlay、为什么 IIO、为什么字符设备、为什么选 RK3568、为什么 Debian lite）、实现细节（probe 流程、Runtime PM 时序、显存映射、环形缓冲并发）、测试（怎么测的、数据可信吗）、反思（哪里做得不好、重做怎么改）'
+    ],
+    do:[
+      '逐题写要点（每题 3–5 句），不会的查资料补；标记 5 个最弱的题，今晚重点准备',
+      '白板或纸上画系统框图 + 数据流，边画边讲，控制在 3 分钟',
+      '用手机录一遍项目讲述，回听找问题（口头禅、逻辑跳跃、超时）'
+    ],
+    out:['30 问答案提纲 + 录音自评'],
+    ask:['你的项目里最难的一个技术点是什么？为什么难？怎么解决的？','如果要把启动时间再缩短 1 秒，你会从哪里下手？'] },
+
+  { id:'D53', date:'2027-02-24', phase:'p7', title:'C 语言与系统编程高频题 + 手撕代码',
+    focus:'一面基本都会考 C 和操作系统基础；今天过一遍高频题，并手写 5 道经典题。',
+    learn:[
+      'C：关键字（volatile、const、static、extern、register）、内存布局（栈 / 堆 / 数据段 / BSS）、字节对齐与 #pragma pack、大小端、位操作、函数指针、指针与数组、结构体传参',
+      '系统编程：进程 vs 线程、fork 与 COW、僵尸进程、IPC 方式、死锁、文件描述符、select / poll / epoll、用户态与内核态切换'
+    ],
+    do:[
+      '手写：memcpy（处理重叠）、strcpy、链表反转、判断链表有环、单生产者单消费者环形缓冲区',
+      '做 20 道选择题 / 简答题自测，批改并记录错题',
+      '复习 P1 的 producer_consumer.c 与 epoll_server.c，能讲清每一行'
+    ],
+    out:['手写代码 + 错题本'],
+    ask:['volatile 的作用是什么？它和 const 能一起用吗？','sizeof(struct) 的对齐规则？如何判断大小端？','epoll 的 LT 和 ET 在代码上怎么区分？ET 为什么要循环读？','进程切换和线程切换的区别？'] },
+
+  { id:'D54', date:'2027-02-25', phase:'p7', title:'驱动与内核高频题 + 60 张卡片',
+    focus:'二面 / 三面会考驱动与内核深度；今天把驱动、设备树、中断、并发、内存、调度过一遍，做成卡片自测。',
+    learn:[
+      '驱动：字符设备框架、platform 匹配、设备树、pinctrl / gpio、中断与下半部、等待队列、I2C / SPI、Runtime PM、IIO、regmap、sysfs',
+      '内核：启动流程、页表、伙伴系统 / SLUB、虚拟内存、CFS / EEVDF、上下文切换、原子操作 / 自旋锁 / RCU、DMA / cache 一致性 / IOMMU',
+      '结合专题笔记 docs/08–docs/12'
+    ],
+    do:[
+      '把 60 个知识点做成问答卡片（纸质或 Anki），自测一遍，正确率 < 80% 的重新过',
+      '重点背 10 个必须脱口而出的答案：启动流程、probe 流程、中断上下半部、spinlock vs mutex、kmalloc vs vmalloc、DMA 一致性、CFS vruntime、EEVDF、设备树匹配、字符设备注册',
+      '找 2 道驱动笔试题（如「实现一个 misc 设备」「用 workqueue 实现按键消抖」）限时写'
+    ],
+    out:['60 张卡片 + 自测正确率'],
+    ask:['用一个词概括你理解的「设备模型」？用 3 句话讲清 probe？','中断里能不能睡眠？为什么？下半部有哪几种？'] },
+
+  { id:'D55', date:'2027-02-26', phase:'p7', title:'模拟面试 1 + 首批投递',
+    focus:'第一次完整模拟面试（找同学 / 朋友或用录音自问自答），并把简历投出去 10–20 家。',
+    learn:[
+      '模拟面试流程：自我介绍（1 分钟）→ 项目（10 分钟）→ 驱动基础（10 分钟）→ 系统 / 内核（10 分钟）→ 手撕（10 分钟）→ 反问（5 分钟）'
+    ],
+    do:[
+      '模拟面试 1：全程录音或录像，结束后按「表达、深度、准确性、节奏」四项自评；修正讲述稿与 30 问答案',
+      '准备 1 分钟英文自我介绍 + 5 个行为面问题（最有挑战的项目、如何解决冲突、最大缺点、为什么选 BSP、职业规划）',
+      '首批投递 10–20 家：建 docs/applications.md 跟踪表（公司 / 岗位 / 渠道 / JD 关键词 / 投递日期 / 进度 / 备注）',
+      '优化简历关键词匹配；准备一页项目作品集（框图 + 关键数据 + 仓库链接）'
+    ],
+    out:['模拟面试记录 + 投递跟踪表（≥10 家）'],
+    ask:['模拟面试里最卡壳的是哪 3 个问题？今晚补掉。','面试官问「你最大的缺点是什么」，你怎么答？'] },
+
+  { id:'D56', date:'2027-02-27', phase:'p7', title:'补短板 + 模拟面试 2',
+    focus:'针对前两天的薄弱项做最后一次集中修补，再完整模拟一次，并准备反问与薪资沟通。',
+    learn:[
+      '根据 D53–D55 的错题与卡壳点，列出 10 个薄弱项，逐个补齐'
+    ],
+    do:[
+      '模拟面试 2（换一位朋友或自问自答）：重点练项目深挖与手撕；对比第一次的进步',
+      '准备 5 个反问问题（团队技术栈、BSP 维护的板卡、新人培养、版本管理流程、典型的一天）',
+      '整理面试携带物：简历、成绩单、项目作品集、笔、纸；确认线上面试设备与网络',
+      '复习英文自我介绍与项目英文简介'
+    ],
+    out:['薄弱项补齐清单 + 第二次模拟面试记录'],
+    ask:['第二次模拟比第一次好在哪？还差什么？','你的反问问题会让面试官觉得你懂行吗？'] },
+
+  { id:'D57', date:'2027-02-28', phase:'p7', title:'总复盘与 3 月滚动计划',
+    focus:'最后一天不学新东西：复盘九周、算总账、定 3 月的滚动计划，然后带着准备好的状态进入春招。',
+    learn:[
+      '用「总览」的数据复盘：完成率、累计时长、记录天数、各阶段进度'
+    ],
+    do:[
+      '写 docs/20-retro.md：三个最大收获、三个最大遗憾、未完成项与原因、九周数据（任务完成率、记录时长、代码行数、排障记录数）',
+      '3 月滚动计划：按 JD 补弱（每天 1–2 小时）、面试复盘模板、备选扩展（Yocto 概念、Buildroot 移植、OTA、看门狗、RT 补丁）',
+      '导出进度 JSON 备份；把仓库 push 到远端并确认 tag v1.0 可见',
+      '写下 3 月第一周要做的事（投递、跟进、模拟）'
+    ],
+    out:['docs/20-retro.md + 3 月计划 + 进度 JSON 备份'],
+    ask:['九周下来，你现在能独立完成 BSP 项目的哪些环节？哪些还不能？','如果只能再补一件事来提高面试通过率，你补什么？'] }
+  ],
+
+  /* ============================================================
+     三套教程拆解（章节名与目录依据野火 rk356x 在线文档）
+     ============================================================ */
+  books: [
+    {
+      code:'BOOK A', title:'Linux 基础与应用开发实战指南', short:'linux_base · 7 章',
+      url:'https://doc.embedfire.com/linux/rk356x/linux_base/zh/latest',
+      note:'系统编程的入门书。你有 C 和 STM32 / RTOS 基础，可以跳过大量入门内容：第 1–2 章速览，第 3 章工具链开始精学，第 4–6 章是面试高频，第 7 章只做前 6 节的外设部分，屏幕显示相关 6 节全部跳过。',
+      groups:[
+        { name:'Linux 应用开发（第 1–6 章）', rows:[
+          { no:'1', title:'Linux 系统概述与环境搭建', desc:'1–4 节：为什么学 / 如何学 / Linux 系统简介 / 搭建开发环境（VMware + Ubuntu）。只装 Ubuntu 22.04，不折腾虚拟机网络。', kind:'skim', days:'D01' },
+          { no:'2', title:'Linux 基础操作与 Shell 入门', desc:'1–3 节：终端与命令行、文件目录结构、Shell 基础。会用 man、管道、重定向、权限即可，不逐页看。', kind:'skim', days:'D01' },
+          { no:'3', title:'Linux 开发工具使用', desc:'1 文本编辑器、2 版本控制 Git、3 GCC 工具链、4 Makefile、5 调试工具（GDB / Valgrind / strace）。重点 2–5 节，全部动手。', kind:'core', days:'D01–D02' },
+          { no:'4', title:'Linux 文件 I/O 编程', desc:'1 文件系统概述、2 系统调用 I/O、3 标准 I/O、4 文件属性操作、5 目录操作。1–3 节精学，4–5 节配合 myls 实验。', kind:'core', days:'D02' },
+          { no:'5', title:'Linux 进程、线程与通信', desc:'1 进程、2 信号、3 管道、4 消息队列、5 信号量、6 共享内存、7 线程、8 POSIX 信号量、9 POSIX 互斥锁。1 / 2 / 3 / 6 / 7 / 9 节精学，4 / 5 / 8 节速览。', kind:'core', days:'D03–D04' },
+          { no:'6', title:'Linux 网络编程基础', desc:'1 网络编程、2 套接字、3 select / poll / epoll 的区别。重点是第 3 节的 epoll 与五种 I/O 模型。', kind:'core', days:'D05' }
+        ]},
+        { name:'第 7 章 使用 LubanCat 开发 C 程序（12 节）', rows:[
+          { no:'7.1', title:'GPIO 子系统', desc:'sysfs 接口、引脚编号转换、libgpiod 命令行与编程。', kind:'core', days:'D06' },
+          { no:'7.2', title:'input 子系统', desc:'input 事件目录、evtest、input_event 结构体、按键检测实验。', kind:'core', days:'D06' },
+          { no:'7.3', title:'串口通讯', desc:'termios、stty、tcgetattr / tcsetattr、ioctl、串口收发实验。', kind:'core', days:'D06' },
+          { no:'7.4', title:'I2C 通讯', desc:'I2C 协议、i2c-tools、ioctl 读 MPU6050、OLED 显示实验。', kind:'core', days:'D06' },
+          { no:'7.5', title:'SPI 通信', desc:'SPI 协议与四种模式、spidev ioctl、回环测试、SPI OLED 实验。', kind:'core', days:'D06' },
+          { no:'7.6', title:'PWM（脉宽调制）', desc:'PWM 频率 / 周期 / 占空比、sysfs 控制方式、系统调用控制。', kind:'core', days:'D06' },
+          { no:'7.7', title:'屏幕显示（framebuffer）', desc:'帧缓冲设备与 mmap 显示。', kind:'skip', days:'—' },
+          { no:'7.8', title:'屏幕显示（DRM）介绍', desc:'DRM / KMS 概念与组件。', kind:'skip', days:'—' },
+          { no:'7.9', title:'DRM 应用编程 – legacy 接口', desc:'legacy 接口显示实验。', kind:'skip', days:'—' },
+          { no:'7.10', title:'DRM 应用编程 – atomic 接口', desc:'atomic 接口显示实验。', kind:'skip', days:'—' },
+          { no:'7.11', title:'文字显示', desc:'字库与点阵文字显示。', kind:'skip', days:'—' },
+          { no:'7.12', title:'图片显示', desc:'图片解码与显示。', kind:'skip', days:'—' }
+        ]}
+      ]
+    },
+    {
+      code:'BOOK B', title:'嵌入式 Linux 镜像构建与部署', short:'build_and_deploy · 4 部分 29 章',
+      url:'https://doc.embedfire.com/linux/rk356x/build_and_deploy/zh/latest',
+      note:'对应原计划的「系统移植」与「Yocto / 工业级 BSP」。以 Gen SDK 为主线：extboot 分区、U-Boot v2017.09、内核 6.1、Debian 12 lite / Ubuntu 22.04 lite、systemd。Chip SDK、Docker rootfs、deb 打包、SSD 启动不做；Buildroot 只了解概念（Gen SDK 的 Buildroot 目前只支持 RK3576 / RK3562）。',
+      groups:[
+        { name:'构建系统镜像（16 章）', rows:[
+          { no:'1', title:'Linux 系统构成简单介绍', desc:'U-Boot、内核、设备树、根文件系统各自是什么，启动时谁加载谁。', kind:'core', days:'D07' },
+          { no:'2', title:'不同 LubanCat SDK 对比', desc:'Gen SDK 与 Chip SDK 的区别、各芯片板卡支持情况；确认 RK3568 用 Gen SDK。', kind:'skim', days:'D07' },
+          { no:'3', title:'LubanCat_Gen_SDK', desc:'extboot 分区、环境搭建、源码获取、自动 / 分步构建、build.sh 脚本。', kind:'core', days:'D07' },
+          { no:'4', title:'LubanCat_Chip_SDK', desc:'旧版 SDK，rkboot 分区已停止支持；只了解它存在，不实操。', kind:'skip', days:'—' },
+          { no:'5', title:'U-boot 的介绍', desc:'启动方式、快捷键、mmc / 文件系统命令、启动内核过程、环境参数 bootargs / bootcmd。', kind:'core', days:'D08' },
+          { no:'6', title:'U-boot 的修改与编译', desc:'获取源码、编译、配置文件、设备树文件。', kind:'core', days:'D08、D42' },
+          { no:'7', title:'Linux 的介绍', desc:'Unix / Linux 历史、单内核与微内核、内核组成。', kind:'skim', days:'D09' },
+          { no:'8', title:'Linux 内核的编译', desc:'内核工程结构、配置选项、Gen SDK 修改配置、编译、构建内核 deb 包。', kind:'core', days:'D09' },
+          { no:'9', title:'修改启动 logo', desc:'更换开机 logo。', kind:'opt', days:'D09' },
+          { no:'10', title:'设备树的简介', desc:'设备树概念、常见 DT 文件、节点编写。', kind:'core', days:'D09' },
+          { no:'11', title:'设备树的编译', desc:'编译 dtb、在 extboot 分区更换设备树文件。', kind:'core', days:'D09' },
+          { no:'12', title:'根文件系统的介绍', desc:'根文件系统的作用、目录结构、常见 rootfs。', kind:'core', days:'D10' },
+          { no:'13', title:'Debian 根文件系统构建', desc:'Gen SDK 构建 Debian 12 lite，配置与 overlay。', kind:'core', days:'D10' },
+          { no:'14', title:'Ubuntu 根文件系统构建', desc:'构建 Ubuntu 22.04 lite，与 Debian 的差异。', kind:'skim', days:'D10' },
+          { no:'15', title:'使用 Docker 构建根文件系统', desc:'在 Docker 容器里构建 rootfs。', kind:'skip', days:'—' },
+          { no:'16', title:'Buildroot 根文件系统的构建', desc:'Buildroot 概念、overlay、编译单个包；Gen SDK 的 Buildroot 只支持 RK3576 / RK3562。', kind:'skim', days:'D10' }
+        ]},
+        { name:'部署自己的应用（4 章）', rows:[
+          { no:'1', title:'探索 Systemd', desc:'unit、依赖、配置文件、启动顺序与类型、systemctl、systemd-analyze、journalctl。', kind:'core', days:'D11' },
+          { no:'2', title:'Linux 制作 deb 包的方法', desc:'打 deb 包。', kind:'skip', days:'—' },
+          { no:'3', title:'添加系统自启动服务', desc:'写脚本、创建 .service、enable 自启。', kind:'core', days:'D11' },
+          { no:'4', title:'添加系统服务到根文件系统构建脚本', desc:'把服务集成进 rootfs 构建流程。', kind:'core', days:'D11' }
+        ]},
+        { name:'烧录、备份及量产镜像（7 章）', rows:[
+          { no:'1', title:'备份与量产说明', desc:'量产流程概览。', kind:'skim', days:'D11' },
+          { no:'2', title:'SD 卡启动镜像烧录', desc:'用烧录工具把镜像写到 TF 卡。', kind:'core', days:'D07' },
+          { no:'3', title:'eMMC 启动镜像烧录', desc:'通过 USB 烧录工具把镜像写入 eMMC。', kind:'core', days:'D07' },
+          { no:'4', title:'完整镜像的解包和打包', desc:'固件解包、修改、重新打包。', kind:'core', days:'D11' },
+          { no:'5', title:'系统镜像备份并重新烧录', desc:'从板子上备份完整镜像。', kind:'skim', days:'D11' },
+          { no:'6', title:'根文件系统备份与重新烧录', desc:'备份 rootfs 分区。', kind:'skim', days:'D11' },
+          { no:'7', title:'修改 rootfs.img 镜像内部的文件', desc:'Linux 下用工具解包 / 修改 / 打包 rootfs.img。', kind:'skim', days:'D10' }
+        ]},
+        { name:'进阶系统部署（2 章）', rows:[
+          { no:'1', title:'引导系统从固态硬盘启动', desc:'SSD 启动。', kind:'skip', days:'—' },
+          { no:'2', title:'A/B 系统及 OTA / U 盘升级', desc:'A/B 分区、升级脚本、槽位切换、自定义槽位引导。', kind:'skim', days:'D12' }
+        ]}
+      ]
+    },
+    {
+      code:'BOOK C', title:'嵌入式 Linux 驱动开发实战指南', short:'driver · 3 篇 38 章',
+      url:'https://doc.embedfire.com/linux/rk356x/driver/zh/latest',
+      note:'驱动主线教材，38 章里精学 22 章、选做 5 章、速览 2 章、跳过 9 章。基础篇 12 章全部精学（P3）；框架篇取 pinctrl/GPIO、中断、阻塞非阻塞、input、I2C、SPI、sysfs、电源管理、IIO 九个核心子系统（P4）；进阶篇只留 DMA / IOMMU（选做）与 SMP（速览），显示、块设备、USB、TTY、SCSI、PCI、网络全部跳过。',
+      groups:[
+        { name:'基础篇（12 章）', rows:[
+          { no:'1', title:'驱动章节实验环境搭建', desc:'编译环境、内核源码、编译内核、编译加载模块 / 设备树 / 设备树插件。', kind:'core', days:'D13' },
+          { no:'2', title:'Linux 内核模块', desc:'模块概念与工作机制。', kind:'core', days:'D13' },
+          { no:'3', title:'Linux 内核模块实验', desc:'helloworld、传参与符号共享、自动加载。', kind:'core', days:'D13' },
+          { no:'4', title:'Linux 字符设备驱动', desc:'设备分类、cdev、file_operations、open 流程、一个驱动支持多个设备。', kind:'core', days:'D14' },
+          { no:'5', title:'Linux 字符设备驱动——LED 灯实验', desc:'MMU、地址转换函数、点亮 LED。', kind:'core', days:'D14' },
+          { no:'6', title:'Linux 设备模型', desc:'总线、设备、驱动、attribute 属性文件。', kind:'core', days:'D15' },
+          { no:'7', title:'Linux 平台设备驱动', desc:'platform_device / platform_driver / platform_bus。', kind:'core', days:'D15' },
+          { no:'8', title:'Linux 设备树', desc:'设备树框架、获取节点信息、添加节点、读取属性。', kind:'core', days:'D16' },
+          { no:'9', title:'Linux 设备树——LED 灯实验', desc:'在 dts 中描述 LED 并用驱动控制。', kind:'core', days:'D16' },
+          { no:'10', title:'Linux 设备树插件', desc:'overlay 格式、加载、实验。', kind:'core', days:'D16' },
+          { no:'11', title:'Linux 内核并发与竞争', desc:'原子操作、自旋锁、信号量、互斥体、对比。', kind:'core', days:'D17' },
+          { no:'12', title:'Linux 内核定时器', desc:'timer_list、jiffies、节拍转换、实验。', kind:'core', days:'D17' }
+        ]},
+        { name:'框架篇（16 章）', rows:[
+          { no:'1', title:'Linux 内核 Pinctrl 子系统与 GPIO 子系统', desc:'引脚复用 / 电气属性、gpiod API、控制与读取电平。', kind:'core', days:'D20' },
+          { no:'2', title:'Linux 内核中断子系统', desc:'中断框架、GICv3、API 与数据结构。', kind:'core', days:'D21' },
+          { no:'3', title:'Linux 内核中断分层', desc:'软中断、tasklet、工作队列、线程化中断。', kind:'core', days:'D22' },
+          { no:'4', title:'Linux 内核阻塞与非阻塞 IO', desc:'等待队列、O_NONBLOCK、阻塞 / 非阻塞实验。', kind:'core', days:'D23' },
+          { no:'5', title:'Linux 内核异步通知', desc:'信号、fasync、SIGIO。', kind:'opt', days:'D23' },
+          { no:'6', title:'Linux 内核输入子系统', desc:'input_dev、事件类型、上报按键。', kind:'core', days:'D24' },
+          { no:'7', title:'Linux 内核 I2C 子系统', desc:'I2C 子系统结构、核心函数、MPU6050 实验。', kind:'core', days:'D25–D26' },
+          { no:'8', title:'Linux 内核 SPI 子系统', desc:'SPI 子系统结构、核心函数、OLED 实验。', kind:'core', days:'D27–D28' },
+          { no:'9', title:'Linux 内核 Regmap API', desc:'regmap 配置、读写、update_bits。', kind:'opt', days:'D26' },
+          { no:'10', title:'Linux 内核 PWM 子系统', desc:'pwm_chip、pwm_device、PWM 实验。', kind:'opt', days:'D28' },
+          { no:'11', title:'Linux 内核 Sysfs 文件系统', desc:'kobject、attribute、show / store。', kind:'core', days:'D24' },
+          { no:'12', title:'Linux 内核电源管理', desc:'系统休眠、Runtime PM、regulator、dev_pm_ops。', kind:'core', days:'D29' },
+          { no:'13', title:'Linux 内核 IIO 子系统', desc:'iio_dev、iio_info、通道、read_raw。', kind:'core', days:'D30' },
+          { no:'14', title:'Linux 内核 ADC 驱动', desc:'SAR ADC、Rockchip ADC、实验。', kind:'opt', days:'D30' },
+          { no:'15', title:'Linux 内核 RTC 子系统', desc:'rtc_device、rtc_class_ops、核心 API。', kind:'skim', days:'D31' },
+          { no:'16', title:'Linux 内核触摸驱动', desc:'触摸屏基础、触摸驱动核心层、GT911 实验。', kind:'skip', days:'—' }
+        ]},
+        { name:'进阶篇（10 章）', rows:[
+          { no:'1', title:'Linux 内核 DMA 与 IOMMU', desc:'DMA / IOMMU 概念、DMA API、一致性内存实验。', kind:'opt', days:'D37' },
+          { no:'2', title:'Linux 内核帧缓冲', desc:'framebuffer 驱动框架。', kind:'skip', days:'—' },
+          { no:'3', title:'Linux 内核 DRM 显示框架', desc:'DRM / KMS 驱动框架。', kind:'skip', days:'—' },
+          { no:'4', title:'Linux 内核块设备', desc:'块设备驱动。', kind:'skip', days:'—' },
+          { no:'5', title:'Linux 内核 USB 子系统', desc:'USB 主机 / 设备驱动。', kind:'skip', days:'—' },
+          { no:'6', title:'Linux 内核 TTY 子系统', desc:'TTY 驱动框架。', kind:'skip', days:'—' },
+          { no:'7', title:'Linux 内核 SCSI 子系统', desc:'SCSI 驱动。', kind:'skip', days:'—' },
+          { no:'8', title:'Linux 内核 PCI 子系统', desc:'PCI 驱动。', kind:'skip', days:'—' },
+          { no:'9', title:'Linux 内核网络子系统', desc:'net_device 与网络驱动。', kind:'skip', days:'—' },
+          { no:'10', title:'SMP（对称多处理）', desc:'rk3568 处理器介绍、Linux SMP 启动过程。', kind:'skim', days:'D36' }
+        ]}
+      ]
+    }
+  ]
+};
+/* ============================================================
+   交互：进度记录（服务器同步 + 本机缓存）、日历热力、甘特、筛选、主题
+   ============================================================ */
+(function () {
+  'use strict';
+
+  /* ---------- 小工具 ---------- */
+  var ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return ESC[c]; }); }
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  /* ---------- 日期 ---------- */
+  var WD = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+  function parseISO(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function iso(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  function dayDiff(a, b) {
+    var A = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
+    var B = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
+    return Math.round((B - A) / 86400000);
+  }
+  function md(d) { return (d.getMonth() + 1) + '/' + d.getDate(); }
+  function pad2(n) { return String(n).padStart(2, '0'); }
+
+  var now = new Date();
+  var TODAY = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var TODAY_ISO = iso(TODAY);
+  var META = PLAN.meta;
+  var START = parseISO(META.start), END = parseISO(META.end), SPRING = parseISO(META.spring);
+  var REST_FROM = parseISO(META.rest.from), REST_TO = parseISO(META.rest.to);
+  var TOTAL_DAYS = dayDiff(START, END) + 1;
+  var IN_REST = TODAY >= REST_FROM && TODAY <= REST_TO;
+
+  var dayByDate = {}, DAY_BY_ID = {};
+  PLAN.days.forEach(function (d) { dayByDate[d.date] = d; DAY_BY_ID[d.id] = d; });
+  PLAN.phases.forEach(function (p) {
+    p.days = PLAN.days.filter(function (d) { return d.phase === p.id; }).length;
+  });
+  var PHASE_BY_ID = {};
+  PLAN.phases.forEach(function (p) { PHASE_BY_ID[p.id] = p; });
+
+  /* ---------- 任务与统计 ---------- */
+  function dayItems(d) { return [].concat(d.learn, d.do, d.out, d.ask); }
+  function dayStats(d) {
+    var total = d.learn.length + d.do.length + d.out.length + d.ask.length;
+    var done = 0;
+    for (var i = 0; i < total; i++) { if (state.checks[d.id + ':' + i]) done++; }
+    return { done: done, total: total, status: done === total ? 'done' : (done > 0 ? 'doing' : 'todo') };
+  }
+  function statusText(st) {
+    if (st.status === 'done') return '已完成 ' + st.done + '/' + st.total;
+    if (st.status === 'doing') return '进行中 ' + st.done + '/' + st.total;
+    return '未开始 0/' + st.total;
+  }
+  function pctText(p) { return p >= 10 ? String(Math.round(p)) : String(Math.round(p * 10) / 10); }
+  function phaseStats(pid) {
+    var done = 0, total = 0;
+    PLAN.days.forEach(function (d) {
+      if (d.phase !== pid) return;
+      var st = dayStats(d); done += st.done; total += st.total;
+    });
+    return { done: done, total: total, pct: total ? done / total * 100 : 0 };
+  }
+  function overall() {
+    var done = 0, total = 0;
+    PLAN.days.forEach(function (d) { var st = dayStats(d); done += st.done; total += st.total; });
+    return { done: done, total: total, pct: total ? done / total * 100 : 0 };
+  }
+
+  /* ---------- 状态、缓存与云同步 ---------- */
+  var STORAGE_KEY = 'bsp9w.v1';       // 本机缓存：当前状态
+  var BASE_KEY = 'bsp9w.base.v1';     // 本机缓存：上次与服务器一致的快照（用于三方合并）
+  var REV_KEY = 'bsp9w.rev.v1';       // 本机缓存：服务器版本号
+  var storageOK = true;
+  var state = { checks: {}, logs: {}, theme: 'auto' };
+  var baseSnap = { checks: {}, logs: {}, theme: 'auto' };
+  var remoteState = { checks: {}, logs: {}, theme: 'auto' };
+  var serverRev = 0, revKnown = false;
+  var syncVersion = 0, syncing = false, syncQueued = false, pulling = false;
+  var syncTimer = null, retryTimer = null, failCount = 0, lastSyncedAt = null;
+  var sse = null, authRedirecting = false, eventSourceRetry = null, pollTimer = null;
+  var VALID_KEYS = {};
+  PLAN.days.forEach(function (d) {
+    var n = dayItems(d).length;
+    for (var i = 0; i < n; i++) VALID_KEYS[d.id + ':' + i] = 1;
+  });
+
+  function sanitize(raw) {
+    var out = { checks: {}, logs: {}, theme: 'auto' };
+    if (!raw || typeof raw !== 'object') return out;
+    if (raw.checks && typeof raw.checks === 'object') {
+      Object.keys(raw.checks).forEach(function (k) { if (VALID_KEYS[k] && raw.checks[k]) out.checks[k] = 1; });
+    }
+    if (raw.logs && typeof raw.logs === 'object') {
+      Object.keys(raw.logs).forEach(function (id) {
+        var l = raw.logs[id];
+        if (!DAY_BY_ID[id] || !l || typeof l !== 'object') return;
+        var h = Number(l.h); if (!isFinite(h) || h < 0 || h > 24) h = 0;
+        var c = Number(l.c); if (!isFinite(c) || c < 0 || c > 5) c = 0;
+        var note = typeof l.note === 'string' ? l.note.slice(0, 2000) : '';
+        h = Math.round(h * 10) / 10; c = Math.round(c);
+        if (h === 0 && c === 0 && note === '') return;
+        out.logs[id] = { h: h, c: c, note: note, ts: Number(l.ts) || 0 };
+      });
+    }
+    if (raw.theme === 'light' || raw.theme === 'dark' || raw.theme === 'auto') out.theme = raw.theme;
+    return out;
+  }
+  function cloneState(s) {
+    var out = { checks: {}, logs: {}, theme: s.theme || 'auto' };
+    Object.keys(s.checks || {}).forEach(function (k) { if (s.checks[k]) out.checks[k] = 1; });
+    Object.keys(s.logs || {}).forEach(function (k) {
+      var l = s.logs[k];
+      if (l) out.logs[k] = { h: l.h, c: l.c, note: l.note, ts: l.ts };
+    });
+    return out;
+  }
+  function sortedKeys(o) { return Object.keys(o || {}).sort(); }
+  function sameChecks(a, b) {
+    var ka = sortedKeys(a), kb = sortedKeys(b);
+    if (ka.length !== kb.length) return false;
+    for (var i = 0; i < ka.length; i++) { if (ka[i] !== kb[i] || !!a[ka[i]] !== !!b[kb[i]]) return false; }
+    return true;
+  }
+  function sameLog(x, y) {
+    if (!x || !y) return !x && !y;
+    return x.h === y.h && x.c === y.c && x.note === y.note && x.ts === y.ts;
+  }
+  function sameLogs(a, b) {
+    var ka = sortedKeys(a), kb = sortedKeys(b);
+    if (ka.length !== kb.length) return false;
+    for (var i = 0; i < ka.length; i++) { if (ka[i] !== kb[i] || !sameLog(a[ka[i]], b[kb[i]])) return false; }
+    return true;
+  }
+  function sameState(a, b) {
+    return (a.theme || 'auto') === (b.theme || 'auto') && sameChecks(a.checks, b.checks) && sameLogs(a.logs, b.logs);
+  }
+
+  // 三方合并：base = 上次与服务器一致的快照，local = 本机当前状态，remote = 服务器最新状态。
+  // 本机相对 base 改过的字段以本机为准，没改过的字段采用服务器值。
+  // 这样两台设备同时修改不同任务不会互相覆盖，取消勾选、清空进度也能正确同步。
+  function mergeStates(base, local, remote) {
+    var out = { checks: {}, logs: {}, theme: 'auto' };
+    var keys = {};
+    Object.keys(base.checks).forEach(function (k) { keys[k] = 1; });
+    Object.keys(local.checks).forEach(function (k) { keys[k] = 1; });
+    Object.keys(remote.checks).forEach(function (k) { keys[k] = 1; });
+    Object.keys(keys).forEach(function (k) {
+      var b = !!base.checks[k], l = !!local.checks[k], r = !!remote.checks[k];
+      if (l !== b ? l : r) out.checks[k] = 1;
+    });
+    var ids = {};
+    Object.keys(base.logs).forEach(function (k) { ids[k] = 1; });
+    Object.keys(local.logs).forEach(function (k) { ids[k] = 1; });
+    Object.keys(remote.logs).forEach(function (k) { ids[k] = 1; });
+    Object.keys(ids).forEach(function (id) {
+      var b = base.logs[id], l = local.logs[id], r = remote.logs[id];
+      var pick = !sameLog(b, l) ? l : r;
+      if (pick) out.logs[id] = { h: pick.h, c: pick.c, note: pick.note, ts: pick.ts };
+    });
+    out.theme = ((local.theme || 'auto') !== (base.theme || 'auto')) ? (local.theme || 'auto') : (remote.theme || 'auto');
+    return out;
+  }
+
+  function writeLocalCache() {
+    if (!storageOK) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(BASE_KEY, JSON.stringify(baseSnap));
+      localStorage.setItem(REV_KEY, String(serverRev));
+    } catch (e) {
+      storageOK = false;
+      var w = $('#storageWarn'); if (w) w.classList.add('show');
+    }
+  }
+  function loadState() {
+    try {
+      localStorage.setItem('__bsp9w_test', '1');
+      localStorage.removeItem('__bsp9w_test');
+    } catch (e) { storageOK = false; return; }
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) state = sanitize(JSON.parse(raw));
+    } catch (e) { /* 损坏的数据直接忽略 */ }
+    try {
+      var rawBase = localStorage.getItem(BASE_KEY);
+      if (rawBase !== null) {
+        baseSnap = sanitize(JSON.parse(rawBase));
+        serverRev = parseInt(localStorage.getItem(REV_KEY), 10) || 0;
+      }
+    } catch (e) { baseSnap = { checks: {}, logs: {}, theme: 'auto' }; serverRev = 0; }
+  }
+  // 本地数据有改动：立即写本机缓存（离线也不丢），并防抖推送到服务器
+  function saveState() {
+    syncVersion++;
+    writeLocalCache();
+    setSyncStatus('syncing');
+    scheduleSync(220);
+  }
+
+  /* ---------- 同步引擎：拉取 → 三方合并 → 乐观锁提交 → 应用 ---------- */
+  function syncTimeText() {
+    if (!lastSyncedAt) return '';
+    return pad2(lastSyncedAt.getHours()) + ':' + pad2(lastSyncedAt.getMinutes());
+  }
+  function setSyncStatus(st) {
+    var pill = $('#syncPill'), text = $('#syncText'), note = $('#dataNote'), warn = $('#syncWarn');
+    var labels = { syncing: '同步中…', synced: '已同步', offline: '未连接' };
+    var tips = { syncing: '正在与服务器同步…', synced: '已与服务器同步', offline: '无法连接服务器，修改暂存在本机，恢复后自动同步' };
+    if (pill) { pill.dataset.state = st; pill.title = '同步状态：' + tips[st]; }
+    if (text) text.textContent = labels[st] || st;
+    if (warn) warn.classList.toggle('show', st === 'offline');
+    if (note) {
+      if (st === 'synced') note.textContent = '云端同步已开启' + (lastSyncedAt ? ' · 最近同步 ' + syncTimeText() : '') + '；修改会自动保存到服务器并同步到其他设备。';
+      else if (st === 'syncing') note.textContent = '正在把修改同步到服务器…';
+      else note.textContent = '暂时无法连接服务器：修改已保存在本机，恢复连接后会自动同步。';
+    }
+  }
+  function scheduleSync(delay) {
+    if (syncTimer) clearTimeout(syncTimer);
+    syncTimer = setTimeout(function () { syncTimer = null; runSync(); }, delay == null ? 0 : delay);
+  }
+  function retryLater(delay) {
+    if (retryTimer) clearTimeout(retryTimer);
+    retryTimer = setTimeout(function () { retryTimer = null; runSync(); }, delay);
+  }
+  async function requestJSON(method, url, body) {
+    var opts = { method: method, credentials: 'same-origin', cache: 'no-store', headers: { 'Accept': 'application/json' } };
+    if (body !== undefined) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
+    var res = await fetch(url, opts);
+    var data = null;
+    try { data = await res.json(); } catch (e) { /* 非 JSON 响应 */ }
+    return { status: res.status, data: data || {} };
+  }
+  function handleUnauthorized() {
+    if (authRedirecting) return;
+    authRedirecting = true;
+    if (syncTimer) clearTimeout(syncTimer);
+    if (retryTimer) clearTimeout(retryTimer);
+    if (sse) { try { sse.close(); } catch (e) {} }
+    location.replace('/login?next=' + encodeURIComponent('/'));
+  }
+
+  // 把合并后的服务器状态应用到界面：就地更新勾选框与记录，不整页重绘，避免打断正在输入的内容
+  function applyRemoteState(next, prev) {
+    state = next;
+    if ((prev.theme || 'auto') !== (next.theme || 'auto')) applyTheme();
+    $$('#dayList input[type="checkbox"][data-key]').forEach(function (cb) {
+      cb.checked = !!state.checks[cb.dataset.key];
+    });
+    PLAN.days.forEach(function (d) {
+      var a = prev.logs[d.id], b = state.logs[d.id];
+      if (sameLog(a, b)) return;
+      var card = document.getElementById('day-' + d.id);
+      if (!card) return;
+      var lg = b || {};
+      var hEl = card.querySelector('[data-log="h"]');
+      if (hEl && document.activeElement !== hEl) hEl.value = lg.h ? lg.h : '';
+      var nEl = card.querySelector('[data-log="note"]');
+      if (nEl && document.activeElement !== nEl) nEl.value = lg.note || '';
+      if (!card.querySelector('input[name="conf-' + d.id + '"]:focus')) {
+        for (var i = 1; i <= 5; i++) {
+          var r = card.querySelector('input[name="conf-' + d.id + '"][value="' + i + '"]');
+          if (r) r.checked = (lg.c === i);
+        }
+      }
+      var sEl = card.querySelector('[data-saved="' + d.id + '"]');
+      if (sEl) { sEl.textContent = fmtSaved(b); sEl.classList.toggle('ok', !!(b && b.ts)); }
+    });
+    refreshProgress();
+  }
+
+  async function runSync() {
+    if (authRedirecting) return;
+    if (syncing) { syncQueued = true; return; }
+    syncing = true;
+    syncQueued = false;
+    if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+    var ok = false;
+    try {
+      for (var attempt = 0; attempt < 8; attempt++) {
+        var ver = syncVersion;
+        if (!revKnown) {
+          var got = await requestJSON('GET', '/api/state');
+          if (got.status === 401) { handleUnauthorized(); return; }
+          if (got.status !== 200) throw new Error('读取失败 HTTP ' + got.status);
+          remoteState = sanitize(got.data.state);
+          serverRev = Number(got.data.rev) || 0;
+          revKnown = true;
+        }
+        var snapshot = cloneState(state);
+        var merged = mergeStates(baseSnap, snapshot, remoteState);
+        if (!sameState(merged, remoteState)) {
+          var put = await requestJSON('PUT', '/api/state', { baseRev: serverRev, state: merged });
+          if (put.status === 401) { handleUnauthorized(); return; }
+          if (put.status === 409 && put.data && put.data.state) {
+            // 服务器已被其他设备更新：采用最新版本，再重新合并、重试
+            remoteState = sanitize(put.data.state);
+            serverRev = Number(put.data.rev) || 0;
+            continue;
+          }
+          if (put.status !== 200) throw new Error('保存失败 HTTP ' + put.status);
+          serverRev = Number(put.data.rev) >= 0 ? Number(put.data.rev) : serverRev;
+          baseSnap = cloneState(merged);
+          remoteState = cloneState(merged);
+        } else {
+          baseSnap = cloneState(remoteState);
+        }
+        // 把服务器带来的变化应用到本机；请求期间用户刚做的修改会被保留
+        var live = cloneState(state);
+        var mergedNow = mergeStates(snapshot, live, remoteState);
+        if (!sameState(mergedNow, live)) applyRemoteState(mergedNow, live);
+        // 同步期间本机又有新改动：继续下一轮
+        if (syncVersion !== ver) continue;
+        ok = true;
+        break;
+      }
+      if (!ok) throw new Error('同步冲突重试次数过多');
+      failCount = 0;
+      lastSyncedAt = new Date();
+      writeLocalCache();
+      setSyncStatus('synced');
+    } catch (err) {
+      revKnown = false; // 下次重试先从服务器重新拉取
+      failCount++;
+      setSyncStatus('offline');
+      writeLocalCache();
+      retryLater(failCount <= 1 ? 4000 : Math.min(30000, 4000 * Math.pow(1.5, failCount - 1)));
+    } finally {
+      syncing = false;
+      if (syncQueued && !authRedirecting) { syncQueued = false; scheduleSync(50); }
+    }
+  }
+
+  async function pullRemote() {
+    if (authRedirecting || syncing || pulling) return;
+    if (document.hidden) return;
+    pulling = true;
+    try {
+      var got = await requestJSON('GET', '/api/state');
+      if (got.status === 401) { handleUnauthorized(); return; }
+      if (got.status !== 200) throw new Error('读取失败 HTTP ' + got.status);
+      var nextRemote = sanitize(got.data.state);
+      var r = Number(got.data.rev) || 0;
+      var changed = !revKnown || r !== serverRev || !sameState(nextRemote, remoteState);
+      remoteState = nextRemote;
+      serverRev = r;
+      revKnown = true;
+      if (changed || !sameState(state, baseSnap)) runSync();
+    } catch (e) {
+      // 轮询/拉取失败不打断使用；下一次定时拉取或本地保存时会自动重试
+    } finally {
+      pulling = false;
+    }
+  }
+
+  function connectEvents() {
+    if (authRedirecting || !window.EventSource) return;
+    try { if (sse) sse.close(); } catch (e) {}
+    try { sse = new EventSource('/api/events'); } catch (e) { sse = null; return; }
+    sse.addEventListener('state', function (e) {
+      var data = null;
+      try { data = JSON.parse(e.data); } catch (err) {}
+      var r = data && typeof data.rev === 'number' ? data.rev : -1;
+      if (!revKnown || r !== serverRev) pullRemote();
+    });
+    sse.onerror = function () {
+      // 断线时 EventSource 会自动重连；若连接被关闭（如登录过期），稍后主动检查一次
+      if (sse && sse.readyState === 2) {
+        if (eventSourceRetry) clearTimeout(eventSourceRetry);
+        eventSourceRetry = setTimeout(function () {
+          eventSourceRetry = null;
+          pullRemote();
+          if (sse && sse.readyState === 2 && !authRedirecting) connectEvents();
+        }, 5000);
+      }
+    };
+  }
+
+  var lastWake = 0;
+  function wake() {
+    if (authRedirecting) return;
+    var now = Date.now();
+    if (now - lastWake < 600) return;
+    lastWake = now;
+    if (!sameState(state, baseSnap)) { failCount = 0; revKnown = false; setSyncStatus('syncing'); runSync(); }
+    else pullRemote();
+  }
+
+  function bindSync() {
+    var retryBtn = $('#retrySyncBtn');
+    if (retryBtn) retryBtn.addEventListener('click', function () {
+      failCount = 0; revKnown = false; setSyncStatus('syncing'); runSync();
+    });
+
+    var logoutBtn = $('#logoutBtn');
+    if (logoutBtn) logoutBtn.addEventListener('click', function () {
+      if (logoutBtn.disabled) return;
+      logoutBtn.disabled = true;
+      if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
+      if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+      // 退出前先把未同步的本地修改尽量推送到服务器（最多等 1.5 秒；失败也会保留在本机缓存里）
+      function finishLogout() {
+        try { if (sse) sse.close(); } catch (e) {}
+        requestJSON('POST', '/api/logout', {}).catch(function () {}).then(function () {
+          location.replace('/login');
+        });
+      }
+      var started = Date.now();
+      if (!sameState(state, baseSnap) || syncing) { failCount = 0; revKnown = false; runSync(); }
+      (function waitThenLogout() {
+        if (!syncing && (sameState(state, baseSnap) || Date.now() - started >= 1500)) { finishLogout(); return; }
+        if (!syncing && !sameState(state, baseSnap)) { failCount = 0; runSync(); }
+        setTimeout(waitThenLogout, 60);
+      })();
+    });
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') wake();
+    });
+    window.addEventListener('focus', wake);
+    window.addEventListener('online', function () {
+      failCount = 0; revKnown = false; setSyncStatus('syncing');
+      if (!document.hidden) runSync();
+      connectEvents();
+    });
+    window.addEventListener('offline', function () { setSyncStatus('offline'); });
+
+    pollTimer = setInterval(function () { if (document.visibilityState === 'visible') pullRemote(); }, 20000);
+    connectEvents();
+  }
+
+  /* ---------- Toast ---------- */
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('#toast'); if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+  }
+
+  /* ---------- 主题 ---------- */
+  var THEMES = ['auto', 'light', 'dark'];
+  var TLABEL = { auto: '自动', light: '浅色', dark: '深色' };
+  var ICON_SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+  var ICON_MOON = '<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/>';
+  var ICON_AUTO = '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/>';
+  function applyTheme() {
+    var t = state.theme || 'auto';
+    var root = document.documentElement;
+    if (t === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', t);
+    var label = $('#themeLabel'), btn = $('#themeBtn'), icon = $('#themeIcon');
+    if (label) label.textContent = TLABEL[t];
+    if (btn) btn.setAttribute('aria-label', '切换配色主题（当前：' + TLABEL[t] + '）');
+    if (icon) icon.innerHTML = t === 'dark' ? ICON_MOON : (t === 'light' ? ICON_SUN : ICON_AUTO);
+  }
+
+  /* ---------- 日历 ---------- */
+  function renderCalendar() {
+    var cal = $('#cal'); if (!cal) return;
+    cal.innerHTML = '';
+    var head = document.createElement('div'); head.className = 'cal-wk'; cal.appendChild(head);
+    ['一', '二', '三', '四', '五', '六', '日'].forEach(function (w) {
+      var e = document.createElement('div'); e.className = 'cal-wd'; e.textContent = w; cal.appendChild(e);
+    });
+    var startDow = (START.getDay() + 6) % 7;          // 周一 = 0
+    var cur = addDays(START, -startDow);
+    var endDow = (END.getDay() + 6) % 7;
+    var gridEnd = addDays(END, 6 - endDow);
+    while (cur <= gridEnd) {
+      var wk = document.createElement('div'); wk.className = 'cal-wk'; wk.textContent = md(cur); cal.appendChild(wk);
+      for (var i = 0; i < 7; i++) {
+        var d = addDays(cur, i), s = iso(d);
+        if (d < START || d > END) {
+          var b = document.createElement('div'); b.className = 'cal-cell blank'; cal.appendChild(b); continue;
+        }
+        var isRest = d >= REST_FROM && d <= REST_TO;
+        var isToday = s === TODAY_ISO;
+        if (isRest) {
+          var r = document.createElement('div');
+          r.className = 'cal-cell rest' + (isToday ? ' today' : '');
+          r.innerHTML = '<span class="c-d">' + d.getDate() + '</span><span class="c-n">休</span>';
+          r.title = md(d) + ' ' + WD[d.getDay()] + ' · 春节休整';
+          cal.appendChild(r);
+        } else {
+          var day = dayByDate[s];
+          var e2 = document.createElement('button');
+          e2.type = 'button';
+          e2.className = 'cal-cell' + (isToday ? ' today' : '');
+          e2.dataset.day = day.id;
+          e2.innerHTML = '<span class="c-d">' + d.getDate() + '</span><span class="c-n">' + day.id + '</span>';
+          e2.setAttribute('aria-label', md(d) + ' ' + WD[d.getDay()] + ' ' + day.id + ' ' + day.title);
+          e2.addEventListener('click', function () { goToDay(this.dataset.day, false); });
+          cal.appendChild(e2);
+        }
+      }
+      cur = addDays(cur, 7);
+    }
+  }
+  function updateCalendarHeat() {
+    $$('#cal button.cal-cell').forEach(function (el) {
+      var d = PLAN.days.filter(function (x) { return x.id === el.dataset.day; })[0];
+      if (!d) return;
+      var st = dayStats(d), pct = st.total ? st.done / st.total : 0;
+      el.classList.remove('heat0', 'heat1', 'heat2', 'heat3', 'heat4');
+      var cls = 'heat0';
+      if (st.done === st.total && st.total > 0) cls = 'heat4';
+      else if (pct >= 0.67) cls = 'heat3';
+      else if (pct >= 0.34) cls = 'heat2';
+      else if (pct > 0) cls = 'heat1';
+      el.classList.add(cls);
+      var dt = parseISO(d.date);
+      el.title = md(dt) + ' ' + WD[dt.getDay()] + ' · ' + d.id + ' · ' + d.title + '（' + st.done + '/' + st.total + '）';
+    });
+  }
+
+  /* ---------- 阶段进度 ---------- */
+  function renderPhaseProgress() {
+    var box = $('#phaseProgress'); if (!box) return;
+    var html = '';
+    PLAN.phases.forEach(function (p) {
+      var st = phaseStats(p.id);
+      html += '<div class="pp-row">' +
+        '<span class="pp-code">' + p.code + '</span>' +
+        '<div class="pp-main"><div class="pp-name"><span>' + esc(p.name) + '</span><span data-pp-num="' + p.id + '">' + st.done + '/' + st.total + ' 项 · ' + pctText(st.pct) + '%</span></div>' +
+        '<div class="bar"><i data-pp-bar="' + p.id + '" style="width:' + st.pct.toFixed(1) + '%"></i></div></div>' +
+        '<span class="pp-days">' + p.days + ' 天</span></div>';
+    });
+    box.innerHTML = html;
+  }
+
+  /* ---------- 甘特图 ---------- */
+  function renderGantt() {
+    var host = $('#ganttScroll'); if (!host) return;
+    var idx = function (s) { return dayDiff(START, parseISO(s)); };
+    var pos = function (i) { return (i / TOTAL_DAYS * 100).toFixed(3) + '%'; };
+    var h = '<div class="gantt">';
+    h += '<div class="gantt-months"><span style="left:0%">2026.12</span><span style="left:' + pos(idx('2027-01-01')) + '">2027.01</span><span style="left:' + pos(idx('2027-02-01')) + '">2027.02</span></div>';
+    h += '<div class="gantt-body">';
+    function row(code, name, startI, n, cls, tip, text) {
+      return '<div class="gantt-row"><div class="gantt-label"><span class="gl-code">' + code + '</span><span class="gl-name">' + esc(name) + '</span></div>' +
+        '<div class="gantt-track"><div class="gantt-bar ' + (cls || '') + '" style="left:' + pos(startI) + ';width:' + pos(n) + '" title="' + esc(tip) + '">' + esc(text) + '</div></div></div>';
+    }
+    PLAN.phases.forEach(function (p) {
+      var s = idx(p.start), e = idx(p.end), n = e - s + 1;
+      h += row(p.code, p.name, s, n, '', p.code + ' ' + p.name + ' · ' + md(parseISO(p.start)) + '–' + md(parseISO(p.end)) + ' · ' + n + ' 天 · 约 ' + p.hours + 'h', p.code + ' · ' + n + ' 天');
+      if (p.id === 'p5') {
+        var rs = idx(META.rest.from), rn = dayDiff(REST_FROM, REST_TO) + 1;
+        h += row('休整', '春节休整', rs, rn, 'is-rest', '春节休整 · ' + md(REST_FROM) + '–' + md(REST_TO) + ' · ' + rn + ' 天（不安排任务）', '休整 ' + rn + ' 天');
+      }
+    });
+    h += '</div>';
+    // 坐标轴：每 7 天一个刻度
+    h += '<div class="gantt-axis">';
+    for (var i = 0; i < TOTAL_DAYS; i += 7) {
+      var d = addDays(START, i);
+      h += '<span style="left:' + pos(i) + '">' + md(d) + '</span>';
+    }
+    h += '<span style="left:100%;transform:translateX(-100%)">' + md(END) + '</span>';
+    h += '</div>';
+    // 今天标记
+    if (TODAY >= START && TODAY <= END) {
+      var frac = (dayDiff(START, TODAY) + 0.5) / TOTAL_DAYS;
+      h += '<div class="gantt-now" style="left:calc(150px + (100% - 150px) * ' + frac.toFixed(4) + ')"><span>今天 ' + md(TODAY) + '</span></div>';
+    }
+    h += '</div>';
+    host.innerHTML = h;
+  }
+
+  /* ---------- 阶段卡片 ---------- */
+  function renderPhaseCards() {
+    var box = $('#phaseCards'); if (!box) return;
+    var html = '';
+    PLAN.phases.forEach(function (p) {
+      var st = phaseStats(p.id);
+      var a = parseISO(p.start), b = parseISO(p.end);
+      html += '<article class="phase-card">' +
+        '<div class="pc-top"><span class="pc-code">' + p.code + '</span><span class="pc-date">' + md(a) + '–' + md(b) + ' · ' + p.days + ' 天</span><span class="pc-badge badge b-core">约 ' + p.hours + 'h</span></div>' +
+        '<h3>' + esc(p.name) + '</h3>' +
+        '<p class="pc-goal">' + esc(p.goal) + '</p>' +
+        '<p class="pc-out">交付：' + esc(p.out) + '</p>' +
+        '<p class="pc-ref">' + esc(p.ref) + '</p>' +
+        '<div class="pc-foot"><div class="bar"><i data-pc-bar="' + p.id + '" style="width:' + st.pct.toFixed(1) + '%"></i></div><span class="num" data-pc-num="' + p.id + '">' + st.done + '/' + st.total + ' 项</span><button class="btn small ghost" type="button" data-jump-phase="' + p.id + '">查看任务</button></div>' +
+        '</article>';
+    });
+    box.innerHTML = html;
+  }
+
+  /* ---------- 教程拆解 ---------- */
+  var KIND = { core: ['b-core', '精学'], opt: ['b-opt', '选做'], skim: ['b-skim', '速览'], skip: ['b-skip', '跳过'] };
+  function renderBooks() {
+    var host = $('#bookList'); if (!host) return;
+    var html = '';
+    PLAN.books.forEach(function (b) {
+      var counts = { core: 0, opt: 0, skim: 0, skip: 0 }, total = 0;
+      b.groups.forEach(function (g) { g.rows.forEach(function (r) { counts[r.kind]++; total++; }); });
+      html += '<article class="book"><div class="book-head">' +
+        '<div class="book-meta"><span class="book-code">' + esc(b.code) + '</span><span class="book-stats">' + esc(b.short) + ' · 共 ' + total + ' 个章节　精学 ' + counts.core + ' · 选做 ' + counts.opt + ' · 速览 ' + counts.skim + ' · 跳过 ' + counts.skip + '</span>' +
+        '<a class="book-link" href="' + esc(b.url) + '" target="_blank" rel="noopener" style="margin-left:auto">打开在线教程</a></div>' +
+        '<h3>' + esc(b.title) + '</h3><p class="book-note">' + esc(b.note) + '</p></div>';
+      html += '<div class="table-scroll"><table class="chap"><thead><tr><th>章节</th><th>标题</th><th>讲了什么 / 怎么学</th><th>处置</th><th>计划日</th></tr></thead><tbody>';
+      b.groups.forEach(function (g) {
+        html += '<tr class="grp"><td colspan="5">' + esc(g.name) + '</td></tr>';
+        g.rows.forEach(function (r) {
+          var k = KIND[r.kind] || KIND.skim;
+          html += '<tr' + (r.kind === 'skip' ? ' class="row-skip"' : '') + '><td class="chap-no">' + esc(r.no) + '</td><td class="chap-t">' + esc(r.title) + '</td><td class="chap-d">' + esc(r.desc) + '</td><td class="chap-k"><span class="badge ' + k[0] + '">' + k[1] + '</span></td><td class="chap-days">' + esc(r.days) + '</td></tr>';
+        });
+      });
+      html += '</tbody></table></div></article>';
+    });
+    host.innerHTML = html;
+  }
+
+  /* ---------- 每日任务 ---------- */
+  var filter = { q: '', phase: 'all', status: 'all' };
+  var openDays = new Set();
+  var closedInFilter = new Set();
+  (function () {
+    var t = PLAN.days.filter(function (d) { return d.date === TODAY_ISO; })[0];
+    openDays.add(t ? t.id : 'D01');
+  })();
+  function isFiltering() { return filter.q !== '' || filter.phase !== 'all' || filter.status !== 'all'; }
+  function dayMatches(d) {
+    if (filter.phase !== 'all' && d.phase !== filter.phase) return false;
+    var st = dayStats(d);
+    if (filter.status !== 'all' && st.status !== filter.status) return false;
+    if (filter.q) {
+      var hay = (d.id + ' ' + d.date + ' ' + d.title + ' ' + d.focus + ' ' + d.learn.join(' ') + ' ' + d.do.join(' ') + ' ' + d.out.join(' ') + ' ' + d.ask.join(' ')).toLowerCase();
+      var terms = filter.q.toLowerCase().split(/\s+/).filter(Boolean);
+      for (var i = 0; i < terms.length; i++) { if (hay.indexOf(terms[i]) === -1) return false; }
+    }
+    return true;
+  }
+  function fmtSaved(lg) {
+    if (!lg || !lg.ts) return '尚未记录';
+    var t = new Date(lg.ts);
+    var s = '已保存 ' + pad2(t.getHours()) + ':' + pad2(t.getMinutes());
+    if (lg.h) s += ' · ' + lg.h + 'h';
+    if (lg.c) s += ' · 掌握度 ' + lg.c;
+    return s;
+  }
+  function buildDayCard(d) {
+    var dt = parseISO(d.date);
+    var isToday = d.date === TODAY_ISO;
+    var st = dayStats(d);
+    var open = openDays.has(d.id) || (isFiltering() && !closedInFilter.has(d.id));
+    var k = 0;
+    function group(cls, ico, label, items) {
+      if (!items || !items.length) return '';
+      var s = '<div class="grp ' + cls + '"><div class="grp-h"><span class="g-ico">' + ico + '</span>' + label + '</div><ul>';
+      items.forEach(function (t) {
+        var key = d.id + ':' + k; k++;
+        s += '<li><label class="task"><input type="checkbox" data-key="' + key + '"' + (state.checks[key] ? ' checked' : '') + '><span class="t-txt">' + esc(t) + '</span></label></li>';
+      });
+      return s + '</ul></div>';
+    }
+    var lg = state.logs[d.id] || {};
+    var conf = '';
+    for (var i = 1; i <= 5; i++) {
+      conf += '<input type="radio" id="conf-' + d.id + '-' + i + '" name="conf-' + d.id + '" value="' + i + '"' + (lg.c === i ? ' checked' : '') + '><label for="conf-' + d.id + '-' + i + '">' + i + '</label>';
+    }
+    var art = document.createElement('article');
+    art.className = 'day' + (isToday ? ' is-today' : '') + (open ? ' open' : '');
+    art.id = 'day-' + d.id;
+    art.dataset.day = d.id;
+    art.innerHTML =
+      '<button class="day-head" type="button" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="body-' + d.id + '">' +
+        '<span class="day-no">' + d.id + '</span>' +
+        '<span class="day-date"><b>' + md(dt) + '</b><span>' + WD[dt.getDay()] + '</span></span>' +
+        '<span class="day-title">' + esc(d.title) + (isToday ? '<span class="tag-today">今天</span>' : '') + '</span>' +
+        '<span class="day-status" data-status="' + d.id + '" data-s="' + st.status + '">' + statusText(st) + '</span>' +
+        '<svg class="day-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>' +
+      '</button>' +
+      '<div class="day-body" id="body-' + d.id + '"><div class="day-body-in"><div class="day-body-pad">' +
+        '<p class="day-focus">' + esc(d.focus) + '</p>' +
+        group('g-learn', '学', '学习 · 看什么', d.learn) +
+        group('g-do', '做', '动手 · 写什么', d.do) +
+        group('g-out', '交', '交付 · 交什么', d.out) +
+        group('g-ask', '问', '自测 · 面试会问', d.ask) +
+        '<div class="day-log">' +
+          '<div class="log-row">' +
+            '<label class="log-field">投入 <input type="number" min="0" max="24" step="0.5" inputmode="decimal" data-log="h" value="' + (lg.h ? lg.h : '') + '" aria-label="投入小时"> 小时</label>' +
+            '<div class="conf" role="radiogroup" aria-label="掌握度 1 到 5"><span>掌握度</span><span class="conf-seg">' + conf + '</span></div>' +
+          '</div>' +
+          '<textarea class="log-note" data-log="note" placeholder="今天卡在哪？一句话记下来（卡点 / 明天先做什么）" aria-label="学习备注">' + esc(lg.note || '') + '</textarea>' +
+          '<div class="log-foot"><button class="btn small primary" type="button" data-save="' + d.id + '">保存记录</button>' +
+          '<span class="log-saved' + (lg.ts ? ' ok' : '') + '" data-saved="' + d.id + '">' + fmtSaved(lg) + '</span></div>' +
+        '</div>' +
+      '</div></div></div>';
+    return art;
+  }
+  function renderDays() {
+    var host = $('#dayList'); if (!host) return;
+    var html = '';
+    var shown = 0;
+    PLAN.phases.forEach(function (p) {
+      var days = PLAN.days.filter(function (d) { return d.phase === p.id && dayMatches(d); });
+      if (!days.length) return;
+      shown += days.length;
+      var a = parseISO(p.start), b = parseISO(p.end);
+      var st = phaseStats(p.id);
+      html += '<div class="phase-block" data-phase-block="' + p.id + '"><div class="pb-head"><span class="pb-code">' + p.code + '</span><h3>' + esc(p.name) + '</h3>' +
+        '<span class="pb-range">' + md(a) + '–' + md(b) + ' · ' + p.days + ' 天</span>' +
+        '<span class="pb-prog" data-pb-prog="' + p.id + '">' + st.done + '/' + st.total + ' 项 · ' + pctText(st.pct) + '%</span></div>' +
+        '<div class="pb-days"></div></div>';
+      if (p.id === 'p5' && !isFiltering()) {
+        html += '<div class="rest-banner" role="note" style="margin:4px 0 26px"><span class="rb-date">02/04 – 02/10</span><div><b>春节休整 · 7 天</b>不安排任务。陪家人、睡够觉；2 月 11 日（D40）直接进入项目期。想翻笔记可以，但不打卡、不补课。</div></div>';
+      }
+    });
+    if (!shown) {
+      host.innerHTML = '<div class="no-result">没有匹配的任务。换个关键词，或点「全部」清除筛选。</div>';
+    } else {
+      host.innerHTML = html;
+      var blocks = {};
+      $$('.phase-block', host).forEach(function (b) { blocks[b.dataset.phaseBlock] = b.querySelector('.pb-days'); });
+      PLAN.days.forEach(function (d) {
+        if (!dayMatches(d)) return;
+        var holder = blocks[d.phase]; if (!holder) return;
+        holder.appendChild(buildDayCard(d));
+      });
+    }
+    var c = $('#tbCount'); if (c) c.textContent = '显示 ' + shown + ' / ' + PLAN.days.length + ' 天' + (isFiltering() ? ' · 已筛选' : '');
+  }
+
+  /* ---------- 进度刷新 ---------- */
+  var RING_C = 2 * Math.PI * 24;
+  function refreshProgress() {
+    var ov = overall();
+    var pct = pctText(ov.pct);
+    var topPct = $('#topPct'), topBar = $('#topBar');
+    if (topPct) topPct.textContent = pct + '%';
+    if (topBar) topBar.style.width = ov.pct.toFixed(1) + '%';
+    var ovPct = $('#ovPct'); if (ovPct) ovPct.textContent = pct;
+    var ring = $('#ovRing'); if (ring) ring.setAttribute('stroke-dashoffset', (RING_C * (1 - ov.pct / 100)).toFixed(2));
+    var doneDays = 0, logged = 0, hours = 0;
+    PLAN.days.forEach(function (d) { var st = dayStats(d); if (st.status === 'done') doneDays++; });
+    Object.keys(state.logs).forEach(function (id) { logged++; hours += Number(state.logs[id].h) || 0; });
+    var eDays = $('#ovDays'); if (eDays) eDays.textContent = doneDays;
+    var eLogged = $('#ovLogged'); if (eLogged) eLogged.textContent = logged;
+    var eHours = $('#ovHours'); if (eHours) { var hv = Math.round(hours * 10) / 10; eHours.textContent = hv % 1 === 0 ? String(hv) : hv.toFixed(1); }
+    renderCountdown();
+    updateCalendarHeat();
+    PLAN.phases.forEach(function (p) {
+      var st = phaseStats(p.id);
+      var n1 = $('[data-pp-num="' + p.id + '"]'); if (n1) n1.textContent = st.done + '/' + st.total + ' 项 · ' + pctText(st.pct) + '%';
+      var b1 = $('[data-pp-bar="' + p.id + '"]'); if (b1) b1.style.width = st.pct.toFixed(1) + '%';
+      var n2 = $('[data-pc-num="' + p.id + '"]'); if (n2) n2.textContent = st.done + '/' + st.total + ' 项';
+      var b2 = $('[data-pc-bar="' + p.id + '"]'); if (b2) b2.style.width = st.pct.toFixed(1) + '%';
+      var pb = $('[data-pb-prog="' + p.id + '"]'); if (pb) pb.textContent = st.done + '/' + st.total + ' 项 · ' + pctText(st.pct) + '%';
+    });
+    PLAN.days.forEach(function (d) {
+      var el = $('[data-status="' + d.id + '"]'); if (!el) return;
+      var st = dayStats(d);
+      el.dataset.s = st.status; el.textContent = statusText(st);
+    });
+    renderNext();
+  }
+  function renderNext() {
+    var k = $('#nextK'), t = $('#nextTitle'), b = $('#nextBtn');
+    if (!k || !t || !b) return;
+    var next = PLAN.days.filter(function (d) { var st = dayStats(d); return st.done < st.total; })[0];
+    if (!next) {
+      k.textContent = '全部完成'; t.textContent = '57 天任务已全部勾完——去复盘、投递、面试吧'; b.hidden = true; return;
+    }
+    var label = '建议先做';
+    if (next.date === TODAY_ISO) label = '今天要做';
+    else if (next.date < TODAY_ISO) label = '待补';
+    else if (next.id === 'D01') label = '从这里开始';
+    k.textContent = label;
+    var dt = parseISO(next.date);
+    t.textContent = next.id + ' · ' + md(dt) + ' ' + WD[dt.getDay()] + ' · ' + next.title;
+    b.hidden = false; b.dataset.day = next.id;
+  }
+  function renderCountdown() {
+    var v = $('#ovCount'), sub = $('#ovCountSub'); if (!v || !sub) return;
+    var cell = v.closest('.readout-cell');
+    var label = cell ? cell.querySelector('.readout-label') : null;
+    var toSpring = dayDiff(TODAY, SPRING);
+    var toStart = dayDiff(TODAY, START);
+    if (toSpring > 0) {
+      v.textContent = toSpring;
+      if (label) label.textContent = '距 3 月 1 日';
+      if (IN_REST) sub.textContent = '春节休整中 · 2/4–2/10';
+      else if (toStart > 0) sub.textContent = '距开跑还有 ' + toStart + ' 天 · 12/27 开始';
+      else if (TODAY <= END) sub.textContent = '计划第 ' + (dayDiff(START, TODAY) + 1) + ' 天 / 共 ' + TOTAL_DAYS + ' 天';
+      else sub.textContent = '计划已结束，冲刺春招';
+    } else {
+      v.textContent = Math.abs(toSpring);
+      if (label) label.textContent = toSpring === 0 ? '春招今天开始' : '春招已开始';
+      sub.textContent = toSpring === 0 ? '3 月 1 日 · 投递与面试' : '已过去的天数 · 继续投递';
+    }
+  }
+
+  /* ---------- 展开 / 跳转 ---------- */
+  function setDayOpen(el, open) {
+    var id = el.dataset.day;
+    el.classList.toggle('open', open);
+    var head = el.querySelector('.day-head');
+    if (head) head.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (isFiltering()) { if (open) closedInFilter.delete(id); else closedInFilter.add(id); }
+    else { if (open) openDays.add(id); else openDays.delete(id); }
+  }
+  function setFilter(patch) {
+    Object.keys(patch).forEach(function (k) { filter[k] = patch[k]; });
+    closedInFilter.clear();
+    renderDays();
+  }
+  function scrollToEl(el, block) {
+    if (!el) return;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: block || 'start' });
+  }
+  function goToDay(id, keepFilter) {
+    if (!keepFilter) {
+      var si = $('#searchInput'); if (si) si.value = '';
+      var ss = $('#statusSel'); if (ss) ss.value = 'all';
+      syncChips();
+      closedInFilter.clear();
+      filter.q = ''; filter.phase = 'all'; filter.status = 'all';
+    }
+    openDays.add(id);
+    renderDays();
+    var el = document.getElementById('day-' + id);
+    if (!el) return;
+    setDayOpen(el, true);
+    requestAnimationFrame(function () { scrollToEl(el, 'start'); });
+  }
+
+  /* ---------- 筛选 ---------- */
+  function syncChips() {
+    $$('#phaseChips .chip').forEach(function (c) { c.setAttribute('aria-pressed', c.dataset.phase === filter.phase ? 'true' : 'false'); });
+  }
+  function buildChips() {
+    var box = $('#phaseChips'); if (!box) return;
+    var html = '<button class="chip" type="button" data-phase="all" aria-pressed="true">全部</button>';
+    PLAN.phases.forEach(function (p) { html += '<button class="chip" type="button" data-phase="' + p.id + '" aria-pressed="false">' + p.code + '</button>'; });
+    box.innerHTML = html;
+    box.addEventListener('click', function (e) {
+      var c = e.target.closest('.chip'); if (!c) return;
+      setFilter({ phase: c.dataset.phase }); syncChips();
+    });
+  }
+
+  /* ---------- 学习记录 ---------- */
+  function saveLog(dayId) {
+    var card = document.getElementById('day-' + dayId); if (!card) return;
+    var hEl = card.querySelector('[data-log="h"]');
+    var nEl = card.querySelector('[data-log="note"]');
+    var cEl = card.querySelector('input[name="conf-' + dayId + '"]:checked');
+    var hRaw = hEl ? hEl.value.trim() : '';
+    var h = hRaw === '' ? 0 : Number(hRaw);
+    if (!isFinite(h) || h < 0 || h > 24) { toast('投入小时请填 0–24 之间的数字'); if (hEl) hEl.focus(); return; }
+    var c = cEl ? Number(cEl.value) : 0;
+    var note = nEl ? nEl.value.trim() : '';
+    if (h === 0 && c === 0 && note === '') { toast('至少填一项：投入小时、掌握度或备注'); return; }
+    state.logs[dayId] = { h: Math.round(h * 10) / 10, c: c, note: note.slice(0, 2000), ts: Date.now() };
+    saveState();
+    var lg = state.logs[dayId];
+    var sEl = card.querySelector('[data-saved="' + dayId + '"]');
+    if (sEl) { sEl.textContent = fmtSaved(lg); sEl.classList.add('ok'); }
+    refreshProgress();
+    toast('已保存 ' + dayId + ' 的学习记录');
+  }
+
+  /* ---------- 导入 / 导出 / 重置 ---------- */
+  function exportJSON() {
+    var data = { app: 'bsp-9week', version: 1, exportedAt: new Date().toISOString(), checks: state.checks, logs: state.logs, theme: state.theme };
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = 'bsp-9week-progress-' + TODAY_ISO + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    toast('已导出进度 JSON，请把文件保存好');
+  }
+  function rerenderAll() {
+    renderDays();
+    refreshProgress();
+  }
+  var resetArmed = false, resetTimer = null;
+  function disarmReset() {
+    resetArmed = false; clearTimeout(resetTimer);
+    var b = $('#resetBtn'); if (b) { b.classList.remove('armed'); b.textContent = '重置进度'; }
+  }
+
+  /* ---------- 绑定事件 ---------- */
+  function bind() {
+    var dayList = $('#dayList');
+    dayList.addEventListener('click', function (e) {
+      var head = e.target.closest('.day-head');
+      if (head) { var art = head.closest('.day'); setDayOpen(art, !art.classList.contains('open')); return; }
+      var save = e.target.closest('[data-save]');
+      if (save) { saveLog(save.dataset.save); return; }
+    });
+    dayList.addEventListener('change', function (e) {
+      var cb = e.target.closest('input[type="checkbox"][data-key]');
+      if (!cb) return;
+      if (cb.checked) state.checks[cb.dataset.key] = 1; else delete state.checks[cb.dataset.key];
+      saveState();
+      refreshProgress();
+    });
+
+    var si = $('#searchInput');
+    if (si) si.addEventListener('input', function () { setFilter({ q: si.value.trim() }); });
+    var ss = $('#statusSel');
+    if (ss) ss.addEventListener('change', function () { setFilter({ status: ss.value }); });
+
+    var ea = $('#expandAll');
+    if (ea) ea.addEventListener('click', function () {
+      var cards = $$('#dayList .day');
+      if (!cards.length) return;
+      cards.forEach(function (c) { setDayOpen(c, true); });
+      toast('已展开当前列表的 ' + cards.length + ' 天');
+    });
+    var ca = $('#collapseAll');
+    if (ca) ca.addEventListener('click', function () {
+      $$('#dayList .day').forEach(function (c) { setDayOpen(c, false); });
+    });
+
+    var tb = $('#todayBtn');
+    if (tb) tb.addEventListener('click', function () {
+      var td = PLAN.days.filter(function (d) { return d.date === TODAY_ISO; })[0];
+      if (td) { goToDay(td.id, false); return; }
+      if (IN_REST) {
+        toast('春节休整中（2/4–2/10），不安排任务，好好休息');
+        var rb = $('.rest-banner'); if (rb) scrollToEl(rb, 'center');
+      } else if (TODAY < START) {
+        toast('计划 12/27 开始，还有 ' + dayDiff(TODAY, START) + ' 天——先看 D01 的环境准备');
+        goToDay('D01', false);
+      } else if (TODAY > END && TODAY < SPRING) {
+        toast('计划已于 2/28 结束，进入春招冲刺');
+        goToDay('D57', false);
+      } else if (TODAY >= SPRING) {
+        toast('计划已结束，祝春招顺利');
+      }
+    });
+
+    var nb = $('#nextBtn');
+    if (nb) nb.addEventListener('click', function () { if (nb.dataset.day) goToDay(nb.dataset.day, false); });
+
+    var pc = $('#phaseCards');
+    if (pc) pc.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-jump-phase]'); if (!b) return;
+      if (si) si.value = ''; if (ss) ss.value = 'all';
+      syncChips(); setFilter({ q: '', phase: b.dataset.jumpPhase, status: 'all' });
+      scrollToEl(document.getElementById('schedule'), 'start');
+      toast('已筛选 ' + PHASE_BY_ID[filter.phase].code + ' 的任务');
+    });
+
+    var th = $('#themeBtn');
+    if (th) th.addEventListener('click', function () {
+      var i = THEMES.indexOf(state.theme || 'auto');
+      state.theme = THEMES[(i + 1) % THEMES.length];
+      applyTheme(); saveState();
+      toast('配色：' + TLABEL[state.theme]);
+    });
+
+    var ex = $('#exportBtn'); if (ex) ex.addEventListener('click', exportJSON);
+    var ib = $('#importBtn'), ifile = $('#importFile');
+    if (ib && ifile) {
+      ib.addEventListener('click', function () { ifile.click(); });
+      ifile.addEventListener('change', function () {
+        var f = ifile.files && ifile.files[0]; if (!f) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          var obj = null;
+          try { obj = JSON.parse(String(reader.result)); } catch (err) { toast('导入失败：不是有效的 JSON 文件'); return; }
+          if (!obj || typeof obj !== 'object' || !obj.checks || typeof obj.checks !== 'object') { toast('导入失败：文件里没有进度数据'); return; }
+          var next = sanitize(obj);
+          if (obj.theme === undefined) next.theme = state.theme;
+          state = next; saveState(); applyTheme(); rerenderAll();
+          toast('已导入：' + Object.keys(state.checks).length + ' 项勾选、' + Object.keys(state.logs).length + ' 条记录');
+        };
+        reader.onerror = function () { toast('读取文件失败，请重试'); };
+        reader.readAsText(f);
+        ifile.value = '';
+      });
+    }
+    var rb = $('#resetBtn');
+    if (rb) rb.addEventListener('click', function () {
+      if (!resetArmed) {
+        resetArmed = true; rb.classList.add('armed'); rb.textContent = '再点一次确认重置';
+        clearTimeout(resetTimer); resetTimer = setTimeout(disarmReset, 4000);
+        toast('再点一次将清空全部勾选与学习记录（建议先导出）');
+        return;
+      }
+      disarmReset();
+      state.checks = {}; state.logs = {};
+      saveState(); rerenderAll();
+      toast('已重置全部进度');
+    });
+
+    // 导航高亮
+    var secs = $$('main section[id]');
+    var links = $$('#nav a');
+    var ticking = false;
+    function spy() {
+      ticking = false;
+      var tbEl = document.getElementById('topbar');
+      var y = window.scrollY + (tbEl ? tbEl.offsetHeight : 58) + 90;
+      var cur = null;
+      secs.forEach(function (s) { if (s.offsetTop <= y) cur = s.id; });
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = secs[secs.length - 1].id;
+      links.forEach(function (a) { a.classList.toggle('active', a.dataset.sec === cur); });
+    }
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(spy); } }, { passive: true });
+    window.addEventListener('resize', function () { if (!ticking) { ticking = true; requestAnimationFrame(spy); } });
+    spy();
+  }
+
+  /* ---------- 启动 ---------- */
+  function init() {
+    loadState();
+    if (!storageOK) { var w = $('#storageWarn'); if (w) w.classList.add('show'); }
+    applyTheme();
+    renderCalendar();
+    renderPhaseProgress();
+    renderGantt();
+    renderPhaseCards();
+    renderBooks();
+    buildChips();
+    renderDays();
+    refreshProgress();
+    bind();
+    bindSync();
+    setSyncStatus('syncing');
+    runSync();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+</body>
+</html>

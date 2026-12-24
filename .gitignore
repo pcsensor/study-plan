@@ -1,0 +1,12 @@
+# 登录账号、密码哈希、会话密钥（切勿提交或分享）
+.env
+
+# 服务器上的学习进度数据与备份
+data/
+backup/
+
+# 系统与编辑器杂项
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
