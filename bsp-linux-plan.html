@@ -543,7 +543,7 @@ footer{margin-top:56px;padding:22px 0 40px;border-top:1px solid var(--line);colo
         <li class="fact"><span class="dot"></span><b>57</b> 个学习日</li>
         <li class="fact is-amber"><span class="dot"></span><b>7</b> 天春节休整（2/4–2/10）</li>
         <li class="fact"><span class="dot"></span>每天 <b>8–10 小时</b></li>
-        <li class="fact"><span class="dot"></span>主线：<b>鲁班猫 2 · Debian/Ubuntu lite</b></li>
+        <li class="fact"><span class="dot"></span>主线：<b>鲁班猫 2 · Debian 12 lite</b></li>
         <li class="fact"><span class="dot"></span>目标：<b>3 月 1 日</b>春招</li>
       </ul>
       <div class="readout" role="group" aria-label="关键数据">
@@ -646,7 +646,7 @@ footer{margin-top:56px;padding:22px 0 40px;border-top:1px solid var(--line);colo
     <div class="wrap">
       <div class="sec-head">
         <h2>野火教程都讲了什么 <span class="sec-tag">教程拆解</span></h2>
-        <p class="sec-desc">三套教程按 rk356x（鲁班猫 0/1/2 系列）编写，共 74 个内容章节（不含常见问题与版权页）。每一章都标了处置方式和对应计划日：<b>精学</b>要自己写出代码或跑通流程，<b>选做</b>时间紧时可压缩到会用，<b>速览</b>能讲清概念即可，<b>跳过</b>是 9 周内明确不看的。</p>
+        <p class="sec-desc">三套教程按 rk356x（鲁班猫 0/1/2 系列）编写，共 85 个条目（74 章：基础书第 7 章按 12 节逐项列出；不含常见问题与版权页）。每个条目都标了处置方式和对应计划日：<b>精学</b>要自己写出代码或跑通流程，<b>选做</b>时间紧时可压缩到会用，<b>速览</b>能讲清概念即可，<b>跳过</b>是 9 周内明确不看的。</p>
       </div>
       <div class="legend-inline" style="margin-bottom:16px">
         <span><span class="badge b-core">精学</span> 必须自己写代码 / 跑通</span>
@@ -673,7 +673,7 @@ footer{margin-top:56px;padding:22px 0 40px;border-top:1px solid var(--line);colo
             <li><b>开发工具</b>：Makefile、GDB、strace、Git 基本流程</li>
             <li><b>系统编程</b>：文件 I/O、进程与信号、线程与锁、IPC、socket + epoll</li>
             <li><b>用户态外设</b>：GPIO、input、串口、I2C、SPI、PWM（只做应用层）</li>
-            <li><b>系统构建</b>：Gen SDK、U-Boot 命令与编译、内核编译与裁剪、设备树编译、Debian/Ubuntu lite rootfs、systemd</li>
+            <li><b>系统构建</b>：Gen SDK、U-Boot 命令与编译、内核编译与裁剪、设备树编译、Debian 12 lite rootfs（Ubuntu 22.04 lite 只做对比）、systemd</li>
             <li><b>驱动基础</b>：内核模块、字符设备、设备模型、platform、设备树与插件、并发、定时器</li>
             <li><b>驱动框架</b>：pinctrl/GPIO、中断与分层、阻塞/非阻塞与 poll、input、I2C、SPI、sysfs、Runtime PM、IIO</li>
           </ul>
@@ -688,6 +688,8 @@ footer{margin-top:56px;padding:22px 0 40px;border-top:1px solid var(--line);colo
             <li><b>DMA 与 IOMMU</b>：概念 + 读实验，不做也可</li>
             <li><b>异步通知</b>：理解 fasync / SIGIO 流程</li>
             <li><b>启动 logo</b>、修改 rootfs.img 内部文件</li>
+            <li><b>Yocto / Buildroot（岗位扩展）</b>：Yocto / Buildroot / Debian lite 对比；Buildroot 构建 QEMU 最小镜像（选做）；Yocto 读懂 layer / recipe / bitbake 流程，能讲清「客户要求 Yocto 时怎么迁移」</li>
+            <li><b>主线视角</b>：对比厂商 U-Boot 2017.09 next-dev 与主线 U-Boot（SPL / FIT / distro boot / extlinux），以及 6.1 与主线后续内核的差异（6.6 的 EEVDF、6.9 的 BH workqueue、class_create 等 API 变化）</li>
           </ul>
         </div>
         <div class="trade-col">
@@ -699,13 +701,14 @@ footer{margin-top:56px;padding:22px 0 40px;border-top:1px solid var(--line);colo
             <li><b>其他 rootfs</b>：Docker 构建 rootfs、deb 包制作、Chip SDK 实操</li>
             <li><b>驱动进阶</b>：块设备、USB、TTY、SCSI、PCI、网络子系统</li>
             <li><b>部署进阶</b>：SSD 启动；A/B 与 OTA 只要求能讲清概念</li>
-            <li><b>Yocto</b>：只要求能说出它与 Buildroot 的区别与适用场景，不实操</li>
+            <li><b>Yocto 完整 BSP 构建</b>：不在 9 周内跑完整 bitbake 镜像，留到 3 月以后；9 周内只做对比 + 读 layer/recipe 示例</li>
           </ul>
         </div>
       </div>
       <div class="trade-note"><b>为什么这么砍：</b>BSP / 驱动岗面试最常问的是「驱动模型 + 设备树 + 中断 + 并发 + 启动与构建 + 调试」，项目里能落地的是 I2C / SPI / IIO / Runtime PM。显示、USB、存储这些子系统体量大、离目标岗位远，9 周内投入产出比低；把它们学成半成品，不如把主线做扎实。</div>
-      <div class="trade-note"><b>Buildroot 的取舍：</b>野火 Gen SDK 的 Buildroot 目前只官方支持 RK3576 / RK3562（鲁班猫 3、1HS），你选的鲁班猫 2（RK3568）走 SDK 原生支持的 Debian 12 lite 或 Ubuntu 22.04 lite + overlay + systemd。面试被问到时，讲清「为什么用 Debian lite」以及「Buildroot / Yocto 各自适合什么场景」，比硬移植一个半成品更有说服力。</div>
-      <div class="trade-note"><b>放到 3 月以后：</b>Yocto 实操、Buildroot 移植到 RK3568、DRM / 显示、USB gadget、A/B 与 OTA 实操、看门狗与热管理、RT 补丁。</div>
+      <div class="trade-note"><b>Buildroot / Yocto 的取舍：</b>野火 Gen SDK 的 Buildroot 目前只官方支持 RK3576 / RK3562（鲁班猫 3、1HS），你选的鲁班猫 2（RK3568）走 SDK 原生支持的 Debian 12 lite + overlay + systemd。为避免简历只写“Rockchip 厂商 SDK”显得窄，D10 增加 Yocto / Buildroot / Debian lite 对比，并选做 Buildroot 构建 QEMU 最小镜像；Yocto 读懂 layer / recipe / bitbake 流程，准备好“客户要求 Yocto 时怎么迁移”的回答，完整 BSP 构建留到 3 月以后。</div>
+      <div class="trade-note"><b>主线视角：</b>U-Boot 2017.09 next-dev 和 Linux 6.1 是野火 Gen SDK 的选择，不是所有 BSP 岗位的技术栈。D12 增加主线 U-Boot（SPL / FIT / distro boot / extlinux）与主线内核演进（6.6 的 EEVDF、6.9 的 BH workqueue、6.4 起的 class_create 等 API 变化）的对比，面试时能讲清“厂商 SDK 与主线的差别”。</div>
+      <div class="trade-note"><b>放到 3 月以后：</b>Yocto 完整 BSP 实操（完整 bitbake 镜像）、Buildroot 移植到 RK3568、DRM / 显示、USB gadget、A/B 与 OTA 实操、看门狗与热管理、RT 补丁。</div>
     </div>
   </section>
 
@@ -745,14 +748,14 @@ footer{margin-top:56px;padding:22px 0 40px;border-top:1px solid var(--line);colo
   <section class="section" id="project">
     <div class="wrap">
       <div class="sec-head">
-        <h2>独立项目：工业物联网网关 BSP <span class="sec-tag">项目</span></h2>
-        <p class="sec-desc">基于鲁班猫 2（RK3568）做一个「能采集、能上报、能显示状态」的网关：U-Boot 定制 → 内核裁剪 → 板级设备树 → 两个以上自写驱动 → 自定义镜像与开机自启 → C 采集服务 → 性能测试与排障记录。它是简历上需要你讲 30 分钟的东西，也是前五个阶段所有知识的落点，安排在 2 月 11 日到 21 日共 11 天。</p>
+        <h2>独立项目：物联网数据采集网关 BSP <span class="sec-tag">项目</span></h2>
+        <p class="sec-desc">基于鲁班猫 2（RK3568）做一个「能采集、能上报、能显示状态」的物联网数据采集网关：U-Boot 定制 → 内核裁剪 → 板级设备树 → 两个以上自写驱动 → 自定义镜像与开机自启 → C 采集服务 → 性能测试与排障记录。它是简历上需要你讲 30 分钟的东西，也是前五个阶段所有知识的落点，安排在 2 月 11 日到 21 日共 11 天。项目定位是「物联网数据采集网关」：RS485 / Modbus RTU 作为可选加分项，不把未实现的工业现场特性写进简历。</p>
       </div>
       <div class="proj-grid">
         <div class="panel card-pad">
           <div class="card-title"><h3>系统框图</h3><span class="hint">右侧数据路径：传感器 → 驱动 → 服务 → MQTT</span></div>
           <div class="diagram-scroll">
-            <svg viewBox="0 0 980 520" role="img" aria-label="项目系统框图：应用层 gateway-service，rootfs 为 Debian 或 Ubuntu lite 加 systemd，内核为 Linux 6.1 与设备树，含三个自写驱动；引导层 U-Boot，硬件层鲁班猫 2 RK3568 与外设">
+            <svg viewBox="0 0 980 520" role="img" aria-label="项目系统框图：应用层 gateway-service，rootfs 为 Debian 12 lite 加 systemd（Ubuntu 22.04 lite 仅对比），内核为 Linux 6.1 与设备树，含三个自写驱动；引导层 U-Boot，硬件层鲁班猫 2 RK3568 与外设">
               <defs>
                 <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                   <path d="M0 0L10 5L0 10z" fill="var(--line-strong)"></path>
@@ -776,7 +779,7 @@ footer{margin-top:56px;padding:22px 0 40px;border-top:1px solid var(--line);colo
               <text class="dg-sub" x="684" y="81">JSON 负载 · 断线重连</text>
               <!-- band: rootfs -->
               <rect class="dg-band" x="64" y="118" width="896" height="58" rx="10"></rect>
-              <text class="dg-title" x="84" y="142">Rootfs · Debian 12 lite / Ubuntu 22.04 lite</text>
+              <text class="dg-title" x="84" y="142">Rootfs · Debian 12 lite（Ubuntu 22.04 lite 仅对比）</text>
               <text class="dg-sub" x="84" y="162">systemd：gateway.service 开机自启（Restart=always）· rootfs overlay 集成 · Gen SDK 构建</text>
               <!-- band: kernel -->
               <rect class="dg-band-k" x="64" y="188" width="896" height="176" rx="10"></rect>
@@ -804,7 +807,7 @@ footer{margin-top:56px;padding:22px 0 40px;border-top:1px solid var(--line);colo
               <!-- band: uboot -->
               <rect class="dg-band" x="64" y="376" width="896" height="52" rx="10"></rect>
               <text class="dg-title" x="84" y="398">U-Boot v2017.09（定制）</text>
-              <text class="dg-sub" x="330" y="398">环境变量 · bootargs · bootdelay · 启动耗时标注 · 加载 kernel DTB</text>
+              <text class="dg-sub" x="330" y="398">环境变量 · uEnv.txt/bootargs · bootdelay · 启动耗时标注 · 加载 kernel DTB</text>
               <!-- band: hw -->
               <rect class="dg-band" x="64" y="440" width="896" height="66" rx="10"></rect>
               <text class="dg-title" x="84" y="462">鲁班猫 2 · RK3568（4×Cortex-A55）</text>
@@ -825,15 +828,15 @@ footer{margin-top:56px;padding:22px 0 40px;border-top:1px solid var(--line);colo
         <div class="panel card-pad">
           <div class="card-title"><h3>9 项交付物</h3><span class="hint">原计划清单，逐项落到计划日</span></div>
           <div class="deliver-list">
-            <div class="deliver"><span class="d-n">1</span><div><div class="d-t">U-Boot 定制与启动流程分析</div><div class="d-d">改默认环境 / bootargs，输出 patch；串口抓完整启动日志，标注各阶段耗时并写成文档</div></div><span class="d-day">D42</span></div>
+            <div class="deliver"><span class="d-n">1</span><div><div class="d-t">U-Boot 定制与启动流程分析</div><div class="d-d">改默认环境（bootdelay 等）+ 通过 uEnv.txt / boot.cmd 定制 bootargs，输出 patch；串口抓完整启动日志，标注各阶段耗时并写成文档</div></div><span class="d-day">D42</span></div>
             <div class="deliver"><span class="d-n">2</span><div><div class="d-t">Linux 内核裁剪、编译和移植</div><div class="d-d">配置片段 + 逐项裁剪理由；对比裁剪前后 Image 体积、编译耗时与启动时间</div></div><span class="d-day">D43</span></div>
             <div class="deliver"><span class="d-n">3</span><div><div class="d-t">板级设备树编写</div><div class="d-d">读懂 rk3568-lubancat-2.dts；写项目节点与 overlay：I2C 传感器、SPI OLED、GPIO 告警</div></div><span class="d-day">D41</span></div>
             <div class="deliver"><span class="d-n">4</span><div><div class="d-t">至少两种自主编写的外设驱动</div><div class="d-d">I2C 传感器驱动（IIO，带 Runtime PM）+ SPI OLED 驱动（字符设备）；可选 GPIO 告警驱动</div></div><span class="d-day">D44–D46</span></div>
-            <div class="deliver"><span class="d-n">5</span><div><div class="d-t">自定义系统镜像与开机自启</div><div class="d-d">Gen SDK 构建 Debian / Ubuntu lite，rootfs overlay 集成驱动、服务与配置，烧录后上电即运行</div></div><span class="d-day">D43、D48</span></div>
+            <div class="deliver"><span class="d-n">5</span><div><div class="d-t">自定义系统镜像与开机自启</div><div class="d-d">Gen SDK 构建 Debian 12 lite（Ubuntu 22.04 lite 只做对比），rootfs overlay 集成驱动、服务与配置，烧录后上电即运行</div></div><span class="d-day">D43、D48</span></div>
             <div class="deliver"><span class="d-n">6</span><div><div class="d-t">C 语言数据采集服务</div><div class="d-d">采集线程 + 环形缓冲 + epoll 网络线程 + MQTT 发布 + 日志 + 看门狗 + 优雅退出</div></div><span class="d-day">D47–D48</span></div>
-            <div class="deliver"><span class="d-n">7</span><div><div class="d-t">性能测试</div><div class="d-d">启动耗时、内存占用、中断延迟（cyclictest 或中断时间戳），全部写明测量条件</div></div><span class="d-day">D49</span></div>
+            <div class="deliver"><span class="d-n">7</span><div><div class="d-t">性能测试</div><div class="d-d">启动耗时、内存占用、调度唤醒延迟（cyclictest）与中断延迟（驱动时间戳 / GPIO 翻转），全部写明测量条件</div></div><span class="d-day">D49</span></div>
             <div class="deliver"><span class="d-n">8</span><div><div class="d-t">故障排查记录</div><div class="d-d">至少 5 个真实问题：现象 → 定位手段 → 根因 → 修复（probe 失败、I2C 无应答、pinctrl 冲突、vermagic、EPROBE_DEFER…）</div></div><span class="d-day">D50</span></div>
-            <div class="deliver"><span class="d-n">9</span><div><div class="d-t">可复现的 Git 仓库与 README</div><div class="d-d">目录规范、patch、scripts/build.sh 一条命令重建镜像、打 tag v1.0，从干净目录验证一遍</div></div><span class="d-day">D50</span></div>
+            <div class="deliver"><span class="d-n">9</span><div><div class="d-t">可复现的 Git 仓库与 README</div><div class="d-d">目录规范、patch、scripts/build.sh 一条命令重建镜像、固定 SDK 版本 / manifest、打 tag v1.0，在相同 SDK 快照下从干净目录验证一遍</div></div><span class="d-day">D50</span></div>
           </div>
         </div>
       </div>
@@ -848,9 +851,9 @@ footer{margin-top:56px;padding:22px 0 40px;border-top:1px solid var(--line);colo
               <tr><td>TF 卡（16–32GB）+ 读卡器</td><td>烧录启动镜像、备份</td><td>Class10 / A1，至少 2 张或做好镜像备份</td><td class="must">必须</td></tr>
               <tr><td>USB 转 TTL 串口模块</td><td>U-Boot 交互、抓启动日志、控制台</td><td>CH340 / CP2102，3.3V 电平；配杜邦线</td><td class="must">必须</td></tr>
               <tr><td>MPU6050 模块（GY-521）</td><td>驱动 1：I2C 子系统实验与项目传感器</td><td>教程 I2C 章节同款；也可换 SHT30 / AHT20 温湿度</td><td class="must">必须</td></tr>
-              <tr><td>SPI OLED（SSD1306，7 针）</td><td>驱动 2：SPI 子系统实验与项目状态屏</td><td>0.96 或 1.3 寸，确认 SPI 接口与教程一致</td><td class="must">必须</td></tr>
+              <tr><td>SPI OLED（SSD1306，7 针）</td><td>驱动 2：SPI 子系统实验与项目状态屏</td><td>优先 0.96 寸 SSD1306（7 针）；1.3 寸常见 SH1106 而非 SSD1306，下单前确认控制器型号与接线</td><td class="must">必须</td></tr>
               <tr><td>ADS1115 模块</td><td>ADC / IIO 实验（可选）</td><td>I2C 接口 16 位 ADC，工业采集味道更足</td><td class="opt-t">可选</td></tr>
-              <tr><td>蜂鸣器 / LED / 电阻 / 面包板 / 杜邦线</td><td>GPIO、PWM、中断、告警驱动</td><td>有源蜂鸣器或 LED + 限流电阻即可</td><td class="opt-t">可选</td></tr>
+              <tr><td>蜂鸣器 / LED / 轻触按键 / 电阻 / 面包板 / 杜邦线</td><td>GPIO、PWM、中断、告警驱动</td><td>有源蜂鸣器或 LED + 限流电阻 + 轻触按键即可</td><td class="opt-t">可选</td></tr>
               <tr><td>USB 转 RS485 模块</td><td>网关场景加分项（Modbus RTU）</td><td>时间富余再做，不列入必须交付</td><td class="opt-t">可选</td></tr>
               <tr><td>网线 / 5V 电源</td><td>联网与供电</td><td>按板卡官方电源规格购买</td><td class="must">必须</td></tr>
             </tbody>
@@ -861,7 +864,7 @@ footer{margin-top:56px;padding:22px 0 40px;border-top:1px solid var(--line);colo
       <div class="star-box">
         <b>面试怎么讲这个项目（3 分钟版框架）</b>
         <ul style="margin-top:6px;display:grid;gap:4px">
-          <li><b>背景：</b>一块 RK3568 工业网关板，需要采集现场传感器数据并上报，同时本地显示状态。</li>
+          <li><b>背景：</b>一块 RK3568 物联网网关开发板，需要采集传感器数据并上报，同时本地显示状态（工业现场总线 / 隔离等特性未实现，不写进简历）。</li>
           <li><b>任务：</b>我负责从 U-Boot 到应用服务的整条 BSP 链：裁剪内核、写设备树、两个驱动、系统镜像集成和采集服务。</li>
           <li><b>行动：</b>设备树 overlay 描述外设 → IIO 注册 I2C 传感器、字符设备封装 SPI OLED → systemd 托管采集服务 → MQTT 上报。</li>
           <li><b>结果：</b>裁剪后 Image 体积下降 __%，启动时间从 __s 降到 __s，常驻内存 __MB，中断延迟 max __µs；踩过的坑写进了排障记录。</li>
@@ -900,7 +903,7 @@ footer{margin-top:56px;padding:22px 0 40px;border-top:1px solid var(--line);colo
           <h3><span class="n">D53</span>C 与系统编程</h3>
           <ul>
             <li>volatile / const / static / extern、内存对齐、大小端、位操作</li>
-            <li>手写 memcpy / strcpy、链表反转、SPSC 环形缓冲区</li>
+            <li>手写 memcpy / memmove、strcpy、链表反转、SPSC 环形缓冲区</li>
             <li>进程线程、fork/COW、IPC、epoll 与 LT/ET</li>
           </ul>
         </div>
@@ -925,16 +928,16 @@ footer{margin-top:56px;padding:22px 0 40px;border-top:1px solid var(--line);colo
           <ul>
             <li>完成率、三个最大收获、未完成项</li>
             <li>3 月边投边补：按 JD 补弱，每天 1–2 小时复习</li>
-            <li>可选扩展：Yocto 概念、OTA、看门狗、RT 补丁</li>
+            <li>可选扩展：Yocto 完整 BSP、Buildroot 移植、OTA、看门狗、RT 补丁</li>
           </ul>
         </div>
       </div>
       <div class="panel card-pad" style="margin-top:16px">
         <div class="card-title"><h3>岗位与投递关键词</h3><span class="hint">搜索 JD 时优先匹配这些词</span></div>
         <p style="display:flex;flex-wrap:wrap;gap:8px">
-          <span class="badge b-core">BSP 工程师</span><span class="badge b-core">Linux 驱动工程师</span><span class="badge b-core">嵌入式软件工程师（Linux）</span><span class="badge b-core">系统软件工程师</span><span class="badge b-core">固件工程师</span><span class="badge b-skim">设备树</span><span class="badge b-skim">platform</span><span class="badge b-skim">字符设备</span><span class="badge b-skim">I2C / SPI</span><span class="badge b-skim">中断子系统</span><span class="badge b-skim">U-Boot</span><span class="badge b-skim">内核裁剪</span><span class="badge b-skim">systemd</span><span class="badge b-skim">Runtime PM</span><span class="badge b-skim">IIO</span><span class="badge b-skim">调试</span>
+          <span class="badge b-core">BSP 工程师</span><span class="badge b-core">Linux 驱动工程师</span><span class="badge b-core">嵌入式软件工程师（Linux）</span><span class="badge b-core">系统软件工程师</span><span class="badge b-core">固件工程师</span><span class="badge b-skim">设备树 / binding</span><span class="badge b-skim">platform</span><span class="badge b-skim">字符设备</span><span class="badge b-skim">I2C / SPI</span><span class="badge b-skim">中断子系统</span><span class="badge b-skim">U-Boot（next-dev + 主线）</span><span class="badge b-skim">内核裁剪</span><span class="badge b-skim">systemd</span><span class="badge b-skim">Runtime PM</span><span class="badge b-skim">IIO</span><span class="badge b-skim">Buildroot / Yocto</span><span class="badge b-skim">ftrace / perf</span><span class="badge b-skim">调试</span>
         </p>
-        <p style="font-size:13.5px;color:var(--ink-2);margin-top:10px">目标公司类型：芯片原厂（SoC 平台 BSP）、方案商 / ODM、工业网关与物联网终端厂商、车载与消费电子底层软件团队。渠道：公司官网与公众号、牛客、内推；每个岗位记录 JD 里的三个硬性关键词，面试前对照补短板。</p>
+        <p style="font-size:13.5px;color:var(--ink-2);margin-top:10px">目标公司类型：芯片原厂（SoC 平台 BSP）、方案商 / ODM、工业网关与物联网终端厂商、车载与消费电子底层软件团队。渠道：公司官网与公众号、牛客、内推；每个岗位记录 JD 里的三个硬性关键词，面试前对照补短板。只接触厂商 SDK 会显得偏窄：简历里把“厂商 SDK 项目经验 + Yocto / Buildroot / 主线概念”并列写，并准备好迁移思路。</p>
       </div>
     </div>
   </section>
@@ -1018,11 +1021,11 @@ const PLAN = {
       goal:'把常用子系统走一遍：pinctrl/GPIO、中断与分层、阻塞非阻塞、input、I2C、SPI、sysfs、电源管理、IIO；最后三天定稿项目设计。',
       out:'MPU6050 IIO 驱动雏形、SSD1306 驱动雏形 + 项目设计文档与仓库骨架',
       ref:'野火《Linux 驱动开发实战指南》框架篇 第 1–16 章（选学）' },
-    { id:'p5', code:'P5', name:'内核机制专题 + 项目启动', start:'2027-01-30', end:'2027-02-03', hours:45,
+    { id:'p5', code:'P5', name:'内核机制专题', start:'2027-01-30', end:'2027-02-03', hours:45,
       goal:'用 5 个专题把原计划的内核核心机制补齐：启动流程、调度（CFS/EEVDF）、内存与 DMA/IOMMU、并发与 RCU、设备模型 probe 全流程。',
       out:'5 篇专题笔记 + 2 个内核实验模块 + 启动流程图',
       ref:'原计划「Linux 内核核心机制」+ 驱动书进阶篇选读' },
-    { id:'p6', code:'P6', name:'独立项目：工业物联网网关 BSP', start:'2027-02-11', end:'2027-02-21', hours:99,
+    { id:'p6', code:'P6', name:'独立项目：物联网数据采集网关 BSP', start:'2027-02-11', end:'2027-02-21', hours:99,
       goal:'11 天完成 9 项交付物：U-Boot 定制、内核裁剪、设备树 overlay、两个以上自写驱动、自定义镜像、C 采集服务、性能测试与排障记录。',
       out:'可演示、可复现的网关 BSP 仓库 v1.0 + 性能数据 + 排障记录 + 简历素材',
       ref:'原计划「独立工程项目」9 项交付物' },
@@ -1035,9 +1038,9 @@ const PLAN = {
   days: [
   /* ================= P1 ================= */
   { id:'D01', date:'2026-12-27', phase:'p1', title:'环境就绪：开发主机 + 第一段系统调用',
-    focus:'今天只做两件事：把 Ubuntu 22.04 开发环境配到能编译、能调试、能提交；用一份自己写的 ls -l 打通「系统调用 → 文件属性」的链路。',
+    focus:'今天只做两件事：把 Ubuntu 24.04 开发环境配到能编译、能调试、能提交；用一份自己写的 ls -l 打通「系统调用 → 文件属性」的链路。',
     learn:[
-      '基础书 第1章 1–4 节（速览）：Linux 系统简介与开发环境搭建，只装 Ubuntu 22.04，记录虚拟机配置',
+      '基础书 第1章 1–4 节（速览）：Linux 系统简介与开发环境搭建，只装 Ubuntu 24.04，记录虚拟机配置（22.04 标准支持期到 2027 年 4 月已临近结束，不再新装；Gen SDK 构建若遇兼容问题，再对照教程的 22.04 环境排查）',
       '基础书 第2章 1–3 节（速览）：终端、文件目录结构、Shell 基础——重点 man、管道、重定向、环境变量、权限',
       '基础书 3.2 节：Git——clone / add / commit / log / diff / branch / remote',
       '基础书 3.3 节：GCC 工具链——预处理、编译、汇编、链接四阶段，-E -S -c -o -g -Wall -O2',
@@ -1045,12 +1048,12 @@ const PLAN = {
       '基础书 3.5 节：调试工具 GDB / strace / Valgrind——break、run、bt、p、x；strace -f；valgrind --leak-check'
     ],
     do:[
-      '安装 Ubuntu 22.04（虚拟机建议 ≥4 核 8GB 内存、≥100GB 磁盘），安装 build-essential gdb git make strace valgrind tree，配置 Git 用户名 / 邮箱 / SSH key',
+      '安装 Ubuntu 24.04 LTS（虚拟机建议 ≥4 核 8GB 内存、≥100GB 磁盘），安装 build-essential gdb git make strace valgrind tree，配置 Git 用户名 / 邮箱 / SSH key',
       '下单鲁班猫 2（RK3568，≥4GB 内存）+ TF 卡 + USB 转 TTL + MPU6050 + SPI OLED（清单见「项目 · 采购清单」）',
       '写 hello.c 与 Makefile：用 gcc -E / -S / -c 分别产出 .i / .s / .o；用 gdb 单步；用 strace 看 write(1, …)；用 valgrind 查一次内存泄漏',
       '建学习仓库 bsp-9week：00-notes/ 01-app/ 02-drivers/ 03-project/，提交今天的 hello 与 Makefile'
     ],
-    out:['仓库首次提交：README 写明 Ubuntu 22.04、gcc、make、gdb 版本号，附第一份 Makefile'],
+    out:['仓库首次提交：README 写明 Ubuntu 24.04、gcc、make、gdb 版本号，附第一份 Makefile'],
     ask:['gcc -E / -S / -c 各停在哪一步、产出什么文件？','strace ./hello 里的 write(1, …) 中 1 代表什么？fd 0/1/2 分别是什么？','Makefile 里 $@ $< $^ 各指什么？.PHONY 解决什么问题？'] },
 
   { id:'D02', date:'2026-12-28', phase:'p1', title:'文件 I/O：从 open 到 inode',
@@ -1071,7 +1074,7 @@ const PLAN = {
     ask:['read 返回 0、-1（EINTR / EAGAIN）分别意味着什么？为什么要循环处理短读？','标准 I/O 的缓冲区在哪里？fork 之后缓冲区为什么会被复制一份？','ls -l 里的 inode 号、硬链接数、权限位分别来自哪个结构体？'] },
 
   { id:'D03', date:'2026-12-29', phase:'p1', title:'进程与信号：fork / exec / wait / sigaction',
-    focus:'进程是「一个 open 对应一个进程上下文」的根；今天把 fork、exec、wait 和信号处理写熟，为后面驱动里的阻塞唤醒打底。',
+    focus:'进程模型是后面一切的基础；今天把 fork、exec、wait 和信号处理写熟，为后面驱动里的阻塞唤醒打底。',
     learn:[
       '基础书 5.1 节：进程——进程状态、PCB、PID/PPID、孤儿与僵尸进程、fork、exec 系列、wait / waitpid、进程优先级',
       '基础书 5.2 节：信号——信号编号、处理流程、signal 与 sigaction、kill / raise / alarm、信号阻塞与 sigprocmask',
@@ -1121,7 +1124,7 @@ const PLAN = {
   { id:'D06', date:'2027-01-01', phase:'p1', title:'用户态看外设 + 第一阶段复盘（缓冲日）',
     focus:'写驱动之前，先从应用层把 GPIO、input、串口、I2C、SPI、PWM 各摸一遍——知道用户态看到什么，后面才知道驱动要向上提供什么。下午做阶段复盘和缓冲。',
     learn:[
-      '基础书 7.1 节：GPIO 子系统——sysfs 接口（export / direction / value）、引脚编号计算、libgpiod 命令行',
+      '基础书 7.1 节：GPIO 子系统——libgpiod 命令行与编程（主路径）；sysfs 接口（export / direction / value）已废弃，6.1 可能没有 /sys/class/gpio，只作了解、不要卡在这里',
       '基础书 7.2 节：input 子系统——/dev/input/event*、evtest、input_event 结构体',
       '基础书 7.3 节：串口通讯——termios、stty、tcgetattr / tcsetattr、ioctl',
       '基础书 7.4 节：I2C 通讯——i2cdetect / i2cget / i2cset、ioctl 的 I2C_RDWR、读 MPU6050',
@@ -1130,7 +1133,7 @@ const PLAN = {
     ],
     do:[
       '整理「用户态外设接口速查表」：GPIO / input / UART / I2C / SPI / PWM 六行 ×（设备节点、核心 API、常用工具、典型实验）',
-      '板子到货则按教程烧录官方 Debian 镜像，跑通 GPIO 与 i2cdetect；未到货则对照教程列出到货后要补的实验',
+      '板子到货则按教程烧录官方 Debian 镜像，用 libgpiod（gpiodetect / gpioinfo / gpioset）跑通 GPIO 并跑 i2cdetect；若 /sys/class/gpio 不存在属正常（sysfs GPIO 已废弃、可能未启用 CONFIG_GPIO_SYSFS），未到货则列出到货后要补的实验',
       '阶段复盘：对照 P1 六天清单检查完成度，未完成项移入今天下午或 1 月 2 日缓冲',
       '把 6 天笔记合并成《Linux 系统编程速通笔记》，标出 10 个面试高频点'
     ],
@@ -1148,7 +1151,7 @@ const PLAN = {
     ],
     do:[
       '安装 repo、配置 Git、切换 Python 3，按教程下载并同步 Gen SDK（预留 ≥100GB 磁盘，同步耗时长，可挂着跑）',
-      '执行 ./build.sh chip → ./build.sh lunch 选择鲁班猫 2（Debian 12 lite 或 Ubuntu 22.04 lite，Kernel 6.1）→ 自动构建，记录每步耗时与产物路径',
+      '执行 ./build.sh chip → ./build.sh lunch 选择鲁班猫 2（Debian 12 lite，Kernel 6.1；Ubuntu 22.04 lite 只作对比）→ 自动构建，记录每步耗时与产物路径',
       '用 ./mkfirmware.sh 打包，按「SD 卡启动镜像烧录」烧录 TF 卡；接 USB 转 TTL，上电看到 U-Boot 与内核日志并登录',
       '记录 uname -a、cat /proc/device-tree/model、ls /boot、cat /proc/cmdline'
     ],
@@ -1159,16 +1162,17 @@ const PLAN = {
     focus:'U-Boot 是 BSP 面试必问项；今天在串口里把常用命令敲一遍，读懂 bootargs 与 bootcmd，知道 U-Boot 如何加载内核、DTB 和 rootfs。',
     learn:[
       '构建书 第5章：U-Boot 介绍——启动方式、快捷键、常见命令（mmc、文件系统操作）、启动内核过程、环境参数（bootargs、bootcmd、bootdelay）',
-      '构建书 第6章：U-Boot 的修改与编译——源码获取、配置文件 defconfig、设备树文件、编译流程'
+      '构建书 第6章：U-Boot 的修改与编译——源码获取、配置文件 defconfig、设备树文件、编译流程',
+      '补充主线视角：厂商 next-dev（基于 U-Boot 2017.09，extboot + boot.scr/uEnv.txt）与主线 U-Boot（SPL / FIT / distro boot / extlinux）的差异'
     ],
     do:[
-      '串口进入 U-Boot 命令行：printenv、bdinfo、mmc list、mmc dev 1、mmc part、ls mmc 1:1 /、md、setenv、saveenv、boot',
-      '把 bootargs 抄下来逐项解释（console、root、rootwait、rw、loglevel 等）；临时改 loglevel=7 后 boot，观察内核日志变化',
-      '在 SDK 的 u-boot 源码中按教程改一处配置或默认环境 → 编译 → 替换并重新打包烧录，确认改动生效',
+      '串口进入 U-Boot 命令行：printenv、bdinfo、mmc list、mmc dev 1、mmc part、ls mmc 1:2 /（boot 分区，先用 mmc part 确认分区号）、md、setenv、boot；不要执行 saveenv（厂商 U-Boot 默认禁用，会覆盖默认 env 导致无法启动，改环境要改 U-Boot 源码）',
+      '在串口 printenv bootargs，再到 boot 分区 /uEnv/uEnv.txt 看 cmdline：extboot 的 boot.cmd/boot.scr 会用它重新组装 bootargs 并写入 /chosen；临时改 loglevel=7 改 uEnv.txt 的 cmdline（或 setenv 后直接 boot，不要 saveenv），观察内核日志变化',
+      '在 SDK 的 u-boot 源码中按教程改一处配置或默认环境（如 bootdelay）→ 编译 → 替换并重新打包烧录，确认改动生效',
       '记录上电到 U-Boot 提示符、到内核启动、到登录提示的时间点（串口日志时间戳或秒表）'
     ],
     out:['docs/02-uboot.md：U-Boot 命令速查、bootargs 逐项解释、一次 U-Boot 修改的 diff 与验证结果'],
-    ask:['U-Boot 启动内核的完整步骤？Image 和 DTB 分别从哪个分区、哪个文件加载？','bootargs 和 bootcmd 的区别？环境变量存在哪里？','U-Boot 的设备树和内核的设备树是同一份吗？'] },
+    ask:['U-Boot 启动内核的完整步骤？Image 和 DTB 分别从哪个分区、哪个文件加载？','bootargs 和 bootcmd 的区别？环境变量存在哪里？','为什么 extboot 下改了 U-Boot 默认 bootargs 可能不生效？应该改哪个文件？','U-Boot 的设备树和内核的设备树是同一份吗？'] },
 
   { id:'D09', date:'2027-01-04', phase:'p2', title:'内核：配置、裁剪、编译、设备树编译',
     focus:'第一次自己编译内核并做一次「有理由的裁剪」；同时把设备树从源码到 dtb 的路径走通，为第 3 阶段的设备树实验做准备。',
@@ -1187,23 +1191,23 @@ const PLAN = {
     out:['docs/03-kernel.md：裁剪前后 Image 体积 / 编译耗时 / 启动时间对比表，裁剪项及理由；设备树节点摘录'],
     ask:['menuconfig 生成的 .config 和 defconfig 是什么关系？Image、Image.gz、vmlinux 有什么区别？','内核是怎么找到设备树的？/proc/device-tree 从哪来？','裁剪一个驱动时，Kconfig 里的依赖关系要注意什么？'] },
 
-  { id:'D10', date:'2027-01-05', phase:'p2', title:'根文件系统：Debian / Ubuntu lite 构建与结构',
-    focus:'根文件系统是用户态世界；今天用 Gen SDK 亲手构建一次 Debian 12 lite 与 Ubuntu 22.04 lite，理解 rootfs 的目录结构、启动流程和 overlay 机制。',
+  { id:'D10', date:'2027-01-05', phase:'p2', title:'根文件系统：Debian 12 lite 构建 + Yocto/Buildroot 对比',
+    focus:'根文件系统是用户态世界；今天用 Gen SDK 亲手构建一次 Debian 12 lite，理解 rootfs 的目录结构、启动流程和 overlay 机制，并补齐 Yocto / Buildroot / Debian 三者的对比（岗位常见要求）；Ubuntu 22.04 lite 只对照文档了解差异，不重复构建。',
     learn:[
       '构建书 第12章：根文件系统介绍——目录结构（/etc /usr /var /dev /proc /sys /tmp /home /root）、常见根文件系统',
       '构建书 第13章：Debian 根文件系统构建——Gen SDK 的 rootfs 构建流程、配置、overlay',
-      '构建书 第14章（速览）：Ubuntu 根文件系统构建——与 Debian 的差异',
+      '构建书 第14章（速览）：Ubuntu 根文件系统构建——只对照了解与 Debian 的差异，不重复构建',
       '构建书 第16章（速览）：Buildroot——概念、overlay、编译单个包；Gen SDK 的 Buildroot 目前只支持 RK3576 / RK3562',
-      '构建书 第15章（跳过）：使用 Docker 构建根文件系统'
+      'Yocto / Buildroot 速览：Yocto（BitBake + layer/recipe、可裁剪可复现、学习曲线陡）vs Buildroot（Kconfig/defconfig + .mk、轻量、无包管理）vs Debian lite（apt 生态、体积大、适合原型与网关）'
     ],
     do:[
-      '用 Gen SDK 构建 Debian 12 lite rootfs（./build.sh rootfs 或教程对应命令），记录耗时与 rootfs.img 大小',
+      '用 Gen SDK 构建 Debian 12 lite rootfs（./build.sh rootfs 或教程对应命令），记录耗时与 rootfs.img 大小；注意 SDK 只在 debian/linaro-lite-rootfs.img 不存在时才重建，改了 overlay 要先删旧镜像',
       '用 chroot 或挂载镜像查看 rootfs：/etc/os-release、/etc/passwd、/lib/systemd/system/、dpkg -l | wc -l',
-      '通过 SDK 的 overlay 目录加一个文件或改 /etc/hostname，重新构建并烧录确认生效（或用「修改 rootfs.img」的方法）',
-      '对比 Debian lite 与 Ubuntu lite 的镜像体积、已装软件、默认服务'
+      '通过 SDK 的 overlay 目录加一个文件或改 /etc/hostname，先删除 debian/linaro-lite-rootfs.img 等旧镜像，再重新构建并烧录确认生效（或用「修改 rootfs.img」的方法）',
+      '整理 Yocto / Buildroot / Debian lite 对比表（构建方式、配置单元、包管理、体积、适用场景、迁移工作量）并写 2 分钟口述稿；选做：x86 虚拟机拉 Buildroot 源码跑一次 make qemu_aarch64_virt_defconfig && make（或读一份 Yocto layer.conf / recipe.bb 示例，不跑完整 bitbake）；Ubuntu 22.04 lite 只对照书第 14 章了解差异'
     ],
-    out:['docs/04-rootfs.md：两种 rootfs 的构建命令、耗时、体积、目录结构笔记；一次 overlay 修改记录'],
-    ask:['Debian 与 Buildroot 生成的 rootfs 各适合什么场景？为什么 RK3568 推荐 Debian lite？','rootfs 里的 /dev、/proc、/sys 是真实目录还是挂载点？谁挂载的？','overlay 机制是怎么在构建时把文件「盖」进 rootfs 的？'] },
+    out:['docs/04-rootfs.md：Debian 12 lite 构建命令、耗时、体积、目录结构笔记；一次 overlay 修改记录；Yocto / Buildroot / Debian lite 对比表与迁移清单'],
+    ask:['Yocto、Buildroot、Debian lite 各适合什么场景？如果客户要求把 RK3568 项目迁到 Yocto，需要做哪些工作？','rootfs 里的 /dev、/proc、/sys 是真实目录还是挂载点？谁挂载的？','overlay 机制是怎么在构建时把文件「盖」进 rootfs 的？'] },
 
   { id:'D11', date:'2027-01-06', phase:'p2', title:'systemd 服务、overlay 集成与镜像打包',
     focus:'让「自己写的东西开机就跑」是 BSP 工程师的日常；今天写一个 systemd 服务，通过 SDK 集成进 rootfs，并完成打包、烧录、验证的闭环。',
@@ -1214,27 +1218,28 @@ const PLAN = {
       '构建书 烧录备份 第4章：完整镜像的解包和打包；第1、5、6章（速览）：备份与量产、镜像备份、rootfs 备份'
     ],
     do:[
-      '写 hello-bsp.service：ExecStart 指向 /usr/local/bin/hello-bsp.sh（循环打印时间到日志），设置 Restart=always、After=multi-user.target',
-      '把它通过 overlay 集成进 rootfs 构建，重新构建 rootfs + 打包 + 烧录；用 systemctl status、journalctl -u hello-bsp -b 验证自启',
+      '写 hello-bsp.service：ExecStart 指向 /usr/local/bin/hello-bsp.sh（循环打印时间到日志），设置 Restart=always（不要写 After=multi-user.target：它与 WantedBy=multi-user.target 形成顺序环；需要排序时用 After=local-fs.target、After=network.target 等真实依赖）',
+      '把它通过 overlay 集成进 rootfs 构建（先删除 debian/linaro-lite-rootfs.img 等旧 rootfs 镜像，否则 SDK 会跳过重建），重新构建 rootfs + 打包 + 烧录；用 systemctl status、journalctl -u hello-bsp -b 验证自启',
       '用 systemd-analyze time、systemd-analyze blame、systemd-analyze critical-chain 看启动耗时，记录 Top 5 耗时服务',
       '用 ./mkfirmware.sh 重新打包，确认输出目录下的 uboot.img、boot.img、rootfs.img 等文件'
     ],
     out:['hello-bsp.service + 脚本 + overlay 目录结构提交；docs/05-systemd.md：unit 文件逐行解释与 systemd-analyze 结果'],
-    ask:['systemd 的 unit 有哪些类型？WantedBy=multi-user.target 是什么意思？','服务和内核驱动怎么配合？设备节点没就绪时服务启动失败怎么办？','镜像打包时 uboot.img、boot.img、rootfs.img 各包含什么？'] },
+    ask:['systemd 的 unit 有哪些类型？WantedBy=multi-user.target 是什么意思？','为什么 After=multi-user.target 会和 WantedBy=multi-user.target 形成顺序环？','服务和内核驱动怎么配合？设备节点没就绪时服务启动失败怎么办？','镜像打包时 uboot.img、boot.img、rootfs.img 各包含什么？'] },
 
-  { id:'D12', date:'2027-01-07', phase:'p2', title:'全流程复现、A/B 与 OTA 概念 + 第二阶段复盘',
-    focus:'今天把「改一行 → 重新出镜像 → 烧录 → 验证」的整条链路独立走一遍，确保不依赖教程也能复现；同时了解 A/B 与 OTA 的基本概念，补 P1 欠账。',
+  { id:'D12', date:'2027-01-07', phase:'p2', title:'全流程复现、A/B 与主线视角 + 第二阶段复盘',
+    focus:'今天把「改一行 → 重新出镜像 → 烧录 → 验证」的整条链路独立走一遍，确保不依赖教程也能复现；同时了解 A/B 与 OTA 的基本概念，并用 30–40 分钟补齐「厂商 SDK vs 主线」视角（Yocto / Buildroot 已在 D10 对比），补 P1 欠账。',
     learn:[
       '构建书 进阶 第2章（速览）：A/B 系统及 OTA / U 盘升级——A/B 分区机制、优缺点、升级脚本、槽位切换、自定义槽位引导',
-      '构建书 进阶 第1章（跳过）：引导系统从固态硬盘启动'
+      '主线视角：厂商 U-Boot next-dev（extboot + boot.scr/uEnv.txt，2017.09）与主线 U-Boot（SPL / FIT / distro boot / extlinux）；Linux 6.1 与主线后续版本的差异（6.6 的 EEVDF、6.9 起 BH workqueue 替代 tasklet 的方向、6.4 起 class_create / PWM 等驱动 API 变化）'
     ],
     do:[
-      '从干净状态按自己的笔记完整复现：lunch → 改一处 rootfs overlay → ./build.sh rootfs（或 kerneldeb）→ ./mkfirmware.sh → 烧录 → 串口验证；记录每步命令与耗时',
+      '从干净状态按自己的笔记完整复现：lunch → 改一处 rootfs overlay（先删旧 linaro-lite-rootfs.img）→ ./build.sh rootfs（或 kerneldeb）→ ./mkfirmware.sh → 烧录 → 串口验证；记录每步命令与耗时',
+      '整理「厂商 SDK vs 主线」对照表（U-Boot 启动方式、镜像格式、内核版本与调度器/底半部/API 差异），准备 1 分钟口述',
       '补 P1 欠账（未跑完的用户态外设实验或笔记）',
       '写一段 200 字以内的话术：向面试官解释「RK3568 上一个镜像由哪几部分组成、你是怎么构建的」'
     ],
-    out:['docs/06-pipeline.md：可复现的构建步骤清单（命令 + 预期输出 + 耗时）；P2 复盘（完成率、欠账）'],
-    ask:['A/B 系统怎么保证升级失败还能启动？和 recovery 分区方案比有什么优缺点？','改了内核配置但板子上没生效，按什么顺序排查？','kerneldeb 方式与直接编译 Image 有什么不同？'] },
+    out:['docs/06-pipeline.md：可复现的构建步骤清单（命令 + 预期输出 + 耗时）+ 厂商 SDK vs 主线对照表；P2 复盘（完成率、欠账）'],
+    ask:['A/B 系统怎么保证升级失败还能启动？和 recovery 分区方案比有什么优缺点？','厂商 U-Boot 2017.09 next-dev 和主线 U-Boot 的启动流程差在哪？如果项目升级到 6.6+ 内核，你的驱动要改什么？','改了内核配置但板子上没生效，按什么顺序排查？','kerneldeb 方式与直接编译 Image 有什么不同？'] },
 
   /* ================= P3 ================= */
   { id:'D13', date:'2027-01-08', phase:'p3', title:'驱动实验环境 + 内核模块',
@@ -1287,13 +1292,13 @@ const PLAN = {
     focus:'设备树是 BSP 岗的「母语」。今天要能独立写出一个节点、在驱动里用 of_* API 读出属性，并会用设备树插件而不重编内核。',
     learn:[
       '驱动书 基础 第8章：Linux 设备树——设备树简介、框架（dts / dtsi / dtb）、节点与属性、of_* 获取节点信息、添加节点、在驱动中获取属性',
-      '驱动书 基础 第9章：设备树 LED 实验——在 dts 中描述 LED，驱动用 of_get_named_gpio / gpiod_get 获取',
+      '驱动书 基础 第9章：设备树 LED 实验——在 dts 中描述 LED，驱动用 devm_gpiod_get 获取引脚（教程示例里的 of_get_named_gpio 是已废弃的 legacy 全局编号 API，不要沿用）',
       '驱动书 基础 第10章：设备树插件——overlay 格式（fragment、__overlay__）、status = "okay"、加载方式'
     ],
     do:[
       '读 rk3568-lubancat-2.dts 及其包含的 dtsi：找到 &i2c*、&spi*、&gpio* 节点，看懂 pinctrl-0、status、compatible',
       '写一个 dts 片段（LED 或自定义节点），用 dtc 编译成 dtb 或 overlay，通过 extboot 或 configfs 加载；在 /proc/device-tree 与 /sys/firmware/devicetree/base 下查看',
-      '写驱动 dt_led.c：of_match_table 匹配 compatible，of_property_read_* 读自定义属性，of_get_named_gpio 拿引脚',
+      '写驱动 dt_led.c：of_match_table 匹配 compatible，of_property_read_* 读自定义属性，devm_gpiod_get 拿引脚（不要用已废弃的 of_get_named_gpio）',
       '用 dtc -I dtb -O dts 反编译验证 overlay 应用后的结果（/sys/kernel/config/device-tree/overlays/）'
     ],
     out:['dts 片段 + dt_led.c 提交；笔记：设备树常用属性表（compatible、reg、interrupts、gpios、pinctrl-0/1、status、clocks、#address-cells）'],
@@ -1375,7 +1380,7 @@ const PLAN = {
     do:[
       '把 irq_demo.c 改成三个版本：① tasklet 做消抖 / 计数；② workqueue（DECLARE_WORK / schedule_work 或 alloc_workqueue）里做耗时处理并 wake_up；③ request_threaded_irq + IRQF_ONESHOT',
       '在 work 里调用可能睡眠的函数（如 msleep 或 i2c 读），对比 tasklet 里不能睡眠的限制',
-      '用 cat /proc/softirqs 观察 TIMER / TASKLET / RCU 计数变化；用 ps -eLo pid,tid,comm 找 kworker 线程'
+      '用 cat /proc/softirqs 观察 TIMER / TASKLET / RCU 计数变化；用 ps -eLo pid,tid,comm 找 kworker 线程', '补充新内核趋势：tasklet 已停止新功能开发，Linux 6.9+ 引入 BH workqueue 逐步替代；新驱动优先 threaded IRQ / workqueue，面试按 6.1 讲清三者同时知道这一变化'
     ],
     out:['三种版本的代码与对比笔记（上下文、能否睡眠、时延、适用场景）提交'],
     ask:['软中断、tasklet、workqueue 的区别？tasklet 为什么不能睡眠？','线程化中断的调度优先级怎么设置？IRQF_ONESHOT 什么时候必须？','如果中断里要读 I2C 传感器，你会用哪种下半部？为什么？'] },
@@ -1411,16 +1416,16 @@ const PLAN = {
   { id:'D25', date:'2027-01-20', phase:'p4', title:'I2C 子系统（上）：框架与 MPU6050 寄存器读取',
     focus:'I2C 是项目驱动 1 的基础。今天理解 i2c_adapter / i2c_algorithm / i2c_client / i2c_driver 四件套，并用 i2c_transfer 读出 MPU6050 的 WHO_AM_I。',
     learn:[
-      '驱动书 框架 第7章：I2C 子系统——I2C 基础知识、子系统结构、工作流程、核心结构体、总线驱动源码分析、核心函数（i2c_transfer、i2c_smbus_*）、实验'
+      '驱动书 框架 第7章：I2C 子系统——I2C 基础知识、子系统结构、工作流程、核心结构体、总线驱动源码分析、核心函数（i2c_transfer、i2c_smbus_*）、实验', '避坑：设备树不要用标准 compatible "invensense,mpu6050"（内核自带 drivers/iio/imu/inv_mpu6050，一旦启用就会匹配并抢占设备），统一自定义为 "bsp,mpu6050"；只参考标准 binding 的属性写法'
     ],
     do:[
       '板子接好 MPU6050（SDA / SCL / VCC / GND），用 i2cdetect -y <bus> 找到地址（0x68 / 0x69）；确认设备树 i2c 节点 status = "okay" 及 pinctrl',
-      '写 mpu6050_raw.c：i2c_driver + of_match_table（或 i2c_device_id），probe 中 i2c_smbus_read_byte_data(client, 0x75) 读 WHO_AM_I 应为 0x68；初始化（PWR_MGMT_1 0x6B 唤醒、配置量程）',
+      '写 mpu6050_raw.c：i2c_driver + of_match_table，compatible = "bsp,mpu6050"（不要用 invensense,mpu6050，避免被内核自带 inv-mpu6050 驱动抢占）；probe 中 i2c_smbus_read_byte_data(client, 0x75) 读 WHO_AM_I：正品 0x68，部分兼容片可能是 0x70 / 0x72 / 0x98，按白名单接受并打印实际值，未知值才报错；初始化（PWR_MGMT_1 0x6B 唤醒、配置量程）',
       '读加速度 / 陀螺仪寄存器（0x3B 起 14 字节），用 i2c_transfer 或 i2c_smbus_read_i2c_block_data 读出并打印原始值',
       '看 /sys/bus/i2c/devices/ 下设备与驱动的绑定，i2cdetect 是否显示 UU'
     ],
     out:['mpu6050_raw.c 提交；笔记：I2C 子系统四层结构（adapter / algorithm / client / driver）与一次读寄存器的调用链'],
-    ask:['设备树里 i2c 设备节点怎么描述？为什么需要 reg = <0x68>？','i2c_transfer 和 i2c_smbus_* 是什么关系？一条 i2c_msg 包含什么？','i2cdetect 能扫到地址但驱动 probe 不进，怎么排查？'] },
+    ask:['设备树里 i2c 设备节点怎么描述？为什么需要 reg = <0x68>？','为什么 compatible 不能直接照抄内核 binding 的 "invensense,mpu6050"？','i2c_transfer 和 i2c_smbus_* 是什么关系？一条 i2c_msg 包含什么？','i2cdetect 能扫到地址但驱动 probe 不进，怎么排查？'] },
 
   { id:'D26', date:'2027-01-21', phase:'p4', title:'I2C 子系统（下）：完整驱动 + Regmap',
     focus:'把裸寄存器驱动升级成「能用的驱动」：输出物理量，并学会用 Regmap 简化寄存器访问。',
@@ -1444,7 +1449,7 @@ const PLAN = {
     do:[
       '接好 SPI OLED（SSD1306，7 针：GND VCC D0 D1 RES DC CS）；确认设备树 SPI 控制器 status = "okay"，并在节点下配置 reg、spi-max-frequency、spi-cpol / spi-cpha',
       '用 spidev_test 或 ls /dev/spidev* 验证通路；按教程做回环测试（MOSI 接 MISO）',
-      '写用户态小程序通过 spidev 向 SSD1306 发初始化序列（0xAE、0xD5、0xA8、0x8D、0xAF 等），确认屏能亮或读到响应'
+      '写用户态小程序通过 spidev 向 SSD1306 发初始化序列（0xAE、0xD5、0xA8、0x8D、0xAF 等），确认屏能亮（7 针 SPI 模块无 MISO 引脚，命令响应读不回来，只能以显示效果验证）'
     ],
     out:['spidev 初始化脚本或 C 程序；笔记：SPI 四种模式（CPOL / CPHA）时序图 + SPI 子系统结构体关系'],
     ask:['CPOL 和 CPHA 各决定什么？SSD1306 用哪种模式？','spi_transfer、spi_message、spi_sync 是什么关系？spi_async 呢？','设备树里 SPI 设备节点的 reg 对应什么？片选是怎么选的？'] },
@@ -1459,7 +1464,7 @@ const PLAN = {
       '写 oled_spi.c：spi_driver + of_match_table，probe 中 spi_setup、spi_write 发初始化序列；注册字符设备，提供 ioctl（清屏、刷新、写像素）或 write 显存',
       '在驱动里分配显存（128×64 / 8 = 1024 字节），实现 oled_refresh 整屏刷新，用 spi_sync 按页写入（SSD1306 页地址模式）',
       '写用户态测试程序显示 "BSP" 或一个简单图标',
-      '选做：用 pwm 子系统（pwm_request / pwm_config / pwm_enable 或 pwmchip sysfs）调一个 LED 亮度或蜂鸣器'
+      '选做：用 pwm 子系统（新 API：pwm_get + pwm_apply_state；传统 pwm_request / pwm_config / pwm_enable 已废弃：pwm_request 在 6.6 前已移除，pwm_config / pwm_enable 只是 pwm_apply_state 的兼容包装；也可用 pwmchip sysfs）调一个 LED 亮度或蜂鸣器'
     ],
     out:['oled_spi.c + 测试程序提交；笔记：SSD1306 初始化序列与页地址模式'],
     ask:['spi_driver 的 probe 里 spi->mode、spi->max_speed_hz 从哪里来？','为什么 SPI 驱动里要自己分配显存？spi_write 一次最多传多少、要不要分片？','PWM 子系统的 pwm_chip、pwm_device、pwm_state 是什么关系？（选做）'] },
@@ -1467,16 +1472,16 @@ const PLAN = {
   { id:'D29', date:'2027-01-24', phase:'p4', title:'电源管理：Runtime PM 与 regulator',
     focus:'原计划点名要「内核电源管理 + Runtime PM」；今天理解系统休眠、Runtime PM 的回调与引用计数，并把它加进 MPU6050 驱动。',
     learn:[
-      '驱动书 框架 第12章：电源管理——核心概念、电源管理机制（系统 suspend / resume、Runtime PM、regulator）、核心结构体 dev_pm_ops、核心函数（pm_runtime_get_sync / put_sync、pm_runtime_enable、pm_runtime_set_autosuspend_delay）、常用电源调节器驱动、实验'
+      '驱动书 框架 第12章：电源管理——核心概念、电源管理机制（系统 suspend / resume、Runtime PM、regulator）、核心结构体 dev_pm_ops、核心函数（pm_runtime_get_sync / put_sync、pm_runtime_enable、pm_runtime_set_autosuspend_delay）、常用电源调节器驱动、实验；新代码用 pm_runtime_resume_and_get 替代已不推荐的 pm_runtime_get_sync'
     ],
     do:[
-      '给 mpu6050.c 加 Runtime PM：dev_pm_ops（runtime_suspend / runtime_resume），probe 里 pm_runtime_enable + set_autosuspend_delay + use_autosuspend；读数据前 pm_runtime_get_sync，读完 pm_runtime_put_autosuspend',
+      '给 mpu6050.c 加 Runtime PM：dev_pm_ops（runtime_suspend / runtime_resume），probe 里 pm_runtime_enable + set_autosuspend_delay + use_autosuspend；读数据前用 pm_runtime_resume_and_get（优先于已不推荐的 pm_runtime_get_sync），失败直接返回错误码，读完 pm_runtime_put_autosuspend',
       '观察 /sys/bus/i2c/devices/<x>-0068/power/ 下 runtime_status、runtime_usage、control、autosuspend_delay_ms 的变化',
       '用 regulator API（devm_regulator_get / regulator_enable）理解驱动如何控制供电，查看 /sys/class/regulator/',
       '了解系统 suspend：echo mem > /sys/power/state（先确认板子支持），看 dmesg 中的 suspend / resume 流程'
     ],
     out:['带 Runtime PM 的 mpu6050.c 提交；笔记：Runtime PM 引用计数与 autosuspend 时序图'],
-    ask:['Runtime PM 的 usage_count 怎么变化？pm_runtime_get_sync 失败要 put 吗？','runtime_suspend 回调里能做什么、不能做什么？','regulator 框架里驱动和 regulator 是什么关系？设备树里怎么描述供电？'] },
+    ask:['Runtime PM 的 usage_count 怎么变化？pm_runtime_resume_and_get 和 pm_runtime_get_sync 的失败路径有什么区别？','runtime_suspend 回调里能做什么、不能做什么？','regulator 框架里驱动和 regulator 是什么关系？设备树里怎么描述供电？'] },
 
   { id:'D30', date:'2027-01-25', phase:'p4', title:'IIO 子系统 + ADC（ADS1115，选做）',
     focus:'工业传感器驱动在 Linux 里通常走 IIO；今天把 MPU6050 改成 IIO 驱动（项目驱动 1 的最终形态），有余力再做 ADC。',
@@ -1485,7 +1490,7 @@ const PLAN = {
       '驱动书 框架 第14章（选做）：ADC 驱动——ADC 概念、SAR 型 ADC 原理、Rockchip ADC 驱动、实验'
     ],
     do:[
-      '写 mpu6050_iio.c：devm_iio_device_alloc、iio_info.read_raw（返回 IIO_VAL_INT 或 IIO_VAL_INT_PLUS_MICRO）、iio_chan_spec 定义 accel_x/y/z、temp、gyro_x/y/z，devm_iio_device_register',
+      '写 mpu6050_iio.c：devm_iio_device_alloc、iio_info.read_raw（返回 IIO_VAL_INT 或 IIO_VAL_INT_PLUS_MICRO）、iio_chan_spec 定义 accel_x/y/z、temp、gyro_x/y/z，devm_iio_device_register；RAW 返回原始计数、SCALE 返回换算系数（成对提供）',
       '用 iio_info 或直接读 /sys/bus/iio/devices/iio:deviceX/in_accel_x_raw 等属性验证',
       '选做：接 ADS1115（I2C），用 iio_info 看 in_voltage*_raw，或写一个简单 i2c 驱动读 ADC',
       '对比字符设备驱动与 IIO 驱动的代码结构和用户态接口'
@@ -1496,8 +1501,7 @@ const PLAN = {
   { id:'D31', date:'2027-01-26', phase:'p4', title:'RTC 速览 + 独立重写 I2C 驱动',
     focus:'RTC 只做速览（会讲清 rtc_device / rtc_class_ops 即可）；今天的主要时间用来合上教程重写一个 I2C 驱动，检验是否真会。',
     learn:[
-      '驱动书 框架 第15章（速览）：RTC 子系统——核心概念、rtc_device / rtc_class_ops、核心 API、板载 RTC 情况、内核自带 RTC 驱动（不做实验）',
-      '驱动书 框架 第16章（跳过）：触摸驱动'
+      '驱动书 框架 第15章（速览）：RTC 子系统——核心概念、rtc_device / rtc_class_ops、核心 API、板载 RTC 情况、内核自带 RTC 驱动（不做实验）'
     ],
     do:[
       '合上教程从零写 sht30_i2c.c 或 mpu6050_v2.c：i2c_driver + probe + 读寄存器 + 换算 + sysfs 输出；限时 60 分钟，卡住再查资料并记录卡点',
@@ -1507,7 +1511,7 @@ const PLAN = {
     ask:['RTC 子系统和字符设备是什么关系？/dev/rtc0 是谁注册的？','合上教程写一个 I2C 驱动，你的步骤是什么？（匹配 → 初始化 → 注册接口 → 释放）'] },
 
   { id:'D32', date:'2027-01-27', phase:'p4', title:'驱动子系统地图 + 20 题自测',
-    focus:'框架篇 16 章学完，今天画一张「子系统地图」把零散知识挂到同一棵树上，并用自测题找出盲区。',
+    focus:'框架篇核心子系统走完（选做章节只学要点、触摸驱动跳过），今天画一张「子系统地图」把零散知识挂到同一棵树上，并用自测题找出盲区。',
     learn:[
       '回看 框架篇目录，整理每个子系统的「设备树写法 + 核心结构体 + 注册函数 + 用户态接口」'
     ],
@@ -1526,7 +1530,7 @@ const PLAN = {
       '参考：Linux IIO 文档、SSD1306 数据手册（命令表、页地址模式）、MQTT 最小知识（CONNECT / PUBLISH / SUBSCRIBE）'
     ],
     do:[
-      '写 docs/00-design.md：项目背景与目标、系统框图（应用 / rootfs / 内核 / U-Boot / 硬件）、三个驱动的接口设计（设备节点、sysfs / IIO 属性、ioctl 命令）、采集服务数据流、性能指标、里程碑',
+      '写 docs/00-design.md：项目背景与目标、系统框图（应用 / rootfs / 内核 / U-Boot / 硬件）、三个驱动的接口设计（设备节点、sysfs / IIO 属性、ioctl 命令）、采集服务数据流、性能指标、里程碑；项目定位写清「物联网数据采集网关」，RS485 / Modbus RTU 列为可选扩展，不写未实现特性',
       '确定驱动选型：驱动 1 = MPU6050（I2C，IIO，Runtime PM）；驱动 2 = SSD1306（SPI，字符设备）；驱动 3（可选）= GPIO 告警（platform + 中断 + sysfs）',
       '定仓库目录：bsp-gateway/ { docs/ drivers/ dts/ patches/ rootfs-overlay/ app/ scripts/ tests/ }，写 README 初稿'
     ],
@@ -1553,7 +1557,7 @@ const PLAN = {
     focus:'把「从上电到 init 进程」讲成一条完整链路，这是 BSP 面试的第一道大题；今天结合源码把 start_kernel → rest_init 的关键节点串起来。',
     learn:[
       '源码：head.S → primary_entry → start_kernel（setup_arch、setup_machine_fdt、unflatten_device_tree、sched_init、init_IRQ、rest_init）→ kernel_init → init 进程',
-      '关键机制：earlycon、early_param、设备树扫描（of_scan_flat_dt）、initcall 的 7 个 level（initcall_debug）'
+      '关键机制：earlycon、early_param、设备树扫描（of_scan_flat_dt）、initcall 的 8 个 level（pure / core / postcore / arch / subsys / fs / device / late，另有 _sync 变体，initcall_debug）'
     ],
     do:[
       '读 init/main.c 的 start_kernel，标出 10 个关键调用并各写一句话作用',
@@ -1575,7 +1579,7 @@ const PLAN = {
     ],
     do:[
       '读 kernel/sched/core.c 的 __schedule 与 kernel/sched/fair.c 的 pick_next_task_fair（或 pick_eevdf，看你读的内核版本）',
-      '用 perf stat 看一个 CPU 密集 + 睡眠交替的小程序的 context-switches；用 chrt 设置实时 / 普通调度策略观察差异',
+      '用 perf stat（lite 镜像默认无 perf，且 apt 的版本与厂商 6.1 内核不匹配，需从 SDK 内核源码编译 tools/perf 后拷入板子）看一个 CPU 密集 + 睡眠交替的小程序的 context-switches；用 chrt 设置实时 / 普通调度策略观察差异',
       '把「wait_event_interruptible 睡眠 → wake_up 唤醒 → 调度器选任务」的完整过程写成一段话'
     ],
     out:['docs/09-scheduler.md：CFS vs EEVDF 对比表、一次上下文切换的步骤、驱动睡眠唤醒与调度的关系'],
@@ -1593,7 +1597,7 @@ const PLAN = {
     do:[
       '读 mm/page_alloc.c 的 __alloc_pages 与 mm/slub.c 的 kmem_cache_alloc 关键路径；读 include/linux/slab.h 的 kmalloc 大小分级',
       '用 /proc/meminfo、/proc/slabinfo、/proc/vmallocinfo、/proc/buddyinfo 观察板子内存；写小程序看 free 与 /proc/self/maps',
-      '写内核模块：kmalloc、vmalloc、alloc_pages 各分配一次，打印 virt_to_phys / page_to_phys 结果对比地址范围',
+      '写内核模块：kmalloc、vmalloc、alloc_pages 各分配一次；kmalloc / alloc_pages 用 virt_to_phys，vmalloc 必须用 vmalloc_to_page + page_to_phys（virt_to_phys 只适用于线性映射区），对比地址范围',
       '理解 dma_alloc_coherent 返回的地址与 virt_to_phys 的差异（IOMMU 开启时）'
     ],
     out:['docs/10-memory.md：页表层级图、kmalloc / vmalloc / alloc_pages 对比表、DMA 映射流程图'],
@@ -1650,10 +1654,10 @@ const PLAN = {
     focus:'不改内核源码，用 overlay 描述项目外设：I2C 传感器、SPI OLED、GPIO 告警。今天要产出可编译、可加载的 dts。',
     learn:[
       '读 rk3568-lubancat-2.dts 与对应 dtsi：找到项目用到的 i2c / spi 控制器节点名、pinctrl 组、引脚号',
-      '设备树绑定：MPU6050 的 binding、ssd1306 的 SPI 设备写法、gpio-keys / gpio-leds'
+      '设备树绑定：参考 MPU6050 的 binding 属性写法（compatible 用自定义 "bsp,mpu6050"，避让内核 inv-mpu6050 驱动）、ssd1306 的 SPI 设备写法、gpio-keys / gpio-leds'
     ],
     do:[
-      '写 dts/bsp-gateway-overlay.dts：&i2cX 下 mpu6050@68（compatible、reg = <0x68>、interrupts）；&spiX 下 oled@0（compatible = "bsp,ssd1306"、reg、spi-max-frequency、dc-gpios、reset-gpios）；以及 GPIO 告警节点',
+      '写 dts/bsp-gateway-overlay.dts：&i2cX 下 mpu6050@68（compatible = "bsp,mpu6050"、reg = <0x68>、interrupts）；&spiX 下 oled@0（compatible = "bsp,ssd1306"、reg、spi-max-frequency、dc-gpios、reset-gpios）；以及 GPIO 告警节点',
       '用 dtc 或内核 Makefile 编译 overlay 为 dtbo；在板子上通过 /sys/kernel/config/device-tree/overlays/ 或 extboot 加载，cat /proc/device-tree/... 验证节点出现',
       '导出 patch：git diff 或 git format-patch 到 dts/patches/'
     ],
@@ -1661,13 +1665,14 @@ const PLAN = {
     ask:['为什么用 overlay 而不是直接改 dts？两者各适合什么场景？','SPI 设备的 reg 和 spi-max-frequency 怎么定？dc-gpios 这种自定义属性驱动里怎么读？','如果 i2c 节点 status 是 disabled，overlay 里写 status = "okay" 能生效吗？'] },
 
   { id:'D42', date:'2027-02-13', phase:'p6', title:'项目 Day 3：U-Boot 定制与启动流程分析',
-    focus:'交付物 1：改 U-Boot 的默认环境与 bootargs，并把启动日志变成一份带时间标注的分析文档。',
+    focus:'交付物 1：改 U-Boot 的默认环境，并通过 extboot 的 uEnv.txt / boot.cmd 定制 bootargs，把启动日志变成一份带时间标注的分析文档。',
     learn:[
       '构建书 第5–6章：U-Boot 环境变量、启动参数、编译与修改',
+      'extboot 启动流程：boot.scr 读取 /uEnv/uEnv.txt → 组装 bootargs → 加载 Image / rk-kernel.dtb → 应用 overlay → booti',
       '板子上电串口日志：完整保存一份 logs/boot-uboot.log'
     ],
     do:[
-      '定制 U-Boot：修改默认环境（bootdelay、bootargs 加 loglevel=7 或 initcall_debug、自定义环境变量），按教程编译并替换 uboot.img 后重新烧录',
+      '定制 U-Boot：修改默认环境（bootdelay、自定义环境变量），按教程编译并替换 uboot.img 后重新烧录；loglevel=7 / initcall_debug 等内核参数改 extboot 的 /uEnv/uEnv.txt 的 cmdline（或 boot.cmd），不要只改 U-Boot 默认 bootargs（boot.scr 会重新组装并覆盖）',
       '串口抓完整启动日志：从 BootROM / U-Boot 到内核、到 systemd 登录；在日志上标注各阶段时间点（U-Boot 开始、加载内核、内核解压、start_kernel、init、登录）',
       '写 docs/13-uboot.md：改了什么、为什么、patch、验证方式；启动流程时间轴'
     ],
@@ -1683,10 +1688,10 @@ const PLAN = {
       '在项目内核配置基础上裁剪：关闭不需要的子系统 / 驱动（如 DRM 显示、触摸、音频、部分文件系统），保存为 kernel/bsp-gateway.config，写每项裁剪理由',
       '编译裁剪后的内核（kerneldeb 或 Image），对比 Image 体积、编译时间、启动时间，记录到 docs/14-kernel.md',
       '完善 scripts/build.sh：build_drivers → build_app → 拷贝到 rootfs-overlay/ → build_rootfs → mkfirmware；跑通一次完整构建',
-      '定稿 rootfs-overlay/：/lib/modules/.../extra/*.ko、/usr/local/bin/gateway-service、/etc/systemd/system/gateway.service、/etc/gateway/config.ini'
+      '定稿 rootfs-overlay/：/lib/modules/.../extra/*.ko（构建时执行 depmod -a 生成 modules.dep，并写 /etc/modules-load.d/bsp-gateway.conf 或让服务先 modprobe，否则开机不会自动加载）、/usr/local/bin/gateway-service、/etc/systemd/system/gateway.service、/etc/gateway/config.ini'
     ],
     out:['kernel/bsp-gateway.config + docs/14-kernel.md（裁剪前后对比表）+ scripts/build.sh 一键构建（交付物 2、5 前半）'],
-    ask:['裁剪掉某个选项后发现启动异常，怎么快速定位是哪个选项？','rootfs-overlay 和直接改 rootfs.img 有什么区别？','build.sh 怎么保证「干净目录也能构建」？依赖了 SDK 里哪些东西？'] },
+    ask:['裁剪掉某个选项后发现启动异常，怎么快速定位是哪个选项？','rootfs-overlay 和直接改 rootfs.img 有什么区别？','模块用 insmod 能加载，但开机没自动加载，按什么顺序排查（depmod / modules-load.d / systemd-modules-load）？','build.sh 怎么保证「干净目录也能构建」？依赖了 SDK 里哪些东西？'] },
 
   { id:'D44', date:'2027-02-15', phase:'p6', title:'项目 Day 5：驱动 1 —— I2C 传感器驱动（IIO + Runtime PM）',
     focus:'交付物 4 的核心：把 MPU6050 做成项目级 IIO 驱动，具备自检、换算、Runtime PM 与 sysfs 信息，能通过 iio_info 看到。',
@@ -1695,13 +1700,13 @@ const PLAN = {
       'Documentation/iio/ 与内核 drivers/iio/imu/ 下的同类驱动'
     ],
     do:[
-      '在 drivers/i2c-sensor/ 写 bsp_mpu6050.c：i2c_driver + of_match_table（compatible 与 dts 一致）；regmap 访问寄存器；IIO 通道（accel_x/y/z、gyro_x/y/z、temp）；read_raw 返回换算后的值',
-      '加入 Runtime PM（runtime_suspend / resume、autosuspend）与 devm_ 资源管理；probe 中读 WHO_AM_I 自检，失败返回错误码',
-      '交叉编译 ko，拷到板子 insmod 或经 overlay 安装；iio_info 查看设备与通道，读 in_accel_x_raw / scale',
+      '在 drivers/i2c-sensor/ 写 bsp_mpu6050.c：i2c_driver + of_match_table（compatible = "bsp,mpu6050"，与 dts 一致，不要用 invensense,mpu6050）；regmap 访问寄存器；IIO 通道（accel_x/y/z、gyro_x/y/z、temp）；read_raw 中 RAW 返回原始计数、SCALE 返回换算系数（或统一用 PROCESSED 返回物理量，二选一，ABI 语义保持一致）',
+      '加入 Runtime PM（runtime_suspend / resume、autosuspend）与 devm_ 资源管理；probe 中读 WHO_AM_I 自检：接受 0x68 以及兼容片可能返回的 0x70 / 0x72 / 0x98（打印实际值），未知值才报错返回 -ENODEV',
+      '交叉编译 ko，拷到板子 insmod 或经 overlay 安装；iio_info 查看设备与通道，读 in_accel_x_raw / scale（若用 PROCESSED 则读 in_accel_x_input）',
       '把驱动与测试记录写进 docs/15-driver-i2c.md'
     ],
     out:['bsp_mpu6050.c + Makefile + 加载与读数记录（交付物 4 之一）'],
-    ask:['你的 read_raw 怎么把原始值换算成 mg 或 °/s？scale 怎么设？','probe 里自检失败应该返回什么错误？dev_err_probe 的好处？','Runtime PM 在 read_raw 里怎么配对使用？'] },
+    ask:['你的 IIO 通道用 RAW + SCALE 还是 PROCESSED？原始值怎么换算成 mg 或 °/s，scale 怎么设？','probe 里自检失败应该返回什么错误？dev_err_probe 的好处？','Runtime PM 在 read_raw 里怎么配对使用？'] },
 
   { id:'D45', date:'2027-02-16', phase:'p6', title:'项目 Day 6：驱动 1 收尾 + 驱动 2 —— SPI OLED 驱动（上）',
     focus:'上午把驱动 1 的边界情况补完（-EPROBE_DEFER、卸载、并发），下午开始 SPI OLED 字符设备驱动：初始化、显存、整屏刷新。',
@@ -1739,10 +1744,10 @@ const PLAN = {
       'MQTT 协议最小集：CONNECT、PUBLISH（QoS 0/1）、SUBSCRIBE、PINGREQ；mosquitto 客户端 API 或轻量 MQTT-C 库'
     ],
     do:[
-      '写 app/main.c、collect.c、net.c、ringbuf.c、mqtt.c：采集线程周期读 IIO 通道（/sys/bus/iio/devices/iio:deviceX/in_accel_*_raw）放入环形缓冲',
-      '网络线程：epoll 监听 MQTT socket 与本地控制 socket，订阅 gateway/cmd，收到命令后切换上报频率 / 清屏 / 触发告警',
+      '写 app/main.c、collect.c、net.c、ringbuf.c、mqtt.c：采集线程周期读 IIO 通道（按 D44 选定的 ABI：RAW+SCALE 时读 /sys/bus/iio/devices/iio:deviceX/in_accel_*_raw 并乘对应 _scale 换算，PROCESSED 时直接读 in_accel_*_input）放入环形缓冲',
+      '网络线程：epoll 同时监听本地控制 socket 与 mosquitto_socket() 返回的 fd（libmosquitto 手动 loop 集成：可读时调 mosquitto_loop_read、可写时调 mosquitto_loop_write、周期调 mosquitto_loop_misc 处理心跳与重连，不要再开 loop_start 线程抢同一 socket），订阅 gateway/cmd，收到命令后切换上报频率 / 清屏 / 触发告警',
       '发布 JSON 到 gateway/data：{"ts":…,"accel":[x,y,z],"gyro":[…],"alarm":0}；断线重连（指数退避）',
-      'systemd：Type=simple、Restart=always、WatchdogSec=10（服务里 sd_notify(WATCHDOG=1)）；SIGTERM 优雅退出',
+      'systemd：Type=notify、Restart=always、WatchdogSec=10；服务里先 sd_notify(READY=1) 再周期性 sd_notify(WATCHDOG=1)（交叉编译需 libsystemd 头文件/库，或在 sysroot 里装 libsystemd-dev）；SIGTERM 优雅退出',
       '解析 config.ini；日志输出到 stdout 交给 journald'
     ],
     out:['app/ 完整源码 + Makefile + 本机 mosquitto_sub 收到数据的日志（交付物 6）'],
@@ -1754,7 +1759,7 @@ const PLAN = {
       '构建书 部署应用 第1、3、4章 systemd 服务；内核日志与启动'
     ],
     do:[
-      '用 scripts/build.sh 完整构建镜像 → 烧录 → 上电：确认驱动自动加载（lsmod）、gateway.service 自动启动（systemctl status）、MQTT 收到数据、OLED 显示',
+      '用 scripts/build.sh 完整构建镜像 → 烧录 → 上电：确认驱动自动加载（lsmod；没加载就查 depmod 的 modules.dep 与 /etc/modules-load.d 配置）、gateway.service 自动启动（systemctl status）、MQTT 收到数据、OLED 显示',
       '异常测试：拔掉 MPU6050（I2C 无应答）看驱动与服务表现；rmmod 正在使用的模块；broker 地址写错看重连；kill -9 服务看 systemd 重启；断电重启看自恢复',
       '修复发现的问题（如 probe 失败导致服务起不来 → systemd 依赖 / 重试）',
       '记录联调日志 logs/integration.log'
@@ -1763,16 +1768,16 @@ const PLAN = {
     ask:['上电后从 U-Boot 到 MQTT 第一条数据，中间经过哪些环节？每一环怎么验证？','传感器被拔掉后你的系统会怎样？应该怎样？','服务比驱动先启动会怎样？怎么解决？'] },
 
   { id:'D49', date:'2027-02-20', phase:'p6', title:'项目 Day 10：性能测试',
-    focus:'交付物 7：用数据说话。启动耗时、内存占用、中断延迟三项测试，每一项写清测量条件、方法、结果与对比基线。',
+    focus:'交付物 7：用数据说话。启动耗时、内存占用、调度延迟与中断延迟测试，每一项写清测量条件、方法、结果与对比基线。',
     learn:[
       '启动耗时：systemd-analyze、串口日志时间戳、initcall_debug',
       '内存：free -m、/proc/meminfo、ps -o rss、slabtop',
-      '中断延迟：cyclictest（rt-tests，如可装），或驱动里用 ktime_get / GPIO 翻转 + 逻辑分析仪；/proc/interrupts'
+      '调度/唤醒延迟：cyclictest（rt-tests，如可装；测的是定时器唤醒延迟，不是硬中断延迟）；中断延迟：驱动里用 ktime_get / GPIO 翻转 + 逻辑分析仪，或 ftrace irq 事件；/proc/interrupts'
     ],
     do:[
       '启动耗时：原版镜像 vs 裁剪后镜像 vs 项目镜像（三次取平均）；记录 systemd-analyze time、blame 前 5、内核时间戳',
       '内存占用：系统总内存、gateway-service RSS、内核 slab、驱动模块占用（lsmod 的 size）、/proc/meminfo 关键项',
-      '中断延迟：写测试模块或用 cyclictest 测 10 分钟，记录 min / avg / max；或测「按键中断 → 服务收到」的端到端延迟',
+      '调度延迟：cyclictest 测 10 分钟，记录 min / avg / max；中断延迟：用驱动时间戳 / GPIO 翻转 + 逻辑分析仪，或「按键中断 → 服务收到」端到端延迟，两者分开报告',
       '数据写入 docs/18-perf.md（表格 + 结论 + 测量方法 + 局限）'
     ],
     out:['docs/18-perf.md + tests/perf/ 脚本（交付物 7）'],
@@ -1785,12 +1790,12 @@ const PLAN = {
     ],
     do:[
       '写 docs/19-troubleshooting.md：每个问题按「现象 → 定位手段（dmesg / /sys / strace / ftrace）→ 根因 → 修复 → 如何避免」记录（probe 失败、I2C 无应答、pinctrl 冲突、vermagic 不一致、EPROBE_DEFER、overlay 不生效、systemd 启动顺序、MQTT 断线）',
-      '完成 README.md：项目简介、系统框图、目录结构、硬件接线表、构建步骤（依赖 + 命令）、烧录步骤、运行与验证、性能结果、排障记录链接、已知限制',
-      '从干净目录 clone 仓库 → 跑 scripts/build.sh → 验证产物（可复现性检查）；打 tag v1.0',
+      '完成 README.md：项目简介、系统框图、目录结构、硬件接线表、SDK 版本 / manifest commit 与工具链要求、构建步骤（依赖 + 命令）、烧录步骤、运行与验证、性能结果、排障记录链接、已知限制',
+      '在已有同版本 Gen SDK 快照的机器上，从干净目录 clone 仓库 → 按 README 固定 SDK manifest/commit、工具链与依赖 → 跑 scripts/build.sh → 验证产物（同 SDK 快照下可复现）；打 tag v1.0',
       '写简历素材：STAR 版项目描述（4–5 条 bullet，带量化数字）+ 3 分钟讲述稿初稿'
     ],
     out:['仓库 v1.0（tag）+ README + 排障记录 + 简历素材（交付物 8、9 完成）'],
-    ask:['从零 clone 你的仓库，能构建出同样的镜像吗？缺什么？','你最有代表性的一个排障故事是什么？用了什么工具？','项目里哪部分是你独立设计的？如果重做你会改什么？'] },
+    ask:['换一台机器按 README 能构建出同样的镜像吗？SDK 版本、工具链和依赖固定了吗？','你最有代表性的一个排障故事是什么？用了什么工具？','项目里哪部分是你独立设计的？如果重做你会改什么？'] },
 
   /* ================= P7 ================= */
   { id:'D51', date:'2027-02-22', phase:'p7', title:'简历定稿与 3 分钟讲述',
@@ -1799,7 +1804,7 @@ const PLAN = {
       '驱动岗简历结构：教育背景、技能清单、项目经历、实习 / 竞赛、其他；一页纸原则'
     ],
     do:[
-      '写简历 v1：技能清单按 JD 关键词分组（C、Linux 系统编程、内核模块、设备树、中断、并发、I2C、SPI、IIO、Runtime PM、U-Boot、内核裁剪、systemd、Git、调试工具）',
+      '写简历 v1：技能清单按 JD 关键词分组（C、Linux 系统编程、内核模块、设备树、中断、并发、I2C、SPI、IIO、Runtime PM、U-Boot（厂商 next-dev + 主线概念）、内核裁剪与 6.1/6.6+ 差异、Buildroot / Yocto（对比 + 最小实操）、systemd、Git、调试工具 gdb / strace / ftrace / perf）',
       '项目经历 4–5 条 STAR bullet，每条带数字（Image 体积 -x%、启动时间 x→y s、内存 x MB、中断延迟 max x µs、3 个驱动、5 条排障记录）',
       '找 3 份目标 JD，把关键词逐个对齐进简历；不会的删掉，不写虚的',
       '写 3 分钟与 1 分钟两版讲述稿，录音回听并修改'
@@ -1810,7 +1815,7 @@ const PLAN = {
   { id:'D52', date:'2027-02-23', phase:'p7', title:'项目深挖 30 问',
     focus:'面试官会围着项目往深处挖；今天自己先挖一遍，把每个「为什么」都准备好。',
     learn:[
-      '整理项目 30 问：设计决策（为什么用 overlay、为什么 IIO、为什么字符设备、为什么选 RK3568、为什么 Debian lite）、实现细节（probe 流程、Runtime PM 时序、显存映射、环形缓冲并发）、测试（怎么测的、数据可信吗）、反思（哪里做得不好、重做怎么改）'
+      '整理项目 30 问：设计决策（为什么用 overlay、为什么 IIO、为什么字符设备、为什么选 RK3568、为什么 Debian lite、如果客户要求 Yocto / 主线内核要改什么、为什么叫「物联网数据采集网关」而不是「工业网关」）、实现细节（probe 流程、Runtime PM 时序、显存映射、环形缓冲并发）、测试（怎么测的、数据可信吗）、反思（哪里做得不好、重做怎么改）'
     ],
     do:[
       '逐题写要点（每题 3–5 句），不会的查资料补；标记 5 个最弱的题，今晚重点准备',
@@ -1818,7 +1823,7 @@ const PLAN = {
       '用手机录一遍项目讲述，回听找问题（口头禅、逻辑跳跃、超时）'
     ],
     out:['30 问答案提纲 + 录音自评'],
-    ask:['你的项目里最难的一个技术点是什么？为什么难？怎么解决的？','如果要把启动时间再缩短 1 秒，你会从哪里下手？'] },
+    ask:['你的项目里最难的一个技术点是什么？为什么难？怎么解决的？','如果要把启动时间再缩短 1 秒，你会从哪里下手？','如果面试官问「这算工业网关吗」，你怎么回答？还缺哪些工业特性（RS485 / Modbus、隔离、宽温、看门狗、OTA）？'] },
 
   { id:'D53', date:'2027-02-24', phase:'p7', title:'C 语言与系统编程高频题 + 手撕代码',
     focus:'一面基本都会考 C 和操作系统基础；今天过一遍高频题，并手写 5 道经典题。',
@@ -1827,18 +1832,19 @@ const PLAN = {
       '系统编程：进程 vs 线程、fork 与 COW、僵尸进程、IPC 方式、死锁、文件描述符、select / poll / epoll、用户态与内核态切换'
     ],
     do:[
-      '手写：memcpy（处理重叠）、strcpy、链表反转、判断链表有环、单生产者单消费者环形缓冲区',
+      '手写：memcpy（不处理重叠）+ memmove（处理重叠）、strcpy、链表反转、判断链表有环、单生产者单消费者环形缓冲区；重点说清为什么重叠内存必须用 memmove',
       '做 20 道选择题 / 简答题自测，批改并记录错题',
       '复习 P1 的 producer_consumer.c 与 epoll_server.c，能讲清每一行'
     ],
     out:['手写代码 + 错题本'],
-    ask:['volatile 的作用是什么？它和 const 能一起用吗？','sizeof(struct) 的对齐规则？如何判断大小端？','epoll 的 LT 和 ET 在代码上怎么区分？ET 为什么要循环读？','进程切换和线程切换的区别？'] },
+    ask:['volatile 的作用是什么？它和 const 能一起用吗？','sizeof(struct) 的对齐规则？如何判断大小端？','epoll 的 LT 和 ET 在代码上怎么区分？ET 为什么要循环读？','进程切换和线程切换的区别？','memcpy 和 memmove 的区别？为什么重叠内存用 memcpy 是未定义行为？'] },
 
   { id:'D54', date:'2027-02-25', phase:'p7', title:'驱动与内核高频题 + 60 张卡片',
     focus:'二面 / 三面会考驱动与内核深度；今天把驱动、设备树、中断、并发、内存、调度过一遍，做成卡片自测。',
     learn:[
       '驱动：字符设备框架、platform 匹配、设备树、pinctrl / gpio、中断与下半部、等待队列、I2C / SPI、Runtime PM、IIO、regmap、sysfs',
       '内核：启动流程、页表、伙伴系统 / SLUB、虚拟内存、CFS / EEVDF、上下文切换、原子操作 / 自旋锁 / RCU、DMA / cache 一致性 / IOMMU',
+      '构建与生态：Yocto（BitBake / layer / recipe）、Buildroot（defconfig / .mk）、Debian lite 的差异；厂商 U-Boot next-dev 与主线 U-Boot（SPL / FIT / distro boot）的差异',
       '结合专题笔记 docs/08–docs/12'
     ],
     do:[
@@ -1847,7 +1853,7 @@ const PLAN = {
       '找 2 道驱动笔试题（如「实现一个 misc 设备」「用 workqueue 实现按键消抖」）限时写'
     ],
     out:['60 张卡片 + 自测正确率'],
-    ask:['用一个词概括你理解的「设备模型」？用 3 句话讲清 probe？','中断里能不能睡眠？为什么？下半部有哪几种？'] },
+    ask:['用一个词概括你理解的「设备模型」？用 3 句话讲清 probe？','中断里能不能睡眠？为什么？下半部有哪几种？','Yocto / Buildroot / Debian lite 怎么选？为什么这个项目用 Debian lite？'] },
 
   { id:'D55', date:'2027-02-26', phase:'p7', title:'模拟面试 1 + 首批投递',
     focus:'第一次完整模拟面试（找同学 / 朋友或用录音自问自答），并把简历投出去 10–20 家。',
@@ -1884,7 +1890,7 @@ const PLAN = {
     ],
     do:[
       '写 docs/20-retro.md：三个最大收获、三个最大遗憾、未完成项与原因、九周数据（任务完成率、记录时长、代码行数、排障记录数）',
-      '3 月滚动计划：按 JD 补弱（每天 1–2 小时）、面试复盘模板、备选扩展（Yocto 概念、Buildroot 移植、OTA、看门狗、RT 补丁）',
+      '3 月滚动计划：按 JD 补弱（每天 1–2 小时）、面试复盘模板、备选扩展（Yocto 完整 BSP 实操、Buildroot 移植到 RK3568、OTA、看门狗、RT 补丁）',
       '导出进度 JSON 备份；把仓库 push 到远端并确认 tag v1.0 可见',
       '写下 3 月第一周要做的事（投递、跟进、模拟）'
     ],
@@ -1902,7 +1908,7 @@ const PLAN = {
       note:'系统编程的入门书。你有 C 和 STM32 / RTOS 基础，可以跳过大量入门内容：第 1–2 章速览，第 3 章工具链开始精学，第 4–6 章是面试高频，第 7 章只做前 6 节的外设部分，屏幕显示相关 6 节全部跳过。',
       groups:[
         { name:'Linux 应用开发（第 1–6 章）', rows:[
-          { no:'1', title:'Linux 系统概述与环境搭建', desc:'1–4 节：为什么学 / 如何学 / Linux 系统简介 / 搭建开发环境（VMware + Ubuntu）。只装 Ubuntu 22.04，不折腾虚拟机网络。', kind:'skim', days:'D01' },
+          { no:'1', title:'Linux 系统概述与环境搭建', desc:'1–4 节：为什么学 / 如何学 / Linux 系统简介 / 搭建开发环境（VMware + Ubuntu）。只装 Ubuntu 24.04，不折腾虚拟机网络。', kind:'skim', days:'D01' },
           { no:'2', title:'Linux 基础操作与 Shell 入门', desc:'1–3 节：终端与命令行、文件目录结构、Shell 基础。会用 man、管道、重定向、权限即可，不逐页看。', kind:'skim', days:'D01' },
           { no:'3', title:'Linux 开发工具使用', desc:'1 文本编辑器、2 版本控制 Git、3 GCC 工具链、4 Makefile、5 调试工具（GDB / Valgrind / strace）。重点 2–5 节，全部动手。', kind:'core', days:'D01–D02' },
           { no:'4', title:'Linux 文件 I/O 编程', desc:'1 文件系统概述、2 系统调用 I/O、3 标准 I/O、4 文件属性操作、5 目录操作。1–3 节精学，4–5 节配合 myls 实验。', kind:'core', days:'D02' },
@@ -1910,7 +1916,7 @@ const PLAN = {
           { no:'6', title:'Linux 网络编程基础', desc:'1 网络编程、2 套接字、3 select / poll / epoll 的区别。重点是第 3 节的 epoll 与五种 I/O 模型。', kind:'core', days:'D05' }
         ]},
         { name:'第 7 章 使用 LubanCat 开发 C 程序（12 节）', rows:[
-          { no:'7.1', title:'GPIO 子系统', desc:'sysfs 接口、引脚编号转换、libgpiod 命令行与编程。', kind:'core', days:'D06' },
+          { no:'7.1', title:'GPIO 子系统', desc:'libgpiod 命令行与编程（主路径）；sysfs 接口已废弃，仅了解。', kind:'core', days:'D06' },
           { no:'7.2', title:'input 子系统', desc:'input 事件目录、evtest、input_event 结构体、按键检测实验。', kind:'core', days:'D06' },
           { no:'7.3', title:'串口通讯', desc:'termios、stty、tcgetattr / tcsetattr、ioctl、串口收发实验。', kind:'core', days:'D06' },
           { no:'7.4', title:'I2C 通讯', desc:'I2C 协议、i2c-tools、ioctl 读 MPU6050、OLED 显示实验。', kind:'core', days:'D06' },
@@ -1928,7 +1934,7 @@ const PLAN = {
     {
       code:'BOOK B', title:'嵌入式 Linux 镜像构建与部署', short:'build_and_deploy · 4 部分 29 章',
       url:'https://doc.embedfire.com/linux/rk356x/build_and_deploy/zh/latest',
-      note:'对应原计划的「系统移植」与「Yocto / 工业级 BSP」。以 Gen SDK 为主线：extboot 分区、U-Boot v2017.09、内核 6.1、Debian 12 lite / Ubuntu 22.04 lite、systemd。Chip SDK、Docker rootfs、deb 打包、SSD 启动不做；Buildroot 只了解概念（Gen SDK 的 Buildroot 目前只支持 RK3576 / RK3562）。',
+      note:'对应原计划的「系统移植」与「Yocto / 工业级 BSP」。以 Gen SDK 为主线：extboot 分区、U-Boot v2017.09、内核 6.1、Debian 12 lite（Ubuntu 22.04 lite 仅对比）、systemd。Chip SDK、Docker rootfs、deb 打包、SSD 启动不做；Buildroot 只了解概念（Gen SDK 的 Buildroot 目前只支持 RK3576 / RK3562）。',
       groups:[
         { name:'构建系统镜像（16 章）', rows:[
           { no:'1', title:'Linux 系统构成简单介绍', desc:'U-Boot、内核、设备树、根文件系统各自是什么，启动时谁加载谁。', kind:'core', days:'D07' },
@@ -1944,7 +1950,7 @@ const PLAN = {
           { no:'11', title:'设备树的编译', desc:'编译 dtb、在 extboot 分区更换设备树文件。', kind:'core', days:'D09' },
           { no:'12', title:'根文件系统的介绍', desc:'根文件系统的作用、目录结构、常见 rootfs。', kind:'core', days:'D10' },
           { no:'13', title:'Debian 根文件系统构建', desc:'Gen SDK 构建 Debian 12 lite，配置与 overlay。', kind:'core', days:'D10' },
-          { no:'14', title:'Ubuntu 根文件系统构建', desc:'构建 Ubuntu 22.04 lite，与 Debian 的差异。', kind:'skim', days:'D10' },
+          { no:'14', title:'Ubuntu 根文件系统构建', desc:'对照了解 Ubuntu 22.04 lite 与 Debian 的差异（不重复构建）。', kind:'skim', days:'D10' },
           { no:'15', title:'使用 Docker 构建根文件系统', desc:'在 Docker 容器里构建 rootfs。', kind:'skip', days:'—' },
           { no:'16', title:'Buildroot 根文件系统的构建', desc:'Buildroot 概念、overlay、编译单个包；Gen SDK 的 Buildroot 只支持 RK3576 / RK3562。', kind:'skim', days:'D10' }
         ]},
