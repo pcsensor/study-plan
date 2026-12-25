@@ -672,10 +672,10 @@ footer{margin-top:56px;padding:22px 0 40px;border-top:1px solid var(--line);colo
           <ul>
             <li><b>开发工具</b>：Makefile、GDB、strace、Git 基本流程</li>
             <li><b>系统编程</b>：文件 I/O、进程与信号、线程与锁、IPC、socket + epoll</li>
-            <li><b>用户态外设</b>：GPIO、input、串口、I2C、SPI、PWM（只做应用层）</li>
+            <li><b>用户态外设</b>：GPIO、input、串口（含 RS485 / Modbus RTU）、I2C、SPI、PWM（只做应用层）</li>
             <li><b>系统构建</b>：Gen SDK、U-Boot 命令与编译、内核编译与裁剪、设备树编译、Debian 12 lite rootfs（Ubuntu 22.04 lite 只做对比）、systemd</li>
             <li><b>驱动基础</b>：内核模块、字符设备、设备模型、platform、设备树与插件、并发、定时器</li>
-            <li><b>驱动框架</b>：pinctrl/GPIO、中断与分层、阻塞/非阻塞与 poll、input、I2C、SPI、sysfs、Runtime PM、IIO</li>
+            <li><b>驱动框架</b>：pinctrl/GPIO、中断与分层、阻塞/非阻塞与 poll、input、I2C、SPI、sysfs、Runtime PM、IIO（含 triggered buffer）</li>
           </ul>
         </div>
         <div class="trade-col t-opt">
@@ -685,7 +685,7 @@ footer{margin-top:56px;padding:22px 0 40px;border-top:1px solid var(--line);colo
             <li><b>Regmap</b>：用 regmap 重写一次 I2C 寄存器访问</li>
             <li><b>PWM 子系统</b>：调亮度或背光实验</li>
             <li><b>ADC / ADS1115</b>：IIO 的应用，能讲清即可</li>
-            <li><b>DMA 与 IOMMU</b>：概念 + 读实验，不做也可</li>
+            <li><b>DMA 与 IOMMU</b>：概念 + dmaengine mem-to-mem 实验；项目里 SPI DMA 刷新为选做（轴 B）</li>
             <li><b>异步通知</b>：理解 fasync / SIGIO 流程</li>
             <li><b>启动 logo</b>、修改 rootfs.img 内部文件</li>
             <li><b>Yocto / Buildroot（岗位扩展）</b>：Yocto / Buildroot / Debian lite 对比；Buildroot 构建 QEMU 最小镜像（选做）；Yocto 读懂 layer / recipe / bitbake 流程，能讲清「客户要求 Yocto 时怎么迁移」</li>
@@ -699,13 +699,13 @@ footer{margin-top:56px;padding:22px 0 40px;border-top:1px solid var(--line);colo
             <li><b>显示方向</b>：framebuffer、DRM（介绍 / legacy / atomic）、文字与图片显示（基础书第 7 章 7.7–7.12 节 + 驱动书进阶篇第 2、3 章）</li>
             <li><b>触摸与 RTC</b>：触摸驱动（GT911）跳过；RTC 只速览，不做 PCF8563 实验</li>
             <li><b>其他 rootfs</b>：Docker 构建 rootfs、deb 包制作、Chip SDK 实操</li>
-            <li><b>驱动进阶</b>：块设备、USB、TTY、SCSI、PCI、网络子系统</li>
+            <li><b>驱动进阶</b>：块设备、USB、TTY、SCSI、PCI、网络子系统（以太网 / PHY 仅在 D32 做 bring-up 认知，不写驱动）</li>
             <li><b>部署进阶</b>：SSD 启动；A/B 与 OTA 只要求能讲清概念</li>
             <li><b>Yocto 完整 BSP 构建</b>：不在 9 周内跑完整 bitbake 镜像，留到 3 月以后；9 周内只做对比 + 读 layer/recipe 示例</li>
           </ul>
         </div>
       </div>
-      <div class="trade-note"><b>为什么这么砍：</b>BSP / 驱动岗面试最常问的是「驱动模型 + 设备树 + 中断 + 并发 + 启动与构建 + 调试」，项目里能落地的是 I2C / SPI / IIO / Runtime PM。显示、USB、存储这些子系统体量大、离目标岗位远，9 周内投入产出比低；把它们学成半成品，不如把主线做扎实。</div>
+      <div class="trade-note"><b>为什么这么砍：</b>BSP / 驱动岗面试最常问的是「驱动模型 + 设备树 + 中断 + 并发 + 启动与构建 + 调试」，项目里能落地的是 I2C / SPI / IIO（中断驱动）/ Runtime PM / RS485·Modbus。显示、USB、存储这些子系统体量大、离目标岗位远，9 周内投入产出比低；把它们学成半成品，不如把主线做扎实。</div>
       <div class="trade-note"><b>Buildroot / Yocto 的取舍：</b>野火 Gen SDK 的 Buildroot 目前只官方支持 RK3576 / RK3562（鲁班猫 3、1HS），你选的鲁班猫 2（RK3568）走 SDK 原生支持的 Debian 12 lite + overlay + systemd。为避免简历只写“Rockchip 厂商 SDK”显得窄，D10 增加 Yocto / Buildroot / Debian lite 对比，并选做 Buildroot 构建 QEMU 最小镜像；Yocto 读懂 layer / recipe / bitbake 流程，准备好“客户要求 Yocto 时怎么迁移”的回答，完整 BSP 构建留到 3 月以后。</div>
       <div class="trade-note"><b>主线视角：</b>U-Boot 2017.09 next-dev 和 Linux 6.1 是野火 Gen SDK 的选择，不是所有 BSP 岗位的技术栈。D12 增加主线 U-Boot（SPL / FIT / distro boot / extlinux）与主线内核演进（6.6 的 EEVDF、6.9 的 BH workqueue、6.4 起的 class_create 等 API 变化）的对比，面试时能讲清“厂商 SDK 与主线的差别”。</div>
       <div class="trade-note"><b>放到 3 月以后：</b>Yocto 完整 BSP 实操（完整 bitbake 镜像）、Buildroot 移植到 RK3568、DRM / 显示、USB gadget、A/B 与 OTA 实操、看门狗与热管理、RT 补丁。</div>
@@ -748,14 +748,14 @@ footer{margin-top:56px;padding:22px 0 40px;border-top:1px solid var(--line);colo
   <section class="section" id="project">
     <div class="wrap">
       <div class="sec-head">
-        <h2>独立项目：物联网数据采集网关 BSP <span class="sec-tag">项目</span></h2>
-        <p class="sec-desc">基于鲁班猫 2（RK3568）做一个「能采集、能上报、能显示状态」的物联网数据采集网关：U-Boot 定制 → 内核裁剪 → 板级设备树 → 两个以上自写驱动 → 自定义镜像与开机自启 → C 采集服务 → 性能测试与排障记录。它是简历上需要你讲 30 分钟的东西，也是前五个阶段所有知识的落点，安排在 2 月 11 日到 21 日共 11 天。项目定位是「物联网数据采集网关」：RS485 / Modbus RTU 作为可选加分项，不把未实现的工业现场特性写进简历。</p>
+        <h2>独立项目：工业数据采集网关 BSP <span class="sec-tag">项目</span></h2>
+        <p class="sec-desc">基于鲁班猫 2（RK3568）做一个「能采集、能上报、能显示状态」的工业数据采集网关：U-Boot 定制 → 内核裁剪 → 板级设备树 → 两个自写驱动 → RS485/Modbus RTU 采集 → 自定义镜像与开机自启 → C 采集服务 → 性能测试与排障记录。它是简历上需要你讲 30 分钟的东西，也是前五个阶段所有知识的落点，安排在 2 月 11 日到 21 日共 11 天。深度抓手：驱动 1 做成<b>中断驱动的 IIO 数据通路</b>（data-ready IRQ + triggered buffer + 硬件 FIFO，而非 sysfs 轮询），驱动 2 可选 <b>SPI DMA 刷新</b>，并用 <b>RS485/Modbus RTU</b> 恢复工业定位。隔离 / 宽温 / 认证等工业现场特性未实现，不写进简历。</p>
       </div>
       <div class="proj-grid">
         <div class="panel card-pad">
           <div class="card-title"><h3>系统框图</h3><span class="hint">右侧数据路径：传感器 → 驱动 → 服务 → MQTT</span></div>
           <div class="diagram-scroll">
-            <svg viewBox="0 0 980 520" role="img" aria-label="项目系统框图：应用层 gateway-service，rootfs 为 Debian 12 lite 加 systemd（Ubuntu 22.04 lite 仅对比），内核为 Linux 6.1 与设备树，含三个自写驱动；引导层 U-Boot，硬件层鲁班猫 2 RK3568 与外设">
+            <svg viewBox="0 0 980 520" role="img" aria-label="项目系统框图：应用层 gateway-service，rootfs 为 Debian 12 lite 加 systemd（Ubuntu 22.04 lite 仅对比），内核为 Linux 6.1 与设备树，含两个自写驱动（中断驱动 IIO 传感器、SPI OLED）与 RS485/Modbus 用户态协议；引导层 U-Boot，硬件层鲁班猫 2 RK3568 与外设">
               <defs>
                 <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                   <path d="M0 0L10 5L0 10z" fill="var(--line-strong)"></path>
@@ -790,20 +790,20 @@ footer{margin-top:56px;padding:22px 0 40px;border-top:1px solid var(--line);colo
               <rect class="dg-chip" x="412" y="224" width="80" height="26" rx="6"></rect><text class="dg-chip-t" x="452" y="242" text-anchor="middle">Regmap</text>
               <rect class="dg-chip" x="500" y="224" width="88" height="26" rx="6"></rect><text class="dg-chip-t" x="544" y="242" text-anchor="middle">并发与锁</text>
               <rect class="dg-chip" x="596" y="224" width="70" height="26" rx="6"></rect><text class="dg-chip-t" x="631" y="242" text-anchor="middle">sysfs</text>
-              <text class="dg-label" x="684" y="241">自写驱动 · compatible 匹配</text>
+              <text class="dg-label" x="684" y="241">自写驱动 + 用户态协议</text>
               <!-- driver boxes -->
               <rect class="dg-chip" x="84" y="262" width="272" height="86" rx="8"></rect>
               <text class="dg-chip-t" x="100" y="286">i2c-sensor 驱动（核心）</text>
-              <text class="dg-sub" x="100" y="306">IIO 通道 · 采样与换算 · 自检</text>
-              <text class="dg-sub" x="100" y="324">设备树匹配 · Runtime PM</text>
+              <text class="dg-sub" x="100" y="306">IIO + triggered buffer · FIFO</text>
+              <text class="dg-sub" x="100" y="324">data-ready IRQ · Runtime PM</text>
               <rect class="dg-chip" x="368" y="262" width="272" height="86" rx="8"></rect>
               <text class="dg-chip-t" x="384" y="286">spi-oled 驱动（核心）</text>
-              <text class="dg-sub" x="384" y="306">字符设备 · 显存 · ioctl 刷新</text>
-              <text class="dg-sub" x="384" y="324">SSD1306 初始化 · 局部刷新</text>
-              <rect class="dg-chip-a" x="652" y="262" width="292" height="86" rx="8"></rect>
-              <text class="dg-chip-at" x="668" y="286">gpio-alarm 驱动（可选）</text>
-              <text class="dg-sub" x="668" y="306">platform · 按键中断 · 消抖</text>
-              <text class="dg-sub" x="668" y="324">sysfs 控制蜂鸣器 / LED</text>
+              <text class="dg-sub" x="384" y="306">字符设备 · 显存 · 局部刷新</text>
+              <text class="dg-sub" x="384" y="324">SSD1306 · 可选 DMA 刷新</text>
+              <rect class="dg-chip" x="652" y="262" width="292" height="86" rx="8"></rect>
+              <text class="dg-chip-t" x="668" y="286">RS485 / Modbus RTU（用户态）</text>
+              <text class="dg-sub" x="668" y="306">uart + termios · Modbus 主站</text>
+              <text class="dg-sub" x="668" y="324">TIOCSRS485 · 轮询从站</text>
               <!-- band: uboot -->
               <rect class="dg-band" x="64" y="376" width="896" height="52" rx="10"></rect>
               <text class="dg-title" x="84" y="398">U-Boot v2017.09（定制）</text>
@@ -814,7 +814,7 @@ footer{margin-top:56px;padding:22px 0 40px;border-top:1px solid var(--line);colo
               <rect class="dg-chip" x="84" y="472" width="196" height="26" rx="6"></rect><text class="dg-chip-t" x="182" y="490" text-anchor="middle">I2C 传感器（MPU6050 / ADS1115）</text>
               <rect class="dg-chip" x="288" y="472" width="136" height="26" rx="6"></rect><text class="dg-chip-t" x="356" y="490" text-anchor="middle">SPI OLED（SSD1306）</text>
               <rect class="dg-chip" x="432" y="472" width="100" height="26" rx="6"></rect><text class="dg-chip-t" x="482" y="490" text-anchor="middle">蜂鸣器 / LED</text>
-              <rect class="dg-chip-a" x="540" y="472" width="110" height="26" rx="6"></rect><text class="dg-chip-at" x="595" y="490" text-anchor="middle">[可选] RS485</text>
+              <rect class="dg-chip" x="540" y="472" width="110" height="26" rx="6"></rect><text class="dg-chip-t" x="595" y="490" text-anchor="middle">RS485 收发器</text>
               <rect class="dg-chip" x="658" y="472" width="76" height="26" rx="6"></rect><text class="dg-chip-t" x="696" y="490" text-anchor="middle">以太网</text>
               <!-- arrows -->
               <path class="dg-flow-k" d="M512 116 L512 107" marker-end="url(#ah)"></path>
@@ -830,11 +830,11 @@ footer{margin-top:56px;padding:22px 0 40px;border-top:1px solid var(--line);colo
           <div class="deliver-list">
             <div class="deliver"><span class="d-n">1</span><div><div class="d-t">U-Boot 定制与启动流程分析</div><div class="d-d">改默认环境（bootdelay 等）+ 通过 uEnv.txt / boot.cmd 定制 bootargs，输出 patch；串口抓完整启动日志，标注各阶段耗时并写成文档</div></div><span class="d-day">D42</span></div>
             <div class="deliver"><span class="d-n">2</span><div><div class="d-t">Linux 内核裁剪、编译和移植</div><div class="d-d">配置片段 + 逐项裁剪理由；对比裁剪前后 Image 体积、编译耗时与启动时间</div></div><span class="d-day">D43</span></div>
-            <div class="deliver"><span class="d-n">3</span><div><div class="d-t">板级设备树编写</div><div class="d-d">读懂 rk3568-lubancat-2.dts；写项目节点与 overlay：I2C 传感器、SPI OLED、GPIO 告警</div></div><span class="d-day">D41</span></div>
-            <div class="deliver"><span class="d-n">4</span><div><div class="d-t">至少两种自主编写的外设驱动</div><div class="d-d">I2C 传感器驱动（IIO，带 Runtime PM）+ SPI OLED 驱动（字符设备）；可选 GPIO 告警驱动</div></div><span class="d-day">D44–D46</span></div>
+            <div class="deliver"><span class="d-n">3</span><div><div class="d-t">板级设备树编写</div><div class="d-d">读懂 rk3568-lubancat-2.dts；写项目节点与 overlay：I2C 传感器（含 data-ready 中断）、SPI OLED（含 dmas）、RS485 串口</div></div><span class="d-day">D41</span></div>
+            <div class="deliver"><span class="d-n">4</span><div><div class="d-t">至少两种自主编写的外设驱动</div><div class="d-d">I2C 传感器驱动（IIO + triggered buffer + data-ready IRQ + FIFO，带 Runtime PM）+ SPI OLED 驱动（字符设备，可选 DMA 刷新）</div></div><span class="d-day">D44–D46</span></div>
             <div class="deliver"><span class="d-n">5</span><div><div class="d-t">自定义系统镜像与开机自启</div><div class="d-d">Gen SDK 构建 Debian 12 lite（Ubuntu 22.04 lite 只做对比），rootfs overlay 集成驱动、服务与配置，烧录后上电即运行</div></div><span class="d-day">D43、D48</span></div>
-            <div class="deliver"><span class="d-n">6</span><div><div class="d-t">C 语言数据采集服务</div><div class="d-d">采集线程 + 环形缓冲 + epoll 网络线程 + MQTT 发布 + 日志 + 看门狗 + 优雅退出</div></div><span class="d-day">D47–D48</span></div>
-            <div class="deliver"><span class="d-n">7</span><div><div class="d-t">性能测试</div><div class="d-d">启动耗时、内存占用、调度唤醒延迟（cyclictest）与中断延迟（驱动时间戳 / GPIO 翻转），全部写明测量条件</div></div><span class="d-day">D49</span></div>
+            <div class="deliver"><span class="d-n">6</span><div><div class="d-t">C 语言数据采集服务</div><div class="d-d">采集线程（poll/read IIO buffer + RS485 Modbus 轮询）+ 环形缓冲 + epoll 网络线程 + MQTT 发布 + 日志 + 看门狗 + 优雅退出</div></div><span class="d-day">D47–D48</span></div>
+            <div class="deliver"><span class="d-n">7</span><div><div class="d-t">性能测试</div><div class="d-d">启动耗时、内存占用、调度唤醒延迟（cyclictest）、中断→用户态延迟、（可选）DMA vs PIO 吞吐，全部写明测量条件</div></div><span class="d-day">D49</span></div>
             <div class="deliver"><span class="d-n">8</span><div><div class="d-t">故障排查记录</div><div class="d-d">至少 5 个真实问题：现象 → 定位手段 → 根因 → 修复（probe 失败、I2C 无应答、pinctrl 冲突、vermagic、EPROBE_DEFER…）</div></div><span class="d-day">D50</span></div>
             <div class="deliver"><span class="d-n">9</span><div><div class="d-t">可复现的 Git 仓库与 README</div><div class="d-d">目录规范、patch、scripts/build.sh 一条命令重建镜像、固定 SDK 版本 / manifest、打 tag v1.0，在相同 SDK 快照下从干净目录验证一遍</div></div><span class="d-day">D50</span></div>
           </div>
@@ -853,8 +853,9 @@ footer{margin-top:56px;padding:22px 0 40px;border-top:1px solid var(--line);colo
               <tr><td>MPU6050 模块（GY-521）</td><td>驱动 1：I2C 子系统实验与项目传感器</td><td>教程 I2C 章节同款；也可换 SHT30 / AHT20 温湿度</td><td class="must">必须</td></tr>
               <tr><td>SPI OLED（SSD1306，7 针）</td><td>驱动 2：SPI 子系统实验与项目状态屏</td><td>优先 0.96 寸 SSD1306（7 针）；1.3 寸常见 SH1106 而非 SSD1306，下单前确认控制器型号与接线</td><td class="must">必须</td></tr>
               <tr><td>ADS1115 模块</td><td>ADC / IIO 实验（可选）</td><td>I2C 接口 16 位 ADC，工业采集味道更足</td><td class="opt-t">可选</td></tr>
-              <tr><td>蜂鸣器 / LED / 轻触按键 / 电阻 / 面包板 / 杜邦线</td><td>GPIO、PWM、中断、告警驱动</td><td>有源蜂鸣器或 LED + 限流电阻 + 轻触按键即可</td><td class="opt-t">可选</td></tr>
-              <tr><td>USB 转 RS485 模块</td><td>网关场景加分项（Modbus RTU）</td><td>时间富余再做，不列入必须交付</td><td class="opt-t">可选</td></tr>
+              <tr><td>蜂鸣器 / LED / 轻触按键 / 电阻 / 面包板 / 杜邦线</td><td>GPIO、PWM、中断实验</td><td>有源蜂鸣器或 LED + 限流电阻 + 轻触按键即可</td><td class="opt-t">可选</td></tr>
+              <tr><td>RS485 收发器 + USB 转 RS485</td><td>工业总线：Modbus RTU 采集（项目轴 C）</td><td>板侧 UART 接 MAX485 类收发器；对端用主机 USB 转 RS485 跑 Modbus 从站模拟器（diagslave / ModbusPal），或一个真实 Modbus 传感器</td><td class="must">建议</td></tr>
+              <tr><td>USB 逻辑分析仪（24MHz 8 通道即可）</td><td>测中断→用户态延迟、SPI / DMA 时序</td><td>配合 sigrok / PulseView 抓 GPIO 翻转与 IRQ 时间戳；预算紧可用驱动时间戳替代</td><td class="opt-t">可选</td></tr>
               <tr><td>网线 / 5V 电源</td><td>联网与供电</td><td>按板卡官方电源规格购买</td><td class="must">必须</td></tr>
             </tbody>
           </table>
@@ -864,10 +865,10 @@ footer{margin-top:56px;padding:22px 0 40px;border-top:1px solid var(--line);colo
       <div class="star-box">
         <b>面试怎么讲这个项目（3 分钟版框架）</b>
         <ul style="margin-top:6px;display:grid;gap:4px">
-          <li><b>背景：</b>一块 RK3568 物联网网关开发板，需要采集传感器数据并上报，同时本地显示状态（工业现场总线 / 隔离等特性未实现，不写进简历）。</li>
-          <li><b>任务：</b>我负责从 U-Boot 到应用服务的整条 BSP 链：裁剪内核、写设备树、两个驱动、系统镜像集成和采集服务。</li>
-          <li><b>行动：</b>设备树 overlay 描述外设 → IIO 注册 I2C 传感器、字符设备封装 SPI OLED → systemd 托管采集服务 → MQTT 上报。</li>
-          <li><b>结果：</b>裁剪后 Image 体积下降 __%，启动时间从 __s 降到 __s，常驻内存 __MB，中断延迟 max __µs；踩过的坑写进了排障记录。</li>
+          <li><b>背景：</b>一块 RK3568 工业数据采集网关开发板，需要采集 I2C 传感器与 RS485/Modbus 从站数据并上报，同时本地显示状态（隔离 / 宽温 / 认证等工业现场特性未实现，不写进简历）。</li>
+          <li><b>任务：</b>我负责从 U-Boot 到应用服务的整条 BSP 链：裁剪内核、写设备树、两个自写驱动、RS485/Modbus 采集、系统镜像集成和采集服务。</li>
+          <li><b>行动：</b>设备树 overlay 描述外设 → I2C 传感器做成中断驱动 IIO（data-ready IRQ + triggered buffer + FIFO）、字符设备封装 SPI OLED（可选 DMA 刷新）→ 用户态 Modbus 主站轮询 RS485 从站 → systemd 托管采集服务 → MQTT 上报。</li>
+          <li><b>结果：</b>裁剪后 Image 体积下降 __%，启动时间从 __s 降到 __s，常驻内存 __MB，中断→用户态延迟 max __µs，（可选）DMA 刷屏 CPU 占用下降 __%；踩过的坑写进了排障记录。</li>
           <li><b>追问准备：</b>每个数字都写清测量方法；每个设计都准备「为什么」和「换一种会怎样」。</li>
         </ul>
       </div>
@@ -968,14 +969,14 @@ footer{margin-top:56px;padding:22px 0 40px;border-top:1px solid var(--line);colo
             <li>先保「精学」，砍「选做」：Regmap、PWM、ADC、DMA 只做要点。</li>
             <li>当天至少完成「学习 + 动手」，交付和自测可以顺延到阶段缓冲日。</li>
             <li>缓冲在 D06、D12、D19、D34、D39；春节 7 天不补课。</li>
-            <li>项目期 D40–D50 不压缩，宁可压缩 D31–D34 的复习。</li>
+            <li>项目期 D40–D50 不压缩，宁可压缩 D31–D34 的复习；项目内保轴 A（中断驱动 IIO），RS485/Modbus 与 SPI DMA 时间紧可降为选做。</li>
           </ul>
         </div>
         <div class="usage-card">
           <h3>超前了怎么办</h3>
           <ul>
             <li>把「选做」做完，或给驱动加 Runtime PM、电源管理细节。</li>
-            <li>给项目加第三个驱动，或做 RS485 / Modbus RTU 采集。</li>
+            <li>把选做 SPI DMA 刷新做完，或加 IIO 缓冲深度 / 功耗测量，或做 A/B OTA、硬件看门狗。</li>
             <li>内核专题多读一段源码，把口述稿讲得更短更准。</li>
           </ul>
         </div>
@@ -1025,10 +1026,10 @@ const PLAN = {
       goal:'用 5 个专题把原计划的内核核心机制补齐：启动流程、调度（CFS/EEVDF）、内存与 DMA/IOMMU、并发与 RCU、设备模型 probe 全流程。',
       out:'5 篇专题笔记 + 2 个内核实验模块 + 启动流程图',
       ref:'原计划「Linux 内核核心机制」+ 驱动书进阶篇选读' },
-    { id:'p6', code:'P6', name:'独立项目：物联网数据采集网关 BSP', start:'2027-02-11', end:'2027-02-21', hours:99,
-      goal:'11 天完成 9 项交付物：U-Boot 定制、内核裁剪、设备树 overlay、两个以上自写驱动、自定义镜像、C 采集服务、性能测试与排障记录。',
-      out:'可演示、可复现的网关 BSP 仓库 v1.0 + 性能数据 + 排障记录 + 简历素材',
-      ref:'原计划「独立工程项目」9 项交付物' },
+    { id:'p6', code:'P6', name:'独立项目：工业数据采集网关 BSP', start:'2027-02-11', end:'2027-02-21', hours:99,
+      goal:'11 天完成 9 项交付物：U-Boot 定制、内核裁剪、设备树 overlay、两个自写驱动（MPU6050 中断驱动 IIO + SSD1306 SPI）、RS485/Modbus RTU 采集、自定义镜像、C 采集服务、性能测试与排障记录。',
+      out:'可演示、可复现的工业网关 BSP 仓库 v1.0 + 性能数据 + 排障记录 + 简历素材',
+      ref:'原计划「独立工程项目」9 项交付物（深化：中断驱动数据通路 + RS485/Modbus）' },
     { id:'p7', code:'P7', name:'简历与面试冲刺', start:'2027-02-22', end:'2027-02-28', hours:63,
       goal:'把项目变成简历和讲述，过一遍 C / 系统 / 驱动 / 内核高频题，完成两次模拟面试并开始投递。',
       out:'简历终稿 + 项目 30 问 + 60 张知识卡片 + 投递跟踪表',
@@ -1038,9 +1039,9 @@ const PLAN = {
   days: [
   /* ================= P1 ================= */
   { id:'D01', date:'2026-12-27', phase:'p1', title:'环境就绪：开发主机 + 第一段系统调用',
-    focus:'今天只做两件事：把 Ubuntu 24.04 开发环境配到能编译、能调试、能提交；用一份自己写的 ls -l 打通「系统调用 → 文件属性」的链路。',
+    focus:'今天只做两件事：把 Ubuntu 22.04 开发环境配到能编译、能调试、能提交；用一份自己写的 ls -l 打通「系统调用 → 文件属性」的链路。',
     learn:[
-      '基础书 第1章 1–4 节（速览）：Linux 系统简介与开发环境搭建，只装 Ubuntu 24.04，记录虚拟机配置（22.04 标准支持期到 2027 年 4 月已临近结束，不再新装；Gen SDK 构建若遇兼容问题，再对照教程的 22.04 环境排查）',
+      '基础书 第1章 1–4 节（速览）：Linux 系统简介与开发环境搭建，装 Ubuntu 22.04 LTS，记录虚拟机配置（野火 Gen SDK 官方只适配 20.04/22.04，24.04 未适配、全量构建易报错；22.04 标准支持到 2027-04，完全覆盖本计划期，不必为「支持期」去踩 24.04 的坑）',
       '基础书 第2章 1–3 节（速览）：终端、文件目录结构、Shell 基础——重点 man、管道、重定向、环境变量、权限',
       '基础书 3.2 节：Git——clone / add / commit / log / diff / branch / remote',
       '基础书 3.3 节：GCC 工具链——预处理、编译、汇编、链接四阶段，-E -S -c -o -g -Wall -O2',
@@ -1048,12 +1049,12 @@ const PLAN = {
       '基础书 3.5 节：调试工具 GDB / strace / Valgrind——break、run、bt、p、x；strace -f；valgrind --leak-check'
     ],
     do:[
-      '安装 Ubuntu 24.04 LTS（虚拟机建议 ≥4 核 8GB 内存、≥100GB 磁盘），安装 build-essential gdb git make strace valgrind tree，配置 Git 用户名 / 邮箱 / SSH key',
-      '下单鲁班猫 2（RK3568，≥4GB 内存）+ TF 卡 + USB 转 TTL + MPU6050 + SPI OLED（清单见「项目 · 采购清单」）',
+      '安装 Ubuntu 22.04 LTS（虚拟机建议 ≥4 核 8GB 内存、≥100GB 磁盘），安装 build-essential gdb git make strace valgrind tree，配置 Git 用户名 / 邮箱 / SSH key',
+      '下单鲁班猫 2（RK3568，≥4GB 内存）+ TF 卡 + USB 转 TTL + MPU6050 + SPI OLED + RS485 收发器（清单见「项目 · 采购清单」）',
       '写 hello.c 与 Makefile：用 gcc -E / -S / -c 分别产出 .i / .s / .o；用 gdb 单步；用 strace 看 write(1, …)；用 valgrind 查一次内存泄漏',
       '建学习仓库 bsp-9week：00-notes/ 01-app/ 02-drivers/ 03-project/，提交今天的 hello 与 Makefile'
     ],
-    out:['仓库首次提交：README 写明 Ubuntu 24.04、gcc、make、gdb 版本号，附第一份 Makefile'],
+    out:['仓库首次提交：README 写明 Ubuntu 22.04、gcc、make、gdb 版本号，附第一份 Makefile'],
     ask:['gcc -E / -S / -c 各停在哪一步、产出什么文件？','strace ./hello 里的 write(1, …) 中 1 代表什么？fd 0/1/2 分别是什么？','Makefile 里 $@ $< $^ 各指什么？.PHONY 解决什么问题？'] },
 
   { id:'D02', date:'2026-12-28', phase:'p1', title:'文件 I/O：从 open 到 inode',
@@ -1126,13 +1127,14 @@ const PLAN = {
     learn:[
       '基础书 7.1 节：GPIO 子系统——libgpiod 命令行与编程（主路径）；sysfs 接口（export / direction / value）已废弃，6.1 可能没有 /sys/class/gpio，只作了解、不要卡在这里',
       '基础书 7.2 节：input 子系统——/dev/input/event*、evtest、input_event 结构体',
-      '基础书 7.3 节：串口通讯——termios、stty、tcgetattr / tcsetattr、ioctl',
+      '基础书 7.3 节：串口通讯——termios、stty、tcgetattr / tcsetattr、ioctl；补充 RS485：TIOCSRS485 ioctl / GPIO 控 DE/RE 方向，为项目 Modbus RTU 打底',
       '基础书 7.4 节：I2C 通讯——i2cdetect / i2cget / i2cset、ioctl 的 I2C_RDWR、读 MPU6050',
       '基础书 7.5 节：SPI 通讯——spidev、spi_ioc_transfer、回环与 OLED 实验（先读代码，板子到货后复跑）',
       '基础书 7.6 节：PWM——sysfs 接口（export / period / duty_cycle / enable）'
     ],
     do:[
-      '整理「用户态外设接口速查表」：GPIO / input / UART / I2C / SPI / PWM 六行 ×（设备节点、核心 API、常用工具、典型实验）',
+      '整理「用户态外设接口速查表」：GPIO / input / UART / I2C / SPI / PWM 六行 ×（设备节点、核心 API、常用工具、典型实验），UART 行补 RS485（TIOCSRS485 / DE/RE）',
+      'RS485 预研：用 termios 配波特率 / 校验 / 停止位，读 TIOCSRS485 与 GPIO 方向控制两种做法；板子到货后接 RS485 收发器做自发自收回环，为 D47 的 Modbus RTU 打底',
       '板子到货则按教程烧录官方 Debian 镜像，用 libgpiod（gpiodetect / gpioinfo / gpioset）跑通 GPIO 并跑 i2cdetect；若 /sys/class/gpio 不存在属正常（sysfs GPIO 已废弃、可能未启用 CONFIG_GPIO_SYSFS），未到货则列出到货后要补的实验',
       '阶段复盘：对照 P1 六天清单检查完成度，未完成项移入今天下午或 1 月 2 日缓冲',
       '把 6 天笔记合并成《Linux 系统编程速通笔记》，标出 10 个面试高频点'
@@ -1321,15 +1323,17 @@ const PLAN = {
   { id:'D18', date:'2027-01-13', phase:'p3', title:'综合实战：不看教程独立写一个 platform 驱动',
     focus:'今天是 P3 的检验日：不翻教程，从零写一个「platform + 设备树 + 字符设备 + sysfs + 定时器」的完整驱动，把前五天串起来。',
     learn:[
-      '回看 基础 第4–12 章目录，自己列出「一个完整 platform 字符设备驱动」的骨架清单再动手'
+      '回看 基础 第4–12 章目录，自己列出「一个完整 platform 字符设备驱动」的骨架清单再动手',
+      '内核调试：Oops / panic 报文结构（PC / LR / 调用栈 / 寄存器）、addr2line、/proc/<pid>/stack、ftrace function_graph、dynamic debug'
     ],
     do:[
       '独立写 bsp_demo.c（约 200–300 行）：platform_driver + of_match_table；probe 中 devm_gpiod_get 获取 LED，cdev + device_create 注册字符设备，提供 read / write / ioctl，sysfs 属性控制周期闪烁，timer_list 实现闪烁',
       '写配套设备树节点（或 overlay），编译、加载、测试；再写一个小型用户态测试程序',
-      '故意制造 3 个错误并记录：compatible 拼错、忘记 del_timer_sync 导致 rmmod 卡住、设备号冲突；分别用 dmesg、/proc/devices、/sys/bus/platform/drivers 排查'
+      '故意制造 3 个错误并记录：compatible 拼错、忘记 del_timer_sync 导致 rmmod 卡住、设备号冲突；分别用 dmesg、/proc/devices、/sys/bus/platform/drivers 排查',
+      'Oops 调试闭环（面试硬素材）：在驱动里故意写一个空指针解引用触发 kernel Oops，保存 dmesg 的 Oops 全文；用 addr2line -e vmlinux（或模块 .ko）把 PC / LR 地址定位到源码行，配合 /proc/<pid>/stack、ftrace 还原调用链；写成「现象 → 定位 → 根因 → 修复」记录'
     ],
-    out:['bsp_demo.c + dts + 测试程序 + docs/07-debug-notes.md（3 个错误的排查记录）'],
-    ask:['不看资料，口述 platform 驱动 probe 被调用的完整路径。','你的驱动 rmmod 时可能出什么问题？怎么保证安全卸载？','用户态 open 时设备还没 probe 会发生什么？怎么处理依赖？'] },
+    out:['bsp_demo.c + dts + 测试程序 + docs/07-debug-notes.md（3 个错误 + 1 次 Oops 定位的排查记录）'],
+    ask:['不看资料，口述 platform 驱动 probe 被调用的完整路径。','你的驱动 rmmod 时可能出什么问题？怎么保证安全卸载？','给你一个 Oops 报文，怎么从 PC / LR 定位到出错的源码行？'] },
 
   { id:'D19', date:'2027-01-14', phase:'p3', title:'阶段缓冲与复盘（P3）',
     focus:'驱动基础内容密度最大，今天不学新内容：补欠账、整理驱动模板，并用自测题检查是否真的会了。',
@@ -1492,6 +1496,7 @@ const PLAN = {
     do:[
       '写 mpu6050_iio.c：devm_iio_device_alloc、iio_info.read_raw（返回 IIO_VAL_INT 或 IIO_VAL_INT_PLUS_MICRO）、iio_chan_spec 定义 accel_x/y/z、temp、gyro_x/y/z，devm_iio_device_register；RAW 返回原始计数、SCALE 返回换算系数（成对提供）',
       '用 iio_info 或直接读 /sys/bus/iio/devices/iio:deviceX/in_accel_x_raw 等属性验证',
+      '进阶（为项目 D45 打底）：给 mpu6050_iio.c 加 triggered buffer——iio_buffer_setup_ops、iio_triggered_buffer_setup、hrtimer trigger，用户态 echo 1 > /sys/bus/iio/devices/iio:deviceX/buffer/enable 后 poll + read /dev/iio:deviceX 读批量样本；对照上游 drivers/iio/imu/inv_mpu6050 的 ring/trigger 实现',
       '选做：接 ADS1115（I2C），用 iio_info 看 in_voltage*_raw，或写一个简单 i2c 驱动读 ADC',
       '对比字符设备驱动与 IIO 驱动的代码结构和用户态接口'
     ],
@@ -1513,29 +1518,31 @@ const PLAN = {
   { id:'D32', date:'2027-01-27', phase:'p4', title:'驱动子系统地图 + 20 题自测',
     focus:'框架篇核心子系统走完（选做章节只学要点、触摸驱动跳过），今天画一张「子系统地图」把零散知识挂到同一棵树上，并用自测题找出盲区。',
     learn:[
-      '回看 框架篇目录，整理每个子系统的「设备树写法 + 核心结构体 + 注册函数 + 用户态接口」'
+      '回看 框架篇目录，整理每个子系统的「设备树写法 + 核心结构体 + 注册函数 + 用户态接口」',
+      '以太网 / PHY 认知（补「网络子系统跳过」的缺口，不写驱动）：GMAC → MDIO 总线 → PHY → net_device 的 bring-up 链，RGMII / RMII、phy-mode、设备树 gmac / mdio / phy 节点'
     ],
     do:[
-      '画驱动子系统地图（手绘或 Excalidraw）：字符设备 / platform / 设备树 / 中断 / 等待队列 / input / I2C / SPI / regmap / PWM / sysfs / PM / IIO / RTC 之间的调用关系',
+      '画驱动子系统地图（手绘或 Excalidraw）：字符设备 / platform / 设备树 / 中断 / 等待队列 / input / I2C / SPI / regmap / PWM / sysfs / PM / IIO / RTC / 以太网·PHY 之间的调用关系',
+      '网口认知实操：板子网口本就通（MQTT 靠它）——读 rk3568-lubancat-2.dts 的 &gmac / mdio / phy 节点，ethtool eth0、看 /sys/class/net/eth0/，理清「PHY 怎么被识别、链路怎么 up」；能口述网口 bring-up 流程即可',
       '20 道自测题（probe 时机、中断上半部能否睡眠、i2c_transfer 构造消息、Runtime PM 引用计数、IIO read_raw 返回值、reg 属性等），闭卷作答后批改',
       '把 P4 的代码整理进 02-drivers/framework/，每个驱动一份 README（功能、设备树、测试方法、踩坑）'
     ],
-    out:['子系统地图 + 自测得分（目标 ≥ 16/20）；P4 前半段复盘'],
-    ask:['从设备树节点到驱动 probe，再到用户态读写，这条链路你能完整讲一遍吗？','哪个子系统你讲不清？今天补掉它。'] },
+    out:['子系统地图 + 自测得分（目标 ≥ 16/20）+ 网口 bring-up 一页笔记；P4 前半段复盘'],
+    ask:['从设备树节点到驱动 probe，再到用户态读写，这条链路你能完整讲一遍吗？','RK3568 网口从设备树到能 ping 通经过哪些环节（gmac / mdio / phy）？PHY 地址怎么定？','哪个子系统你讲不清？今天补掉它。'] },
 
   { id:'D33', date:'2027-01-28', phase:'p4', title:'项目设计定稿',
     focus:'项目期之前先把设计定下来：需求、框图、接口、测试指标、目录结构都写进 docs/00-design.md，后面 11 天只执行不纠结。',
     learn:[
       '重读「项目 · 9 项交付物」「系统框图」「STAR 框架」，对照已掌握内容评估风险',
-      '参考：Linux IIO 文档、SSD1306 数据手册（命令表、页地址模式）、MQTT 最小知识（CONNECT / PUBLISH / SUBSCRIBE）'
+      '参考：Linux IIO 文档（buffer / trigger）、SSD1306 数据手册（命令表、页地址模式）、MQTT 最小知识（CONNECT / PUBLISH / SUBSCRIBE）、Modbus RTU 帧格式与 RS485 方向控制'
     ],
     do:[
-      '写 docs/00-design.md：项目背景与目标、系统框图（应用 / rootfs / 内核 / U-Boot / 硬件）、三个驱动的接口设计（设备节点、sysfs / IIO 属性、ioctl 命令）、采集服务数据流、性能指标、里程碑；项目定位写清「物联网数据采集网关」，RS485 / Modbus RTU 列为可选扩展，不写未实现特性',
-      '确定驱动选型：驱动 1 = MPU6050（I2C，IIO，Runtime PM）；驱动 2 = SSD1306（SPI，字符设备）；驱动 3（可选）= GPIO 告警（platform + 中断 + sysfs）',
+      '写 docs/00-design.md：项目背景与目标、系统框图（应用 / rootfs / 内核 / U-Boot / 硬件）、两个自写驱动的接口设计（设备节点、IIO buffer / sysfs 属性、ioctl 命令）、RS485/Modbus 用户态主站、采集服务数据流、性能指标、里程碑；项目定位写清「工业数据采集网关」，深度抓手 = 中断驱动 IIO + RS485/Modbus +（选做）SPI DMA，隔离 / 宽温等未实现特性不写',
+      '确定选型：驱动 1 = MPU6050（I2C，IIO + triggered buffer + data-ready IRQ + FIFO，Runtime PM）；驱动 2 = SSD1306（SPI，字符设备，选做 DMA 刷新）；RS485/Modbus RTU 走 UART + 用户态主站（不做第三个内核驱动）',
       '定仓库目录：bsp-gateway/ { docs/ drivers/ dts/ patches/ rootfs-overlay/ app/ scripts/ tests/ }，写 README 初稿'
     ],
     out:['docs/00-design.md 定稿 + README 初稿'],
-    ask:['你的项目要解决什么问题？和「跟着教程做一遍」有什么区别？','三个驱动分别挂在哪个子系统上？为什么这么选？','性能测试的三个指标各自怎么测、基线是什么？'] },
+    ask:['你的项目要解决什么问题？和「跟着教程做一遍」有什么区别？','两个驱动分别挂在哪个子系统上？为什么 MPU6050 要做成中断驱动 IIO 而不是轮询？','性能测试的指标各自怎么测、基线是什么？'] },
 
   { id:'D34', date:'2027-01-29', phase:'p4', title:'项目仓库骨架 + 构建脚本 + MQTT 准备（阶段缓冲）',
     focus:'今天把项目仓库、构建脚本和 MQTT 环境准备好，让 2 月 11 日进入项目期时能直接写代码；同时补 P4 欠账。',
@@ -1598,7 +1605,8 @@ const PLAN = {
       '读 mm/page_alloc.c 的 __alloc_pages 与 mm/slub.c 的 kmem_cache_alloc 关键路径；读 include/linux/slab.h 的 kmalloc 大小分级',
       '用 /proc/meminfo、/proc/slabinfo、/proc/vmallocinfo、/proc/buddyinfo 观察板子内存；写小程序看 free 与 /proc/self/maps',
       '写内核模块：kmalloc、vmalloc、alloc_pages 各分配一次；kmalloc / alloc_pages 用 virt_to_phys，vmalloc 必须用 vmalloc_to_page + page_to_phys（virt_to_phys 只适用于线性映射区），对比地址范围',
-      '理解 dma_alloc_coherent 返回的地址与 virt_to_phys 的差异（IOMMU 开启时）'
+      '理解 dma_alloc_coherent 返回的地址与 virt_to_phys 的差异（IOMMU 开启时）',
+      '动手（为项目 D46 SPI DMA 打底）：写一个 dmaengine mem-to-mem 小模块——dma_request_chan、dmaengine_prep_slave_sg / dmaengine_prep_dma_memcpy、dmaengine_submit、dma_async_issue_pending、回调里 complete；对比 CPU memcpy 的耗时与 CPU 占用，体会「DMA 省的是 CPU 不是时间」'
     ],
     out:['docs/10-memory.md：页表层级图、kmalloc / vmalloc / alloc_pages 对比表、DMA 映射流程图'],
     ask:['ARM64 4 级页表各级名字？4KB 页、2MB 大页、1GB 大页各在哪一级？','kmalloc 和 vmalloc 的区别？kmalloc 最大能分配多大？','伙伴系统和 SLUB 是什么关系？为什么内核需要 slab？','dma_alloc_coherent 和 dma_map_single 的区别？cache 一致性怎么保证？'] },
@@ -1640,29 +1648,29 @@ const PLAN = {
     focus:'项目第一天只做「定」：把设计文档冻结成 v1.0，仓库、任务清单、分支规范就位，之后每天按清单推进。',
     learn:[
       '重读 docs/00-design.md 与 9 项交付物，把每项拆成可验收条目（验收标准写清楚）',
-      '复习 驱动书 基础 第8–10章 设备树写法，框架 第7、8、13章 的驱动模板'
+      '复习 驱动书 基础 第8–10章 设备树写法，框架 第7、8、13章 的驱动模板；重点回顾 D30 的 IIO triggered buffer 与 D37 的 dmaengine 实验'
     ],
     do:[
-      '在 docs/tasks.md 建任务清单（D41 设备树、D42 U-Boot、D43 内核与镜像、D44–D46 驱动、D47–D48 服务与联调、D49 性能、D50 文档）',
+      '在 docs/tasks.md 建任务清单（D41 设备树、D42 U-Boot、D43 内核与镜像、D44–D45 中断驱动 IIO、D46 SPI OLED±DMA、D47 服务+RS485、D48 联调、D49 性能、D50 文档）',
       '建分支：main（稳定）、dev（开发）、feature/*；配置 .gitignore、README 结构、docs/ 索引',
-      '把前几个阶段的驱动模板复制进 drivers/ 作为起点，改成项目命名（i2c-sensor、spi-oled、gpio-alarm）'
+      '把前几个阶段的驱动模板复制进 drivers/ 作为起点，改成项目命名（i2c-sensor、spi-oled）；RS485/Modbus 放 app/（用户态主站，不占驱动目录）'
     ],
     out:['仓库 v0.1：docs/tasks.md（验收清单）、分支与目录就绪、README 更新'],
-    ask:['9 项交付物各自的验收标准是什么？哪一项风险最大？','你打算怎么安排这 11 天？哪几天是缓冲？'] },
+    ask:['9 项交付物各自的验收标准是什么？哪一项风险最大（D45 中断+FIFO、D46 DMA）？','如果 D45/D46 超时，降级方案是什么（hrtimer trigger 替代硬件中断 / 保 PIO）？'] },
 
   { id:'D41', date:'2027-02-12', phase:'p6', title:'项目 Day 2：板级设备树与 overlay',
-    focus:'不改内核源码，用 overlay 描述项目外设：I2C 传感器、SPI OLED、GPIO 告警。今天要产出可编译、可加载的 dts。',
+    focus:'不改内核源码，用 overlay 描述项目外设：I2C 传感器（含 data-ready 中断）、SPI OLED（含 dmas）、RS485 串口。今天要产出可编译、可加载的 dts。',
     learn:[
-      '读 rk3568-lubancat-2.dts 与对应 dtsi：找到项目用到的 i2c / spi 控制器节点名、pinctrl 组、引脚号',
-      '设备树绑定：参考 MPU6050 的 binding 属性写法（compatible 用自定义 "bsp,mpu6050"，避让内核 inv-mpu6050 驱动）、ssd1306 的 SPI 设备写法、gpio-keys / gpio-leds'
+      '读 rk3568-lubancat-2.dts 与对应 dtsi：找到项目用到的 i2c / spi / uart 控制器节点名、pinctrl 组、引脚号',
+      '设备树绑定：参考 MPU6050 的 binding（compatible 用自定义 "bsp,mpu6050"，避让内核 inv-mpu6050；interrupt-parent / interrupts 描述 data-ready）、ssd1306 的 SPI 设备写法（reg / spi-max-frequency / dc-gpios / reset-gpios / dmas）、RS485 串口节点'
     ],
     do:[
-      '写 dts/bsp-gateway-overlay.dts：&i2cX 下 mpu6050@68（compatible = "bsp,mpu6050"、reg = <0x68>、interrupts）；&spiX 下 oled@0（compatible = "bsp,ssd1306"、reg、spi-max-frequency、dc-gpios、reset-gpios）；以及 GPIO 告警节点',
+      '写 dts/bsp-gateway-overlay.dts：&i2cX 下 mpu6050@68（compatible = "bsp,mpu6050"、reg = <0x68>、interrupt-parent / interrupts，触发类型按手册）；&spiX 下 oled@0（compatible = "bsp,ssd1306"、reg、spi-max-frequency、dc-gpios、reset-gpios、可选 dmas / dma-names）；使能 RS485 所用 &uartX 并配 pinctrl',
       '用 dtc 或内核 Makefile 编译 overlay 为 dtbo；在板子上通过 /sys/kernel/config/device-tree/overlays/ 或 extboot 加载，cat /proc/device-tree/... 验证节点出现',
       '导出 patch：git diff 或 git format-patch 到 dts/patches/'
     ],
     out:['dts/bsp-gateway-overlay.dts + 编译产物 + 加载验证记录'],
-    ask:['为什么用 overlay 而不是直接改 dts？两者各适合什么场景？','SPI 设备的 reg 和 spi-max-frequency 怎么定？dc-gpios 这种自定义属性驱动里怎么读？','如果 i2c 节点 status 是 disabled，overlay 里写 status = "okay" 能生效吗？'] },
+    ask:['为什么用 overlay 而不是直接改 dts？两者各适合什么场景？','MPU6050 的 interrupts 怎么填（触发类型、中断号从哪查）？SPI 的 dmas / dma-names 怎么写？','如果 i2c 节点 status 是 disabled，overlay 里写 status = "okay" 能生效吗？'] },
 
   { id:'D42', date:'2027-02-13', phase:'p6', title:'项目 Day 3：U-Boot 定制与启动流程分析',
     focus:'交付物 1：改 U-Boot 的默认环境，并通过 extboot 的 uEnv.txt / boot.cmd 定制 bootargs，把启动日志变成一份带时间标注的分析文档。',
@@ -1685,7 +1693,7 @@ const PLAN = {
       '构建书 第8章 内核配置与编译、第13章 Debian rootfs 构建与 overlay、部署应用 第4章 服务集成'
     ],
     do:[
-      '在项目内核配置基础上裁剪：关闭不需要的子系统 / 驱动（如 DRM 显示、触摸、音频、部分文件系统），保存为 kernel/bsp-gateway.config，写每项裁剪理由',
+      '在项目内核配置基础上裁剪：关闭不需要的子系统 / 驱动（如 DRM 显示、触摸、音频、部分文件系统）；同时开启项目所需：IIO_BUFFER / IIO_TRIGGERED_BUFFER / IIO_HRTIMER_TRIGGER、DMAENGINE（SPI DMA 选做）、RS485 所用 UART；保存为 kernel/bsp-gateway.config，写每项裁剪 / 开启理由',
       '编译裁剪后的内核（kerneldeb 或 Image），对比 Image 体积、编译时间、启动时间，记录到 docs/14-kernel.md',
       '完善 scripts/build.sh：build_drivers → build_app → 拷贝到 rootfs-overlay/ → build_rootfs → mkfirmware；跑通一次完整构建',
       '定稿 rootfs-overlay/：/lib/modules/.../extra/*.ko（构建时执行 depmod -a 生成 modules.dep，并写 /etc/modules-load.d/bsp-gateway.conf 或让服务先 modprobe，否则开机不会自动加载）、/usr/local/bin/gateway-service、/etc/systemd/system/gateway.service、/etc/gateway/config.ini'
@@ -1694,7 +1702,7 @@ const PLAN = {
     ask:['裁剪掉某个选项后发现启动异常，怎么快速定位是哪个选项？','rootfs-overlay 和直接改 rootfs.img 有什么区别？','模块用 insmod 能加载，但开机没自动加载，按什么顺序排查（depmod / modules-load.d / systemd-modules-load）？','build.sh 怎么保证「干净目录也能构建」？依赖了 SDK 里哪些东西？'] },
 
   { id:'D44', date:'2027-02-15', phase:'p6', title:'项目 Day 5：驱动 1 —— I2C 传感器驱动（IIO + Runtime PM）',
-    focus:'交付物 4 的核心：把 MPU6050 做成项目级 IIO 驱动，具备自检、换算、Runtime PM 与 sysfs 信息，能通过 iio_info 看到。',
+    focus:'交付物 4 的核心（基础形态）：把 MPU6050 做成项目级 IIO 驱动，具备自检、换算、Runtime PM 与 sysfs 信息，能通过 iio_info 看到；data-ready 中断 + FIFO + triggered buffer 在 D45 加深。',
     learn:[
       '驱动书 框架 第7、9、12、13章 的 I2C / regmap / Runtime PM / IIO 章节',
       'Documentation/iio/ 与内核 drivers/iio/imu/ 下的同类驱动'
@@ -1708,50 +1716,52 @@ const PLAN = {
     out:['bsp_mpu6050.c + Makefile + 加载与读数记录（交付物 4 之一）'],
     ask:['你的 IIO 通道用 RAW + SCALE 还是 PROCESSED？原始值怎么换算成 mg 或 °/s，scale 怎么设？','probe 里自检失败应该返回什么错误？dev_err_probe 的好处？','Runtime PM 在 read_raw 里怎么配对使用？'] },
 
-  { id:'D45', date:'2027-02-16', phase:'p6', title:'项目 Day 6：驱动 1 收尾 + 驱动 2 —— SPI OLED 驱动（上）',
-    focus:'上午把驱动 1 的边界情况补完（-EPROBE_DEFER、卸载、并发），下午开始 SPI OLED 字符设备驱动：初始化、显存、整屏刷新。',
+  { id:'D45', date:'2027-02-16', phase:'p6', title:'项目 Day 6：驱动 1 深化 —— 中断驱动 IIO 数据通路（轴 A）',
+    focus:'把「sysfs 轮询」升级为「中断驱动」：data-ready IRQ → IIO trigger → triggered buffer → 硬件 FIFO，用户态 poll + read /dev/iio:deviceX。这是项目最能打的深度点，对照上游 inv_mpu6050 实现。',
     learn:[
-      '驱动书 框架 第8章 SPI 子系统、第4章 阻塞 / 非阻塞、第11章 sysfs',
-      'SSD1306 数据手册：命令表、页地址模式、显存映射（128×64，8 页 × 128 列）'
+      '上游 drivers/iio/imu/inv_mpu6050 的 inv_mpu_ring.c / inv_mpu_trigger.c：data-ready 中断、FIFO 读取、triggered buffer 组织',
+      'Documentation/iio/ 的 buffer / trigger 文档，iio_triggered_buffer_setup 与 iio_buffer_setup_ops'
     ],
     do:[
-      '驱动 1 收尾：处理 -EPROBE_DEFER、rmmod 安全、sysfs 暴露 whoami / sample_rate；insmod / rmmod 循环 20 次无报错',
-      '在 drivers/spi-oled/ 写 bsp_oled.c：spi_driver + of_match_table，probe 中 spi_setup、读 dc-gpios / reset-gpios，发 SSD1306 初始化序列',
-      '分配显存 buf（1024 字节），实现 oled_refresh（按页写）、oled_clear、oled_draw_pixel；注册字符设备，提供 write / ioctl（清屏、刷新）',
-      '用测试程序在屏上显示文字或图案；记录接线（引脚对照表）'
+      'probe 里 platform_get_irq / devm_request_threaded_irq 注册 data-ready 中断（IRQF_ONESHOT），中断里读 INT_STATUS 清中断、触发 trigger / 读 FIFO；配置 FIFO_EN / FIFO_COUNT / 采样率分频，把 accel / gyro / temp 打包进 FIFO',
+      '用 iio_triggered_buffer_setup 挂 buffer，poll_func 存时间戳；提供 data-ready trigger 与 hrtimer trigger 两种（硬件中断不通时先用 hrtimer 兜底）',
+      '用户态 echo 1 > buffer/enable 后 poll + read /dev/iio:deviceX 批量读样本；对比轮询与中断的 CPU 占用、丢样率、端到端延迟',
+      '边界：-EPROBE_DEFER、rmmod 安全（先关 buffer / 释放 IRQ）、FIFO 溢出复位、sysfs 暴露 whoami / sample_rate；insmod / rmmod 循环 20 次无报错；写 docs/15-driver-i2c.md 的「中断驱动」小节'
     ],
-    out:['bsp_oled.c（初版）+ 点亮照片或日志（交付物 4 之二进行中）'],
-    ask:['SSD1306 的 DC 引脚和 RES 引脚在驱动里怎么控制？为什么用 gpiod？','显存为什么是 1024 字节？页地址模式下一次 spi_write 写多少？','字符设备里并发访问显存需要加锁吗？'] },
+    out:['中断驱动版 bsp_mpu6050.c + 用户态 poll/read 测试 + 轮询 vs 中断对比记录（交付物 4 之一深化）'],
+    ask:['data-ready 中断为什么用 threaded IRQ / trigger，而不是在硬中断里读 I2C？','IIO trigger 和 buffer 怎么绑定？poll_func 与 store 回调各做什么？','FIFO 溢出怎么处理？时间戳在哪一层打？'] },
 
-  { id:'D46', date:'2027-02-17', phase:'p6', title:'项目 Day 7：驱动 2 收尾 + 驱动 3（可选）GPIO 告警',
-    focus:'上午把 OLED 驱动做成项目级：局部刷新、ioctl 命令集、sysfs 状态；下午做可选的第三个驱动（platform + 中断 + sysfs），让项目有「中断 + 并发」的面试素材。',
+  { id:'D46', date:'2027-02-17', phase:'p6', title:'项目 Day 7：驱动 2 —— SPI OLED 驱动 + 可选 DMA 刷新（轴 B）',
+    focus:'把 P4 的 oled_spi.c 升级成项目级字符设备驱动：初始化、显存、局部刷新、ioctl 命令集；有余力用 dmaengine 做 DMA 刷新并对比 PIO。GPIO 告警驱动本期不做（中断素材已由 D45 提供）。',
     learn:[
-      '驱动书 基础 第11章 并发、框架 第2–3章 中断、第11章 sysfs'
+      '驱动书 框架 第8章 SPI 子系统、第4章 阻塞 / 非阻塞、第11章 sysfs；SSD1306 数据手册（命令表、页地址模式、128×64 显存）',
+      'SPI 控制器 DMA：spi_message 的 DMA 映射、dma_map_single / cache 一致性（回顾 D37 dmaengine 实验）'
     ],
     do:[
-      'OLED 收尾：局部刷新（脏页标记）、ioctl 命令（OLED_CLEAR、OLED_REFRESH、OLED_SHOW_TEXT）、sysfs status / brightness（对比度）；rmmod 时释放显存',
-      '驱动 3 drivers/gpio-alarm/bsp_alarm.c：platform_driver + 设备树节点；按键中断（消抖定时器或 workqueue）触发告警；蜂鸣器 / LED 由 sysfs alarm 控制；记录 alarm_count',
-      '三个驱动统一用 devm_*、dev_err_probe、MODULE_LICENSE、MODULE_DEVICE_TABLE',
-      '更新 docs/16-driver-spi.md 与 docs/17-driver-gpio.md'
+      '在 drivers/spi-oled/ 写 bsp_oled.c：spi_driver + of_match_table，probe 中 spi_setup、读 dc-gpios / reset-gpios，发 SSD1306 初始化序列；分配显存 buf（1024 字节），实现 oled_refresh（按页写）、oled_clear、oled_draw_pixel',
+      '项目级收尾：局部刷新（脏页标记）、ioctl（OLED_CLEAR / OLED_REFRESH / OLED_SHOW_TEXT）、sysfs status / brightness；注册字符设备提供 write / ioctl；rmmod 释放显存；测试程序显示文字 / 图案，记录接线',
+      '选做（轴 B）：用 dmaengine / SPI 的 DMA 通道做整屏刷新，对比 PIO vs DMA 的吞吐与 CPU 占用；诚实记录——1KB 显存属小传输，DMA 收益可能有限，价值在测量与 cache 一致性 / bounce buffer 分析',
+      '两个驱动统一用 devm_*、dev_err_probe、MODULE_LICENSE、MODULE_DEVICE_TABLE；更新 docs/16-driver-spi.md'
     ],
-    out:['bsp_oled.c 定稿 + bsp_alarm.c（选做）+ 两份驱动文档（交付物 4 完成）'],
-    ask:['OLED 驱动里 ioctl 和 write 的职责怎么划分？','中断消抖为什么放在 workqueue / 定时器而不是 ISR 里？','三个驱动的 compatible 和 dts 里怎么一一对应？'] },
+    out:['bsp_oled.c 定稿 +（选做）DMA 刷新与 PIO 对比 + 驱动文档（交付物 4 完成）'],
+    ask:['SSD1306 的 DC / RES 引脚为什么用 gpiod 控制？显存为什么是 1024 字节？','SPI 刷屏走 DMA 时 dma_map_single 的方向与 cache 一致性怎么处理？小传输为什么 DMA 未必划算？','字符设备里并发访问显存需要加锁吗？'] },
 
-  { id:'D47', date:'2027-02-18', phase:'p6', title:'项目 Day 8：C 语言数据采集服务',
-    focus:'交付物 6：写 gateway-service —— 采集线程读 IIO、环形缓冲、epoll 网络线程收命令、MQTT 发布、看门狗与优雅退出。',
+  { id:'D47', date:'2027-02-18', phase:'p6', title:'项目 Day 8：C 语言数据采集服务（IIO buffer + RS485/Modbus）',
+    focus:'交付物 6：写 gateway-service —— 采集线程 poll/read IIO buffer + 轮询 RS485 Modbus 从站、环形缓冲、epoll 网络线程收命令、MQTT 发布、看门狗与优雅退出。',
     learn:[
-      '回顾 P1 的线程、互斥锁、条件变量、环形缓冲、epoll、信号处理',
-      'MQTT 协议最小集：CONNECT、PUBLISH（QoS 0/1）、SUBSCRIBE、PINGREQ；mosquitto 客户端 API 或轻量 MQTT-C 库'
+      '回顾 P1 的线程、互斥锁、条件变量、环形缓冲、epoll、信号处理；D06 的 termios / RS485',
+      'MQTT 协议最小集：CONNECT、PUBLISH（QoS 0/1）、SUBSCRIBE、PINGREQ；libmosquitto 手动 loop',
+      'Modbus RTU 最小集：功能码 0x03 读保持寄存器、帧格式（地址 + 功能码 + 数据 + CRC16）、超时与重试'
     ],
     do:[
-      '写 app/main.c、collect.c、net.c、ringbuf.c、mqtt.c：采集线程周期读 IIO 通道（按 D44 选定的 ABI：RAW+SCALE 时读 /sys/bus/iio/devices/iio:deviceX/in_accel_*_raw 并乘对应 _scale 换算，PROCESSED 时直接读 in_accel_*_input）放入环形缓冲',
-      '网络线程：epoll 同时监听本地控制 socket 与 mosquitto_socket() 返回的 fd（libmosquitto 手动 loop 集成：可读时调 mosquitto_loop_read、可写时调 mosquitto_loop_write、周期调 mosquitto_loop_misc 处理心跳与重连，不要再开 loop_start 线程抢同一 socket），订阅 gateway/cmd，收到命令后切换上报频率 / 清屏 / 触发告警',
-      '发布 JSON 到 gateway/data：{"ts":…,"accel":[x,y,z],"gyro":[…],"alarm":0}；断线重连（指数退避）',
-      'systemd：Type=notify、Restart=always、WatchdogSec=10；服务里先 sd_notify(READY=1) 再周期性 sd_notify(WATCHDOG=1)（交叉编译需 libsystemd 头文件/库，或在 sysroot 里装 libsystemd-dev）；SIGTERM 优雅退出',
-      '解析 config.ini；日志输出到 stdout 交给 journald'
+      '写 app/main.c、collect.c、modbus.c、net.c、ringbuf.c、mqtt.c：采集线程 poll + read /dev/iio:deviceX 读 D45 的 triggered buffer（按 RAW+SCALE 换算或 PROCESSED 直读），放入环形缓冲',
+      'RS485/Modbus：termios 配串口，TIOCSRS485（或 GPIO 控 DE/RE）切方向，组 0x03 请求帧 + CRC16，轮询从站（主机 diagslave / ModbusPal 模拟），解析寄存器入环形缓冲；处理超时 / CRC 错 / 从站无应答',
+      '网络线程：epoll 同时监听本地控制 socket 与 mosquitto_socket() 返回的 fd（libmosquitto 手动 loop：可读 mosquitto_loop_read、可写 mosquitto_loop_write、周期 mosquitto_loop_misc 处理心跳与重连，不要再开 loop_start 线程抢同一 socket），订阅 gateway/cmd，收到命令切换上报频率 / 清屏',
+      '发布 JSON 到 gateway/data：{"ts":…,"accel":[x,y,z],"gyro":[…],"modbus":{"reg0":…}}；断线重连（指数退避）',
+      'systemd：Type=notify、Restart=always、WatchdogSec=10；先 sd_notify(READY=1) 再周期 sd_notify(WATCHDOG=1)（交叉编译需 libsystemd 头文件/库）；SIGTERM 优雅退出；解析 config.ini；日志到 stdout 交 journald'
     ],
-    out:['app/ 完整源码 + Makefile + 本机 mosquitto_sub 收到数据的日志（交付物 6）'],
-    ask:['采集线程和网络线程之间为什么用环形缓冲而不是直接加锁共享一个结构体？','MQTT QoS 0 和 QoS 1 的区别？断线重连怎么做？','服务怎么做到优雅退出？看门狗超时会发生什么？'] },
+    out:['app/ 完整源码 + Makefile + 本机 mosquitto_sub 收到 IIO 与 Modbus 数据的日志（交付物 6）'],
+    ask:['采集线程和网络线程之间为什么用环形缓冲而不是直接加锁共享一个结构体？','Modbus RTU 的 CRC16 怎么算？从站无应答 / CRC 错怎么处理？RS485 方向切换为什么要留延时？','MQTT QoS 0 和 1 的区别？服务怎么优雅退出？看门狗超时会发生什么？'] },
 
   { id:'D48', date:'2027-02-19', phase:'p6', title:'项目 Day 9：系统联调与异常测试',
     focus:'把驱动、服务、镜像、开机自启全部串起来，烧录后「上电即工作」；然后故意制造异常，验证系统健壮性并记录。',
@@ -1760,7 +1770,7 @@ const PLAN = {
     ],
     do:[
       '用 scripts/build.sh 完整构建镜像 → 烧录 → 上电：确认驱动自动加载（lsmod；没加载就查 depmod 的 modules.dep 与 /etc/modules-load.d 配置）、gateway.service 自动启动（systemctl status）、MQTT 收到数据、OLED 显示',
-      '异常测试：拔掉 MPU6050（I2C 无应答）看驱动与服务表现；rmmod 正在使用的模块；broker 地址写错看重连；kill -9 服务看 systemd 重启；断电重启看自恢复',
+      '异常测试：拔掉 MPU6050（I2C 无应答）看驱动与服务表现；RS485 从站断开 / CRC 错看 Modbus 超时重试；rmmod 正在使用的模块；broker 地址写错看重连；kill -9 服务看 systemd 重启；断电重启看自恢复',
       '修复发现的问题（如 probe 失败导致服务起不来 → systemd 依赖 / 重试）',
       '记录联调日志 logs/integration.log'
     ],
@@ -1768,7 +1778,7 @@ const PLAN = {
     ask:['上电后从 U-Boot 到 MQTT 第一条数据，中间经过哪些环节？每一环怎么验证？','传感器被拔掉后你的系统会怎样？应该怎样？','服务比驱动先启动会怎样？怎么解决？'] },
 
   { id:'D49', date:'2027-02-20', phase:'p6', title:'项目 Day 10：性能测试',
-    focus:'交付物 7：用数据说话。启动耗时、内存占用、调度延迟与中断延迟测试，每一项写清测量条件、方法、结果与对比基线。',
+    focus:'交付物 7：用数据说话。启动耗时、内存占用、调度唤醒延迟、中断→用户态延迟、（选做）DMA vs PIO 吞吐，每一项写清测量条件、方法、结果与对比基线。',
     learn:[
       '启动耗时：systemd-analyze、串口日志时间戳、initcall_debug',
       '内存：free -m、/proc/meminfo、ps -o rss、slabtop',
@@ -1777,11 +1787,12 @@ const PLAN = {
     do:[
       '启动耗时：原版镜像 vs 裁剪后镜像 vs 项目镜像（三次取平均）；记录 systemd-analyze time、blame 前 5、内核时间戳',
       '内存占用：系统总内存、gateway-service RSS、内核 slab、驱动模块占用（lsmod 的 size）、/proc/meminfo 关键项',
-      '调度延迟：cyclictest 测 10 分钟，记录 min / avg / max；中断延迟：用驱动时间戳 / GPIO 翻转 + 逻辑分析仪，或「按键中断 → 服务收到」端到端延迟，两者分开报告',
+      '调度延迟：cyclictest 测 10 分钟，记录 min / avg / max；中断→用户态延迟：data-ready IRQ 触发到服务 read 到样本的端到端延迟（驱动 ktime_get 打时间戳 / GPIO 翻转 + 逻辑分析仪 / ftrace irq 事件），与硬中断延迟分开报告',
+      '（选做，轴 B）DMA vs PIO：整屏刷新的吞吐与 CPU 占用对比（perf stat / top -H），写清样本量与测量条件；有功耗仪再测 Runtime PM 休眠 / 唤醒功耗',
       '数据写入 docs/18-perf.md（表格 + 结论 + 测量方法 + 局限）'
     ],
     out:['docs/18-perf.md + tests/perf/ 脚本（交付物 7）'],
-    ask:['你的启动时间怎么测？包含哪些阶段？误差多大？','内存占用里内核、rootfs 缓存、服务各占多少？','中断延迟的 max 值受什么影响？怎么降低？'] },
+    ask:['你的启动时间怎么测？包含哪些阶段？误差多大？','内存占用里内核、rootfs 缓存、服务各占多少？','中断→用户态延迟的 max 值受什么影响（下半部、调度、buffer 深度）？怎么降低？'] },
 
   { id:'D50', date:'2027-02-21', phase:'p6', title:'项目 Day 11：故障排查记录、README、v1.0 与简历素材',
     focus:'交付物 8 和 9：把踩过的坑写成排障记录，把仓库整理到别人能复现，打 tag v1.0，并抽出简历素材。',
@@ -1789,12 +1800,13 @@ const PLAN = {
       '回顾整个项目的 dmesg 报错与卡点笔记，挑出 5–8 个真实问题'
     ],
     do:[
-      '写 docs/19-troubleshooting.md：每个问题按「现象 → 定位手段（dmesg / /sys / strace / ftrace）→ 根因 → 修复 → 如何避免」记录（probe 失败、I2C 无应答、pinctrl 冲突、vermagic 不一致、EPROBE_DEFER、overlay 不生效、systemd 启动顺序、MQTT 断线）',
+      '写 docs/19-troubleshooting.md：每个问题按「现象 → 定位手段（dmesg / /sys / strace / ftrace）→ 根因 → 修复 → 如何避免」记录（probe 失败、I2C 无应答、pinctrl 冲突、vermagic 不一致、EPROBE_DEFER、overlay 不生效、data-ready 中断不触发 / FIFO 溢出、RS485 方向切换丢字节 / Modbus CRC 错、systemd 启动顺序、MQTT 断线）',
       '完成 README.md：项目简介、系统框图、目录结构、硬件接线表、SDK 版本 / manifest commit 与工具链要求、构建步骤（依赖 + 命令）、烧录步骤、运行与验证、性能结果、排障记录链接、已知限制',
       '在已有同版本 Gen SDK 快照的机器上，从干净目录 clone 仓库 → 按 README 固定 SDK manifest/commit、工具链与依赖 → 跑 scripts/build.sh → 验证产物（同 SDK 快照下可复现）；打 tag v1.0',
-      '写简历素材：STAR 版项目描述（4–5 条 bullet，带量化数字）+ 3 分钟讲述稿初稿'
+      '写简历素材：STAR 版项目描述（4–5 条 bullet，带量化数字）+ 3 分钟讲述稿初稿',
+      '录 30–60s 演示视频：上电 → 驱动自动加载 → OLED 显示 → MQTT 收到 IIO / Modbus 数据；放 README 顶部与作品集，比文字更能证明「真做出来了」'
     ],
-    out:['仓库 v1.0（tag）+ README + 排障记录 + 简历素材（交付物 8、9 完成）'],
+    out:['仓库 v1.0（tag）+ README + 排障记录 + 演示视频 + 简历素材（交付物 8、9 完成）'],
     ask:['换一台机器按 README 能构建出同样的镜像吗？SDK 版本、工具链和依赖固定了吗？','你最有代表性的一个排障故事是什么？用了什么工具？','项目里哪部分是你独立设计的？如果重做你会改什么？'] },
 
   /* ================= P7 ================= */
@@ -1804,7 +1816,7 @@ const PLAN = {
       '驱动岗简历结构：教育背景、技能清单、项目经历、实习 / 竞赛、其他；一页纸原则'
     ],
     do:[
-      '写简历 v1：技能清单按 JD 关键词分组（C、Linux 系统编程、内核模块、设备树、中断、并发、I2C、SPI、IIO、Runtime PM、U-Boot（厂商 next-dev + 主线概念）、内核裁剪与 6.1/6.6+ 差异、Buildroot / Yocto（对比 + 最小实操）、systemd、Git、调试工具 gdb / strace / ftrace / perf）',
+      '写简历 v1：技能清单按 JD 关键词分组（C、Linux 系统编程、内核模块、设备树、中断、并发、I2C、SPI、IIO（triggered buffer）、RS485 / Modbus RTU、Runtime PM、U-Boot（厂商 next-dev + 主线概念）、内核裁剪与 6.1/6.6+ 差异、Buildroot / Yocto（对比 + 最小实操）、systemd、Git、调试工具 gdb / strace / ftrace / perf）',
       '项目经历 4–5 条 STAR bullet，每条带数字（Image 体积 -x%、启动时间 x→y s、内存 x MB、中断延迟 max x µs、3 个驱动、5 条排障记录）',
       '找 3 份目标 JD，把关键词逐个对齐进简历；不会的删掉，不写虚的',
       '写 3 分钟与 1 分钟两版讲述稿，录音回听并修改'
@@ -1815,7 +1827,7 @@ const PLAN = {
   { id:'D52', date:'2027-02-23', phase:'p7', title:'项目深挖 30 问',
     focus:'面试官会围着项目往深处挖；今天自己先挖一遍，把每个「为什么」都准备好。',
     learn:[
-      '整理项目 30 问：设计决策（为什么用 overlay、为什么 IIO、为什么字符设备、为什么选 RK3568、为什么 Debian lite、如果客户要求 Yocto / 主线内核要改什么、为什么叫「物联网数据采集网关」而不是「工业网关」）、实现细节（probe 流程、Runtime PM 时序、显存映射、环形缓冲并发）、测试（怎么测的、数据可信吗）、反思（哪里做得不好、重做怎么改）'
+      '整理项目 30 问：设计决策（为什么用 overlay、为什么 IIO、为什么字符设备、为什么选 RK3568、为什么 Debian lite、如果客户要求 Yocto / 主线内核要改什么、为什么定位「工业数据采集网关」、中断驱动 IIO 相对轮询的取舍、RS485/Modbus 为什么放用户态）、实现细节（probe 流程、IIO trigger/buffer 时序、FIFO、Runtime PM 时序、显存映射、RS485 方向切换、环形缓冲并发）、测试（怎么测的、数据可信吗）、反思（哪里做得不好、重做怎么改）'
     ],
     do:[
       '逐题写要点（每题 3–5 句），不会的查资料补；标记 5 个最弱的题，今晚重点准备',
@@ -1823,7 +1835,7 @@ const PLAN = {
       '用手机录一遍项目讲述，回听找问题（口头禅、逻辑跳跃、超时）'
     ],
     out:['30 问答案提纲 + 录音自评'],
-    ask:['你的项目里最难的一个技术点是什么？为什么难？怎么解决的？','如果要把启动时间再缩短 1 秒，你会从哪里下手？','如果面试官问「这算工业网关吗」，你怎么回答？还缺哪些工业特性（RS485 / Modbus、隔离、宽温、看门狗、OTA）？'] },
+    ask:['你的项目里最难的一个技术点是什么？为什么难？怎么解决的？','如果要把启动时间再缩短 1 秒，你会从哪里下手？','如果面试官问「这算工业网关吗」，你怎么回答？已实现 RS485/Modbus，还缺哪些工业特性（隔离、宽温、认证、硬件看门狗、OTA）？'] },
 
   { id:'D53', date:'2027-02-24', phase:'p7', title:'C 语言与系统编程高频题 + 手撕代码',
     focus:'一面基本都会考 C 和操作系统基础；今天过一遍高频题，并手写 5 道经典题。',
@@ -1842,7 +1854,7 @@ const PLAN = {
   { id:'D54', date:'2027-02-25', phase:'p7', title:'驱动与内核高频题 + 60 张卡片',
     focus:'二面 / 三面会考驱动与内核深度；今天把驱动、设备树、中断、并发、内存、调度过一遍，做成卡片自测。',
     learn:[
-      '驱动：字符设备框架、platform 匹配、设备树、pinctrl / gpio、中断与下半部、等待队列、I2C / SPI、Runtime PM、IIO、regmap、sysfs',
+      '驱动：字符设备框架、platform 匹配、设备树、pinctrl / gpio、中断与下半部、等待队列、I2C / SPI、Runtime PM、IIO（trigger / buffer）、regmap、sysfs',
       '内核：启动流程、页表、伙伴系统 / SLUB、虚拟内存、CFS / EEVDF、上下文切换、原子操作 / 自旋锁 / RCU、DMA / cache 一致性 / IOMMU',
       '构建与生态：Yocto（BitBake / layer / recipe）、Buildroot（defconfig / .mk）、Debian lite 的差异；厂商 U-Boot next-dev 与主线 U-Boot（SPL / FIT / distro boot）的差异',
       '结合专题笔记 docs/08–docs/12'
@@ -1864,7 +1876,7 @@ const PLAN = {
       '模拟面试 1：全程录音或录像，结束后按「表达、深度、准确性、节奏」四项自评；修正讲述稿与 30 问答案',
       '准备 1 分钟英文自我介绍 + 5 个行为面问题（最有挑战的项目、如何解决冲突、最大缺点、为什么选 BSP、职业规划）',
       '首批投递 10–20 家：建 docs/applications.md 跟踪表（公司 / 岗位 / 渠道 / JD 关键词 / 投递日期 / 进度 / 备注）',
-      '优化简历关键词匹配；准备一页项目作品集（框图 + 关键数据 + 仓库链接）'
+      '优化简历关键词匹配；准备一页项目作品集（框图 + 关键数据 + 仓库链接 + 演示视频链接）'
     ],
     out:['模拟面试记录 + 投递跟踪表（≥10 家）'],
     ask:['模拟面试里最卡壳的是哪 3 个问题？今晚补掉。','面试官问「你最大的缺点是什么」，你怎么答？'] },
@@ -1908,7 +1920,7 @@ const PLAN = {
       note:'系统编程的入门书。你有 C 和 STM32 / RTOS 基础，可以跳过大量入门内容：第 1–2 章速览，第 3 章工具链开始精学，第 4–6 章是面试高频，第 7 章只做前 6 节的外设部分，屏幕显示相关 6 节全部跳过。',
       groups:[
         { name:'Linux 应用开发（第 1–6 章）', rows:[
-          { no:'1', title:'Linux 系统概述与环境搭建', desc:'1–4 节：为什么学 / 如何学 / Linux 系统简介 / 搭建开发环境（VMware + Ubuntu）。只装 Ubuntu 24.04，不折腾虚拟机网络。', kind:'skim', days:'D01' },
+          { no:'1', title:'Linux 系统概述与环境搭建', desc:'1–4 节：为什么学 / 如何学 / Linux 系统简介 / 搭建开发环境（VMware + Ubuntu）。装 Ubuntu 22.04（Gen SDK 官方适配 20.04/22.04），不折腾虚拟机网络。', kind:'skim', days:'D01' },
           { no:'2', title:'Linux 基础操作与 Shell 入门', desc:'1–3 节：终端与命令行、文件目录结构、Shell 基础。会用 man、管道、重定向、权限即可，不逐页看。', kind:'skim', days:'D01' },
           { no:'3', title:'Linux 开发工具使用', desc:'1 文本编辑器、2 版本控制 Git、3 GCC 工具链、4 Makefile、5 调试工具（GDB / Valgrind / strace）。重点 2–5 节，全部动手。', kind:'core', days:'D01–D02' },
           { no:'4', title:'Linux 文件 I/O 编程', desc:'1 文件系统概述、2 系统调用 I/O、3 标准 I/O、4 文件属性操作、5 目录操作。1–3 节精学，4–5 节配合 myls 实验。', kind:'core', days:'D02' },
