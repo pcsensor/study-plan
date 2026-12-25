@@ -687,6 +687,7 @@ footer{margin-top:56px;padding:22px 0 40px;border-top:1px solid var(--line);colo
             <li><b>ADC / ADS1115</b>：IIO 的应用，能讲清即可</li>
             <li><b>DMA 与 IOMMU</b>：概念 + dmaengine mem-to-mem 实验；项目里 SPI DMA 刷新为选做（轴 B）</li>
             <li><b>异步通知</b>：理解 fasync / SIGIO 流程</li>
+            <li><b>以太网 / PHY</b>：D32 做 bring-up 认知（gmac / mdio / phy 设备树、ethtool、RGMII），能讲清网口怎么 up，不写网络驱动</li>
             <li><b>启动 logo</b>、修改 rootfs.img 内部文件</li>
             <li><b>Yocto / Buildroot（岗位扩展）</b>：Yocto / Buildroot / Debian lite 对比；Buildroot 构建 QEMU 最小镜像（选做）；Yocto 读懂 layer / recipe / bitbake 流程，能讲清「客户要求 Yocto 时怎么迁移」</li>
             <li><b>主线视角</b>：对比厂商 U-Boot 2017.09 next-dev 与主线 U-Boot（SPL / FIT / distro boot / extlinux），以及 6.1 与主线后续内核的差异（6.6 的 EEVDF、6.9 的 BH workqueue、class_create 等 API 变化）</li>
@@ -699,7 +700,7 @@ footer{margin-top:56px;padding:22px 0 40px;border-top:1px solid var(--line);colo
             <li><b>显示方向</b>：framebuffer、DRM（介绍 / legacy / atomic）、文字与图片显示（基础书第 7 章 7.7–7.12 节 + 驱动书进阶篇第 2、3 章）</li>
             <li><b>触摸与 RTC</b>：触摸驱动（GT911）跳过；RTC 只速览，不做 PCF8563 实验</li>
             <li><b>其他 rootfs</b>：Docker 构建 rootfs、deb 包制作、Chip SDK 实操</li>
-            <li><b>驱动进阶</b>：块设备、USB、TTY、SCSI、PCI、网络子系统（以太网 / PHY 仅在 D32 做 bring-up 认知，不写驱动）</li>
+            <li><b>驱动进阶</b>：块设备、USB、TTY、SCSI、PCI、网络驱动（写 net_device 驱动不做；以太网 / PHY 认知见「选做」）</li>
             <li><b>部署进阶</b>：SSD 启动；A/B 与 OTA 只要求能讲清概念</li>
             <li><b>Yocto 完整 BSP 构建</b>：不在 9 周内跑完整 bitbake 镜像，留到 3 月以后；9 周内只做对比 + 读 layer/recipe 示例</li>
           </ul>
@@ -1519,15 +1520,15 @@ const PLAN = {
     focus:'框架篇核心子系统走完（选做章节只学要点、触摸驱动跳过），今天画一张「子系统地图」把零散知识挂到同一棵树上，并用自测题找出盲区。',
     learn:[
       '回看 框架篇目录，整理每个子系统的「设备树写法 + 核心结构体 + 注册函数 + 用户态接口」',
-      '以太网 / PHY 认知（补「网络子系统跳过」的缺口，不写驱动）：GMAC → MDIO 总线 → PHY → net_device 的 bring-up 链，RGMII / RMII、phy-mode、设备树 gmac / mdio / phy 节点'
+      '以太网 / PHY 认知（选做，不写驱动）：GMAC → MDIO 总线 → PHY → net_device 的 bring-up 链，RGMII / RMII、phy-mode、设备树 gmac / mdio / phy 节点'
     ],
     do:[
       '画驱动子系统地图（手绘或 Excalidraw）：字符设备 / platform / 设备树 / 中断 / 等待队列 / input / I2C / SPI / regmap / PWM / sysfs / PM / IIO / RTC / 以太网·PHY 之间的调用关系',
-      '网口认知实操：板子网口本就通（MQTT 靠它）——读 rk3568-lubancat-2.dts 的 &gmac / mdio / phy 节点，ethtool eth0、看 /sys/class/net/eth0/，理清「PHY 怎么被识别、链路怎么 up」；能口述网口 bring-up 流程即可',
+      '网口认知实操（选做）：板子网口本就通（MQTT 靠它）——读 rk3568-lubancat-2.dts 的 &gmac / mdio / phy 节点，ethtool eth0、看 /sys/class/net/eth0/，理清「PHY 怎么被识别、链路怎么 up」；能口述网口 bring-up 流程即可',
       '20 道自测题（probe 时机、中断上半部能否睡眠、i2c_transfer 构造消息、Runtime PM 引用计数、IIO read_raw 返回值、reg 属性等），闭卷作答后批改',
       '把 P4 的代码整理进 02-drivers/framework/，每个驱动一份 README（功能、设备树、测试方法、踩坑）'
     ],
-    out:['子系统地图 + 自测得分（目标 ≥ 16/20）+ 网口 bring-up 一页笔记；P4 前半段复盘'],
+    out:['子系统地图 + 自测得分（目标 ≥ 16/20）+（选做）网口 bring-up 一页笔记；P4 前半段复盘'],
     ask:['从设备树节点到驱动 probe，再到用户态读写，这条链路你能完整讲一遍吗？','RK3568 网口从设备树到能 ping 通经过哪些环节（gmac / mdio / phy）？PHY 地址怎么定？','哪个子系统你讲不清？今天补掉它。'] },
 
   { id:'D33', date:'2027-01-28', phase:'p4', title:'项目设计定稿',
