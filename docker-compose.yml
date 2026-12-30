@@ -1,0 +1,17 @@
+services:
+  study-plan:
+    build: .
+    container_name: study-plan
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${HOST_PORT:-8080}:8000"
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      SESSION_SECRET: ${SESSION_SECRET:-}
+      SESSION_TTL_DAYS: ${SESSION_TTL_DAYS:-30}
+      COOKIE_SECURE: ${COOKIE_SECURE:-auto}
+      ALLOW_ANONYMOUS_WRITE: ${ALLOW_ANONYMOUS_WRITE:-false}
+      DATA_DIR: /app/data
+      HTML_PATH: /app/bsp-spring-recruitment-plan.html
+    volumes:
+      - ./data:/app/data

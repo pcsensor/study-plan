@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>韦东山嵌入式 Linux BSP 精确选课单与观看顺序（2027 春招版·全链接已实测）</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --danger: #be123c;
+      --danger-soft: #fff1f2;
+      --danger-border: #fecdd3;
+      --success: #15803d;
+      --success-soft: #f0fdf4;
+      --purple: #6d28d9;
+      --purple-soft: #f5f3ff;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+      --sidebar-w: 276px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --border: #263244;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --primary: #60a5fa;
+      --primary-soft: rgba(37, 99, 235, 0.16);
+      --primary-border: rgba(96, 165, 250, 0.35);
+      --accent: #2dd4bf;
+      --accent-soft: rgba(15, 118, 110, 0.18);
+      --warn: #fbbf24;
+      --warn-soft: rgba(180, 83, 9, 0.18);
+      --warn-border: rgba(251, 191, 36, 0.32);
+      --danger: #fb7185;
+      --danger-soft: rgba(190, 18, 60, 0.18);
+      --danger-border: rgba(251, 113, 133, 0.32);
+      --success: #4ade80;
+      --success-soft: rgba(21, 128, 61, 0.18);
+      --purple: #a78bfa;
+      --purple-soft: rgba(109, 40, 217, 0.18);
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    a {
+      color: var(--primary);
+      text-decoration: none;
+      border-bottom: 1px dashed transparent;
+      transition: all 0.15s ease;
+    }
+    a:hover { border-bottom-color: var(--primary); opacity: 0.9; }
+
+    code {
+      font-family: "Cascadia Code", "Fira Code", Consolas, Monaco, monospace;
+      font-size: 0.87em;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 0.1em 0.4em;
+      border-radius: 6px;
+      color: var(--danger);
+    }
+
+    .layout { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      overflow-y: auto;
+      padding: 20px 16px 32px;
+      z-index: 40;
+      transition: transform 0.25s ease;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      padding: 0 6px 15px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #0f766e);
+      color: #fff; display: grid; place-items: center;
+      font-weight: 800; font-size: 14px; flex-shrink: 0;
+    }
+    .brand-title { font-size: 14px; font-weight: 800; line-height: 1.3; }
+    .brand-sub { font-size: 12px; color: var(--text-muted); }
+
+    .progress-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+    .progress-header {
+      display: flex; justify-content: space-between; align-items: baseline;
+      font-size: 12.5px; font-weight: 700; margin-bottom: 7px;
+    }
+    .progress-pct { color: var(--primary); font-size: 15px; font-weight: 800; }
+    .progress-track { height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; }
+    .progress-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #2563eb, #10b981);
+      border-radius: 99px; transition: width 0.3s ease;
+    }
+    .progress-meta {
+      margin-top: 6px; font-size: 11.5px; color: var(--text-muted);
+      display: flex; justify-content: space-between;
+    }
+
+    .nav-group {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--text-muted);
+      padding: 10px 8px 4px;
+    }
+    .nav-link {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 7px 9px; border-radius: 8px;
+      color: var(--text); font-size: 13.2px; border-bottom: none;
+      margin-bottom: 2px;
+    }
+    .nav-link:hover { background: var(--surface-alt); color: var(--primary); }
+    .nav-link.active { background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+    .nav-badge {
+      font-size: 11px; padding: 1px 6px; border-radius: 99px;
+      background: var(--surface-alt); color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .sidebar-actions {
+      margin-top: 16px; padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 8px 10px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); font-size: 12.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-danger:hover { border-color: var(--danger); color: var(--danger); }
+
+    .mobile-bar {
+      display: none; position: sticky; top: 0; z-index: 35;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 10px 16px; align-items: center; justify-content: space-between;
+    }
+
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1; padding: 30px 40px 80px; max-width: 1120px;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #1e40af 0%, #0f766e 100%);
+      color: #fff; border-radius: 18px; padding: 30px 34px;
+      margin-bottom: 28px;
+      box-shadow: 0 12px 32px rgba(30, 64, 175, 0.18);
+      position: relative; overflow: hidden;
+    }
+    .hero::after {
+      content: ""; position: absolute; width: 260px; height: 260px;
+      border-radius: 50%; background: rgba(255,255,255,0.08);
+      top: -80px; right: -60px; pointer-events: none;
+    }
+    .hero-tag {
+      display: inline-block; background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.28);
+      padding: 4px 12px; border-radius: 99px;
+      font-size: 12.5px; font-weight: 600; margin-bottom: 12px;
+    }
+    .hero h1 { font-size: 27px; line-height: 1.3; margin-bottom: 10px; font-weight: 800; }
+    .hero p { font-size: 14.8px; opacity: 0.94; max-width: 820px; }
+
+    /* Flow Pipeline */
+    .pipeline {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px;
+      margin-top: 22px;
+    }
+    .pipe-step {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.24);
+      border-radius: 11px; padding: 10px 11px;
+      color: #fff; text-decoration: none;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .pipe-step:hover { background: rgba(255,255,255,0.22); transform: translateY(-2px); border-bottom-color: rgba(255,255,255,0.24); }
+    .pipe-num { font-size: 11px; font-weight: 700; opacity: 0.82; }
+    .pipe-name { font-size: 13.5px; font-weight: 800; margin: 2px 0; line-height: 1.3; }
+    .pipe-time { font-size: 11.5px; opacity: 0.88; }
+
+    /* Sections */
+    section { margin-bottom: 34px; scroll-margin-top: 22px; }
+    .section-title {
+      font-size: 21px; font-weight: 800; margin-bottom: 14px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .section-num {
+      display: inline-grid; place-items: center;
+      width: 28px; height: 28px; border-radius: 8px;
+      background: var(--primary-soft); color: var(--primary);
+      font-size: 14px; font-weight: 800;
+    }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px 22px;
+      box-shadow: var(--shadow); margin-bottom: 16px;
+    }
+    .card h3 { font-size: 16.5px; margin-bottom: 10px; }
+
+    /* Callouts */
+    .callout {
+      border-radius: 12px; padding: 14px 16px; margin: 12px 0;
+      border: 1px solid var(--border); font-size: 14px;
+    }
+    .callout-info { background: var(--primary-soft); border-color: var(--primary-border); }
+    .callout-warn { background: var(--warn-soft); border-color: var(--warn-border); }
+    .callout-success { background: var(--success-soft); border-color: rgba(21,128,61,0.3); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td {
+      text-align: left; padding: 11px 12px;
+      border-bottom: 1px solid var(--border); vertical-align: top;
+    }
+    th {
+      background: var(--surface-alt); font-weight: 700;
+      font-size: 13px; color: var(--text-muted); white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* Tags */
+    .tag {
+      display: inline-block; font-size: 11.5px; font-weight: 700;
+      padding: 2px 8px; border-radius: 6px;
+      vertical-align: middle; margin-right: 4px;
+    }
+    .tag-free { background: var(--success-soft); color: var(--success); }
+    .tag-paid { background: var(--warn-soft); color: var(--warn); }
+    .tag-must { background: var(--primary-soft); color: var(--primary); }
+    .tag-hot { background: var(--danger-soft); color: var(--danger); }
+    .tag-opt { background: var(--purple-soft); color: var(--purple); }
+
+    /* Course Card */
+    details.course-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      scroll-margin-top: 22px;
+    }
+    details.course-card summary {
+      list-style: none; cursor: pointer;
+      padding: 18px 22px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; user-select: none;
+      transition: background 0.15s ease;
+    }
+    details.course-card summary::-webkit-details-marker { display: none; }
+    details.course-card summary:hover { background: var(--surface-alt); }
+
+    .course-head-left { display: flex; align-items: flex-start; gap: 14px; }
+    .order-circle {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: var(--primary); color: #fff;
+      font-weight: 800; font-size: 16px;
+      display: grid; place-items: center; flex-shrink: 0; margin-top: 2px;
+    }
+    .order-circle.alt { background: var(--accent); }
+    .order-circle.pro { background: #d97706; }
+    .course-name { font-size: 17px; font-weight: 800; line-height: 1.35; }
+    .course-meta {
+      margin-top: 4px; font-size: 13px; color: var(--text-muted);
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    }
+    .course-prog {
+      font-size: 13px; font-weight: 800; color: var(--text-muted);
+      white-space: nowrap; background: var(--surface-alt);
+      padding: 4px 10px; border-radius: 99px;
+    }
+
+    .course-body {
+      padding: 6px 22px 22px;
+      border-top: 1px solid var(--border);
+    }
+
+    .links-row {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin: 14px 0 14px;
+    }
+    .link-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 12px; border-radius: 9px;
+      background: var(--primary-soft); border: 1px solid var(--primary-border);
+      color: var(--primary); font-size: 13px; font-weight: 600;
+    }
+    .link-btn:hover { background: var(--primary); color: #fff; border-bottom-color: transparent; }
+
+    .why-line {
+      font-size: 14px; padding: 10px 14px; border-radius: 10px;
+      background: var(--surface-alt); margin-bottom: 12px;
+    }
+
+    .sub-heading {
+      font-size: 13.5px; font-weight: 800; color: var(--text-muted);
+      margin: 14px 0 6px; display: flex; align-items: center; gap: 6px;
+    }
+
+    .checklist { list-style: none; margin: 4px 0 10px; }
+    .checklist li {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 8px 10px; border-radius: 9px;
+      transition: background 0.12s ease;
+    }
+    .checklist li:hover { background: var(--surface-alt); }
+    .checklist input[type="checkbox"] {
+      margin-top: 4px; width: 17px; height: 17px;
+      accent-color: var(--primary); cursor: pointer; flex-shrink: 0;
+    }
+    .checklist label { cursor: pointer; flex: 1; font-size: 14.2px; }
+    .checklist li.done label { text-decoration: line-through; color: var(--text-muted); }
+
+    .skip-strip {
+      margin-top: 10px; padding: 10px 14px; border-radius: 10px;
+      background: var(--danger-soft); border-left: 4px solid var(--danger);
+      font-size: 13.5px;
+    }
+    .pass-strip {
+      margin-top: 10px; padding: 10px 14px; border-radius: 10px;
+      background: var(--accent-soft); border-left: 4px solid var(--accent);
+      font-size: 13.5px;
+    }
+
+    .avoid-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+    }
+    .avoid-item {
+      padding: 12px 14px; border-radius: 11px;
+      background: var(--surface-alt); border: 1px solid var(--border);
+      font-size: 13.8px;
+    }
+    .avoid-item strong { color: var(--danger); display: block; margin-bottom: 3px; }
+
+    /* Cloud Sync & Auth UI */
+    .sync-status { font-weight: 600; transition: color 0.15s ease; }
+    .sync-status[data-state="synced"] { color: var(--success); }
+    .sync-status[data-state="syncing"] { color: var(--primary); }
+    .sync-status[data-state="readonly"] { color: var(--warn); }
+    .sync-status[data-state="error"] { color: var(--danger); }
+
+    .btn-primary-soft {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+    .btn-primary-soft:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-span-2 { grid-column: 1 / -1; }
+
+    .migrate-banner {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .migrate-banner[hidden] { display: none; }
+    .migrate-actions { display: flex; gap: 6px; }
+    .migrate-actions .btn { flex: 1; padding: 5px 8px; font-size: 12px; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(3px);
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+    }
+    .modal-backdrop[hidden] { display: none; }
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+    .modal-card h3 { font-size: 17px; font-weight: 800; margin-bottom: 6px; }
+    .modal-desc { font-size: 13px; color: var(--text-muted); margin-bottom: 14px; }
+    .modal-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 8px;
+    }
+    .modal-input:focus { border-color: var(--primary); }
+    .modal-error {
+      min-height: 18px;
+      font-size: 12.5px;
+      color: var(--danger);
+      margin-bottom: 10px;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .modal-actions .btn { padding: 8px 14px; }
+
+    .toast-container {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 110;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.18);
+      max-width: 320px;
+      animation: toastIn 0.2s ease;
+    }
+    .toast.success { border-left-color: var(--success); }
+    .toast.warn { border-left-color: var(--warn); }
+    .toast.error { border-left-color: var(--danger); }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 980px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); box-shadow: 0 0 40px rgba(0,0,0,0.28); }
+      .mobile-bar { display: flex; }
+      .main { margin-left: 0; padding: 20px 16px 60px; }
+      .pipeline { grid-template-columns: repeat(2, 1fr); }
+      .avoid-grid { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      .sidebar, .mobile-bar, .no-print { display: none !important; }
+      .main { margin-left: 0; padding: 0; max-width: 100%; }
+      details.course-card { break-inside: avoid; }
+      .hero { background: #1e40af !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <div class="mobile-bar">
+    <strong>韦东山 BSP 选课与顺序</strong>
+    <div style="display:flex;gap:8px;">
+      <button class="btn" id="mobileMenuBtn">目录</button>
+      <button class="btn" id="mobileThemeBtn">切换主题</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon">100</div>
+        <div>
+          <div class="brand-title">韦东山 BSP 选课指南</div>
+          <div class="brand-sub">全部链接已浏览器实测可用</div>
+        </div>
+      </div>
+
+      <div class="progress-box">
+        <div class="progress-header">
+          <span>课程章节打卡</span>
+          <span class="progress-pct" id="totalPct">0%</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="totalBar"></div></div>
+        <div class="progress-meta">
+          <span id="totalDoneText">已完成 0 / 0 章</span>
+          <span id="syncStatus" class="sync-status" data-state="syncing">连接云端中...</span>
+        </div>
+        <div class="migrate-banner no-print" id="migrateBanner" hidden>
+          <span id="migrateText">检测到本机有历史打卡记录，是否同步到云端？</span>
+          <div class="migrate-actions">
+            <button class="btn btn-primary-soft" id="migrateBtn">同步上云</button>
+            <button class="btn" id="migrateDismissBtn">忽略</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-group">先看这里</div>
+      <a class="nav-link" href="#overview"><span>总顺序一览表</span></a>
+      <a class="nav-link" href="#buy"><span>买什么板子 &amp; 买哪些课</span></a>
+
+      <div class="nav-group">精确观看顺序（第 1 → 6 门）</div>
+      <a class="nav-link" href="#c1"><span>① 完全手册 第1~3篇</span><span class="nav-badge">5天</span></a>
+      <a class="nav-link" href="#c2"><span>② 完全手册 第4篇·应用</span><span class="nav-badge">7天</span></a>
+      <a class="nav-link" href="#c3"><span>③ 完全手册 第5篇·驱动入门</span><span class="nav-badge">12天</span></a>
+      <a class="nav-link" href="#c4"><span>④ Linux 驱动大全</span><span class="nav-badge">30天</span></a>
+      <a class="nav-link" href="#c5"><span>⑤ 系统移植（U-Boot/内核）</span><span class="nav-badge">8天</span></a>
+      <a class="nav-link" href="#c6"><span>⑥ 全志 Tina-BSP 专题</span><span class="nav-badge">14天</span></a>
+
+      <div class="nav-group">取舍与落地</div>
+      <a class="nav-link" href="#c7"><span>⑦ 可选进阶专题</span></a>
+      <a class="nav-link" href="#avoid"><span>百问网哪些课不要看</span></a>
+      <a class="nav-link" href="#timeline"><span>春招投递时间节点</span></a>
+
+      <div class="sidebar-actions no-print">
+        <button class="btn btn-primary-soft btn-span-2" id="authBtn">解锁云端打卡</button>
+        <button class="btn" id="themeBtn">深色模式</button>
+        <button class="btn" id="expandBtn">折叠全部</button>
+        <button class="btn" onclick="window.print()">打印/PDF</button>
+        <button class="btn btn-danger" id="resetBtn">重置打卡</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- HERO -->
+      <header class="hero" id="overview">
+        <span class="hero-tag">✅ 全部链接已逐一浏览器实测可访问 · 2026-12-30 更新 · 9~10h/天</span>
+        <h1>春招 Linux BSP 开发：韦东山到底学哪几门课？按什么顺序学？</h1>
+        <p>已彻底排查并替换掉所有失效/超时/加载失败的旧链接，全部采用<strong>百问网新版官网（100ask.net）实测有完整目录的课程直达地址</strong>。照着下面 <strong>6 门核心课程</strong> 的序号一门接一门刷完，就能直接对接明年 3~4 月春招。</p>
+
+        <div class="pipeline">
+          <a class="pipe-step" href="#c1">
+            <div class="pipe-num">第 1 门 · 免费</div>
+            <div class="pipe-name">完全手册 1~3篇</div>
+            <div class="pipe-time">环境/烧录 · 5天</div>
+          </a>
+          <a class="pipe-step" href="#c2">
+            <div class="pipe-num">第 2 门 · 免费</div>
+            <div class="pipe-name">完全手册 第4篇</div>
+            <div class="pipe-time">应用基础 · 7天</div>
+          </a>
+          <a class="pipe-step" href="#c3">
+            <div class="pipe-num">第 3 门 · 免费</div>
+            <div class="pipe-name">完全手册 第5篇</div>
+            <div class="pipe-time">驱动入门 · 12天</div>
+          </a>
+          <a class="pipe-step" href="#c4">
+            <div class="pipe-num">第 4 门 · 核心付费</div>
+            <div class="pipe-name">Linux 驱动大全</div>
+            <div class="pipe-time">内核子系统 · 30天</div>
+          </a>
+          <a class="pipe-step" href="#c5">
+            <div class="pipe-num">第 5 门 · 免费/系统</div>
+            <div class="pipe-name">系统移植篇</div>
+            <div class="pipe-time">U-Boot/内核 · 8天</div>
+          </a>
+          <a class="pipe-step" href="#c6">
+            <div class="pipe-num">第 6 门 · Pro付费</div>
+            <div class="pipe-name">全志 Tina-BSP</div>
+            <div class="pipe-time">原厂BringUp · 14天</div>
+          </a>
+        </div>
+      </header>
+
+      <!-- BUYING GUIDE & SUMMARY TABLE -->
+      <section id="buy">
+        <div class="section-title"><span class="section-num">0</span>先解决两个现实问题：买什么板子？总顺序一览</div>
+
+        <div class="callout callout-info">
+          <strong>一句话购买结论（最连贯、零环境折腾）：</strong><br/>
+          ① <strong>现在立刻买</strong>：百问网官方店买 <code>100ASK_IMX6ULL Pro</code>（带 7 寸屏套餐）+ 开通<strong>《Linux 驱动大全》</strong>课程权限（咨询客服问有没有“板+课”组合价）。<strong>第 1 ~ 5 门课全部用这一块板子学完！</strong><br/>
+          ② <strong>学完第 5 门课后再买（约第 10 周）</strong>：买 <code>100ASK_T113s4 / T113 Pro</code> + <strong>《全志 Tina-BSP》</strong>，用 2 周跑通原厂 SDK Bring-up 与量产课。<br/>
+          ③ 顺手花 ¥35 买一个 <strong>24MHz 8通道 USB 逻辑分析仪</strong>（抓 I2C/SPI 波形用），全程受用。
+        </div>
+
+        <div class="card">
+          <h3>6 门课程总览（按每天 9~10 小时，合计约 76 个学习日 ≈ 12.5 周刷完，留 3~4 周给春招面试）</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>顺序</th>
+                  <th>官方课程名称</th>
+                  <th>讲师/平台</th>
+                  <th>费用</th>
+                  <th>配套板卡</th>
+                  <th>预计天数</th>
+                  <th>已实测直达入口</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>①</strong></td>
+                  <td>第 1~3 篇：新学习路线、环境搭建与开发板操作（IMX6ULL_Pro）</td>
+                  <td>韦东山（百问网）</td>
+                  <td><span class="tag tag-free">免费</span></td>
+                  <td>IMX6ULL Pro</td>
+                  <td><strong>5 天</strong></td>
+                  <td><a target="_blank" href="https://100ask.net/course/xiaoe-26119076efceb3fdfc20116380f764ed">第3篇(75节)</a> · <a target="_blank" href="https://www.bilibili.com/video/BV1w4411B7a4/">B站121集</a></td>
+                </tr>
+                <tr>
+                  <td><strong>②</strong></td>
+                  <td>第 4 篇：嵌入式 Linux 应用开发基础知识</td>
+                  <td>韦东山（百问网）</td>
+                  <td><span class="tag tag-free">免费</span></td>
+                  <td>IMX6ULL Pro</td>
+                  <td><strong>7 天</strong></td>
+                  <td><a target="_blank" href="https://100ask.net/course/xiaoe-0cbcc782d5db15a77e067f2086b07619">第4篇直达(11章)</a> · <a target="_blank" href="https://gitee.com/weidongshan/ELADCMSE">书稿仓库</a></td>
+                </tr>
+                <tr>
+                  <td><strong>③</strong></td>
+                  <td>第 5 篇：嵌入式 Linux 驱动开发基础知识（含免费 70 天驱动入门）</td>
+                  <td>韦东山（百问网）</td>
+                  <td><span class="tag tag-free">免费</span></td>
+                  <td>IMX6ULL Pro</td>
+                  <td><strong>12 天</strong></td>
+                  <td><a target="_blank" href="https://100ask.net/course/xiaoe-341f816645dcea3a36ed3adfe82fa305">第5篇(20节)</a> · <a target="_blank" href="https://100ask.net/course/xiaoe-c3f59eb2cbe8e339f7794685149e8514">70天免费课(161节)</a></td>
+                </tr>
+                <tr>
+                  <td><strong>④</strong></td>
+                  <td>嵌入式 Linux 全新系列教程之 <strong>Linux 驱动大全</strong>（IMX6ULL）</td>
+                  <td>韦东山（百问网）</td>
+                  <td><span class="tag tag-paid">付费核心</span></td>
+                  <td>IMX6ULL Pro</td>
+                  <td><strong>30 天</strong></td>
+                  <td><a target="_blank" href="https://100ask.net/course/linux-driver">驱动大全直达</a> · <a target="_blank" href="https://100ask.net/ai-agent/pro/linux-driver">PRO专题页</a></td>
+                </tr>
+                <tr>
+                  <td><strong>⑤</strong></td>
+                  <td>U-Boot 移植 + Linux 系统移植与根文件系统构建（IMX6ULL）</td>
+                  <td>韦东山 + 正点原子</td>
+                  <td><span class="tag tag-free">免费+系统</span></td>
+                  <td>IMX6ULL Pro</td>
+                  <td><strong>8 天</strong></td>
+                  <td><a target="_blank" href="https://100ask.net/course/52">韦东山U-Boot(32节)</a> · <a target="_blank" href="https://www.bilibili.com/video/BV12E411h71h/">正点原子移植(56集)</a></td>
+                </tr>
+                <tr>
+                  <td><strong>⑥</strong></td>
+                  <td>全志 Tina-BSP 专题课程（一板通百板通 · T113S4 / T113s3）</td>
+                  <td>韦东山（百问网 Pro）</td>
+                  <td><span class="tag tag-paid">Pro 付费</span></td>
+                  <td>T113 Pro / S4</td>
+                  <td><strong>14 天</strong></td>
+                  <td><a target="_blank" href="https://100ask.net/ai-agent/pro/tina-bsp">Tina-BSP专题</a> · <a target="_blank" href="https://100ask.net/course/48">Tina5课程(62节)</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout callout-warn" style="margin-top:12px;">
+            <strong>为什么必须把你最初问的 <code>tina-bsp</code> 排在第 6 门，而不是第 1 门？</strong><br/>
+            因为 <code>tina-bsp</code> 讲的是全志原厂大 SDK 的裁剪、分区、Bring-up 和量产打包，默认你已经懂 Linux 驱动和设备树。先刷完 ①→⑤ 把标准 Linux 驱动和系统移植打透，再用 2 周看 ⑥，就能一眼看透原厂 SDK 背后的标准机制，两门结合直接达到春招 BSP 录用水平！
+          </div>
+        </div>
+      </section>
+
+      <!-- COURSE BY COURSE -->
+      <section>
+        <div class="section-title"><span class="section-num">1</span>逐门课程精确目录与观看顺序（看哪章 / 跳哪章全标好）</div>
+
+        <!-- COURSE 1 -->
+        <details class="course-card" id="c1" open>
+          <summary>
+            <div class="course-head-left">
+              <div class="order-circle">1</div>
+              <div>
+                <div class="course-name">韦东山《嵌入式 Linux 应用开发完全手册（第2版）》第 1 ~ 3 篇</div>
+                <div class="course-meta">
+                  <span class="tag tag-free">免费</span>
+                  <span>硬件：100ASK_IMX6ULL Pro</span>
+                  <span>耗时：5 天（约 45~50 小时）</span>
+                  <span>建议日期：12.31 – 01.05</span>
+                </div>
+              </div>
+            </div>
+            <span class="course-prog" data-course-progress="c1"></span>
+          </summary>
+          <div class="course-body">
+            <div class="links-row">
+              <a class="link-btn" target="_blank" href="https://100ask.net/course/xiaoe-02bae3cf33a30faea33aff13b999f7c7">🎬 第 1 篇：路线与资料（2节）</a>
+              <a class="link-btn" target="_blank" href="https://100ask.net/course/xiaoe-26119076efceb3fdfc20116380f764ed">🎬 第 3 篇：环境搭建与板卡操作（75节）</a>
+              <a class="link-btn" target="_blank" href="https://100ask.net/course/bilibili-bv1zv411u7h9">🎬 第 3 篇 IMX6ULL_Pro 精简版（11节）</a>
+              <a class="link-btn" target="_blank" href="https://www.bilibili.com/video/BV1w4411B7a4/">📺 B站 IMX6ULL 全集（121集）</a>
+              <a class="link-btn" target="_blank" href="https://100ask.net/download/course/31">💾 IMX6ULL Pro 新版资料下载中心</a>
+              <a class="link-btn" target="_blank" href="https://download.100ask.net/books/Linux/ELADCM2/index.html">📘 完全手册第二版 PDF/WORD 下载</a>
+              <a class="link-btn" target="_blank" href="https://linux.100ask.net/">🧭 韦东山 Linux 文档主站</a>
+            </div>
+            <div class="why-line"><strong>学这门的目的：</strong>不要自己瞎折腾环境！直接从 <a target="_blank" href="https://100ask.net/download/course/31">IMX6ULL Pro 新版下载中心</a> 下好官方配好的 Ubuntu 虚拟机镜像，跟着第 3 篇把串口、烧录、交叉编译工具链、TFTP/NFS 一次配顺。</div>
+            <div class="sub-heading">精确观看章节（全看，1.5x 速快进）</div>
+            <ul class="checklist" data-course="c1">
+              <li><input type="checkbox" id="c1_1"><label for="c1_1"><span class="tag tag-must">必看</span><strong>第 1 篇：新学习路线、教程介绍、资料下载</strong> — 拉取百问网入门源码仓（<a target="_blank" href="https://gitee.com/weidongshan/01_all_series_quickstart">gitee.com/weidongshan/01_all_series_quickstart</a>），下载完全手册第 2 版电子书与官方 Ubuntu 虚拟机镜像。</label></li>
+              <li><input type="checkbox" id="c1_2"><label for="c1_2"><span class="tag tag-must">必看</span><strong>第 2 篇：安装虚拟机、Ubuntu 基本操作与常用命令</strong> — 等开发板快递这 2~3 天先把这一篇刷完，熟练终端命令、文件权限、VMware 网络与 Git。</label></li>
+              <li><input type="checkbox" id="c1_3"><label for="c1_3"><span class="tag tag-must">必看</span><strong>第 3 篇：环境搭建与开发板操作（IMX6ULL_Pro）</strong> — 板子到货当天跟着做：串口登录、系统烧录、配置交叉编译工具链、<strong>打通 Ubuntu 与开发板互 ping + NFS 挂载</strong>。</label></li>
+            </ul>
+            <div class="pass-strip"><strong>过关标志：</strong>在 Ubuntu 里交叉编译一个 <code>hello.c</code>，放到 NFS 共享目录，在开发板串口里敲 <code>./hello</code> 直接运行成功，立刻切下一门！</div>
+          </div>
+        </details>
+
+        <!-- COURSE 2 -->
+        <details class="course-card" id="c2" open>
+          <summary>
+            <div class="course-head-left">
+              <div class="order-circle">2</div>
+              <div>
+                <div class="course-name">韦东山《嵌入式 Linux 应用开发完全手册（第2版）》第 4 篇 · 应用开发基础</div>
+                <div class="course-meta">
+                  <span class="tag tag-free">免费</span>
+                  <span>硬件：100ASK_IMX6ULL Pro</span>
+                  <span>耗时：7 天（约 65 小时）</span>
+                  <span>建议日期：01.06 – 01.13</span>
+                </div>
+              </div>
+            </div>
+            <span class="course-prog" data-course-progress="c2"></span>
+          </summary>
+          <div class="course-body">
+            <div class="links-row">
+              <a class="link-btn" target="_blank" href="https://100ask.net/course/xiaoe-0cbcc782d5db15a77e067f2086b07619">🎬 第 4 篇官方直达课页（11大章）</a>
+              <a class="link-btn" target="_blank" href="https://100ask.net/course/bilibili-bv1w4411b7a4">📺 官网 B站 121 集索引页</a>
+              <a class="link-btn" target="_blank" href="https://gitee.com/weidongshan/ELADCMSE">📘 完全手册第 2 版书稿 Gitee 仓</a>
+              <a class="link-btn" target="_blank" href="https://gitee.com/weidongshan/01_all_series_quickstart">💻 配套入门源码 Gitee 仓</a>
+            </div>
+            <div class="why-line"><strong>学这门的目的：</strong>韦东山讲驱动前必铺垫的一篇。重点不是为了做应用工程师，而是学会 <strong>GCC / Makefile</strong>，以及理解用户态 <code>open/read/write/ioctl/poll/mmap</code> 是如何调用底层驱动的。</div>
+            <div class="sub-heading">精确观看章节（只看和驱动/BSP强相关的章节！）</div>
+            <ul class="checklist" data-course="c2">
+              <li><input type="checkbox" id="c2_1"><label for="c2_1"><span class="tag tag-hot">必看</span><strong>HelloWorld 背后没那么简单 &amp; GCC 编译器的使用</strong> — 吃透编译链接、静态库/动态库、交叉编译选项。</label></li>
+              <li><input type="checkbox" id="c2_2"><label for="c2_2"><span class="tag tag-hot">必看</span><strong>Makefile 的使用</strong> — 全部跟敲！后面看内核 Makefile、写驱动编译 Makefile 全靠这一章。</label></li>
+              <li><input type="checkbox" id="c2_3"><label for="c2_3"><span class="tag tag-hot">必看</span><strong>文件 I/O</strong> — 吃透 <code>open/read/write/lseek/ioctl/fcntl/mmap</code>，重点理解系统调用如何进入内核。</label></li>
+              <li><input type="checkbox" id="c2_4"><label for="c2_4"><span class="tag tag-must">必看</span><strong>Framebuffer 应用编程（前几节即可）&amp; Input 输入应用编程</strong> — 学会 APP 怎么读写 <code>/dev/fb0</code> 和 <code>/dev/input/event*</code>（包含 <code>poll/select</code>、阻塞/非阻塞、异步通知的应用层写法），直接给驱动学习做铺垫。</label></li>
+              <li><input type="checkbox" id="c2_5"><label for="c2_5"><span class="tag tag-must">必看</span><strong>多线程编程 &amp; 串口/网络编程基础</strong> — 掌握 <code>pthread</code>、互斥锁、串口收发（termios），网络编程看懂 TCP/UDP 基本收发即可，不用深陷。</label></li>
+            </ul>
+            <div class="skip-strip"><strong>这一门里直接跳过的章节（省出 2~3 周！）：</strong>❌ 文字显示与 Freetype 矢量字体、❌ 图像处理、❌ 第 6 篇《嵌入式 Linux 项目实战》（电子书/数码相框/量产工具应用层）、❌ Qt / LVGL 界面部分。这些全是应用层内容，不要碰！</div>
+          </div>
+        </details>
+
+        <!-- COURSE 3 -->
+        <details class="course-card" id="c3" open>
+          <summary>
+            <div class="course-head-left">
+              <div class="order-circle">3</div>
+              <div>
+                <div class="course-name">韦东山《嵌入式 Linux 驱动开发基础知识》（第 5 篇 + 免费 70 天驱动入门）</div>
+                <div class="course-meta">
+                  <span class="tag tag-free">免费</span>
+                  <span>硬件：100ASK_IMX6ULL Pro</span>
+                  <span>耗时：12 天（约 110 小时）</span>
+                  <span>建议日期：01.14 – 01.27</span>
+                </div>
+              </div>
+            </div>
+            <span class="course-prog" data-course-progress="c3"></span>
+          </summary>
+          <div class="course-body">
+            <div class="links-row">
+              <a class="link-btn" target="_blank" href="https://100ask.net/course/xiaoe-341f816645dcea3a36ed3adfe82fa305">🎬 第 5 篇：驱动开发基础知识（20节 · 18.4h）</a>
+              <a class="link-btn" target="_blank" href="https://100ask.net/course/xiaoe-c3f59eb2cbe8e339f7794685149e8514">🎬 免费实战课堂：70天 Linux 驱动快速入门（161节）</a>
+              <a class="link-btn" target="_blank" href="https://space.bilibili.com/275908810">📺 韦东山 B 站官方主页</a>
+            </div>
+            <div class="why-line"><strong>学这门的目的：</strong>全网公认的 Linux 驱动最佳入门课，把你的思维从 STM32 单片机平滑过渡到 Linux 内核。先完整刷完 <strong>第 5 篇（20 节核心主线）</strong>；遇到哪块实操不熟，去旁边免费的 <strong>70 天驱动入门</strong> 对应章节补练即可。</div>
+            <div class="sub-heading">按第 5 篇真实目录顺序全看（1 节都不要跳！）</div>
+            <ul class="checklist" data-course="c3">
+              <li><input type="checkbox" id="c3_1"><label for="c3_1"><span class="tag tag-must">必看</span><strong>Hello 驱动（不涉及硬件操作）</strong> — 写人生第一个 <code>.ko</code> 驱动模块，掌握 <code>file_operations</code>、<code>insmod/rmmod</code>、<code>copy_to_user/copy_from_user</code>。</label></li>
+              <li><input type="checkbox" id="c3_2"><label for="c3_2"><span class="tag tag-must">必看</span><strong>硬件知识_LED 原理图 → 普适/具体单板 GPIO 操作 → LED 驱动程序框架与实现</strong> — 学会用 <code>ioremap</code> 在 Linux 下操作寄存器点亮 LED。</label></li>
+              <li><input type="checkbox" id="c3_3"><label for="c3_3"><span class="tag tag-hot">核心思想</span><strong>驱动设计的思想：面向对象 / 分层 / 分离</strong> — 理解韦东山总结的 Linux 驱动灵魂，后面看所有复杂子系统都会一通百通。</label></li>
+              <li><input type="checkbox" id="c3_4"><label for="c3_4"><span class="tag tag-hot">面试必考</span><strong>驱动进化之路：总线设备驱动模型（Platform）+ LED 改造</strong> — 彻底搞懂 <code>platform_device</code> 与 <code>platform_driver</code> 如何匹配触发 <code>probe</code>。</label></li>
+              <li><input type="checkbox" id="c3_5"><label for="c3_5"><span class="tag tag-hot">面试必考</span><strong>驱动进化之路：设备树的引入及简明教程 + LED 改造</strong> — 彻底搞懂 DTS 语法、DTB 编译、内核解析流程。</label></li>
+              <li><input type="checkbox" id="c3_6"><label for="c3_6"><span class="tag tag-must">必看</span><strong>APP 读取按键值 → 查询方式按键驱动 → 异常与中断的概念及处理流程</strong> — 打通外部中断、休眠与唤醒、POLL 机制、异步通知、定时器消抖。</label></li>
+            </ul>
+            <div class="pass-strip"><strong>过关标志：</strong>看完这一篇后，合上视频能自己改设备树、编译 <code>.dtb</code>，写出一个 Platform + 设备树 + 中断 + 休眠唤醒的按键驱动。</div>
+          </div>
+        </details>
+
+        <!-- COURSE 4 -->
+        <details class="course-card" id="c4" open>
+          <summary>
+            <div class="course-head-left">
+              <div class="order-circle">4</div>
+              <div>
+                <div class="course-name">韦东山《嵌入式 Linux 全新系列教程之驱动大全》（基于 IMX6ULL · 73.4 小时）</div>
+                <div class="course-meta">
+                  <span class="tag tag-paid">核心付费课（源码与文档开源）</span>
+                  <span>硬件：100ASK_IMX6ULL Pro</span>
+                  <span>耗时：30 天（约 270~300 小时）</span>
+                  <span>建议日期：01.28 – 03.02</span>
+                </div>
+              </div>
+            </div>
+            <span class="course-prog" data-course-progress="c4"></span>
+          </summary>
+          <div class="course-body">
+            <div class="links-row">
+              <a class="link-btn" target="_blank" href="https://100ask.net/course/linux-driver">🎬 驱动大全主课程页（14个章节组）</a>
+              <a class="link-btn" target="_blank" href="https://100ask.net/ai-agent/pro/linux-driver">🚀 驱动大全 PRO 专题总览页</a>
+              <a class="link-btn" target="_blank" href="https://100ask.net/download/course/6">💾 驱动大全资料与网盘下载页</a>
+              <a class="link-btn" target="_blank" href="https://gitee.com/weidongshan/doc_and_source_for_drivers">💻 Gitee 开源文档与源码（国内快）</a>
+              <a class="link-btn" target="_blank" href="https://github.com/100askTeam/Linux-doc_and_source_for_drivers">💻 GitHub 配套源码仓库</a>
+            </div>
+            <div class="why-line"><strong>学这门的目的：</strong><strong>这门课直接决定你春招能不能过技术面！</strong>原课含 14 个章节组，<strong>不要按目录顺序傻傻从第 3 章 LCD 死磕到底</strong>，请严格按下面<strong>按春招面试权重重排后的顺序</strong>看！（注：原 <code>ldd.100ask.net</code> 站点目前访问超时卡死，文档和源码请直接用上方 <strong>Gitee 仓库</strong> 和 <strong>PRO 专题页</strong>。）</div>
+
+            <div class="sub-heading">第一优先级：核心必看 7 章（约 22 天，全部精看 + 敲代码 + 画框架图）</div>
+            <ul class="checklist" data-course="c4">
+              <li><input type="checkbox" id="c4_1"><label for="c4_1"><span class="tag tag-must">顺序 1</span><strong>第 1 章：导学介绍</strong> + <strong>第 2 章：同步与互斥</strong>（约 3 天）— 原子操作、自旋锁（Spinlock）、信号量（Semaphore）、互斥量（Mutex）。<span class="tag tag-hot">面试 100% 必问</span></label></li>
+              <li><input type="checkbox" id="c4_2"><label for="c4_2"><span class="tag tag-must">顺序 2</span><strong>第 6 章：Pinctrl 子系统</strong> + <strong>第 7 章：GPIO 子系统</strong>（约 4 天）— 学会看懂原厂设备树里的引脚配置、<code>gpiod</code> API，并跟着写一遍虚拟 Pinctrl 理解底层构造过程。</label></li>
+              <li><input type="checkbox" id="c4_3"><label for="c4_3"><span class="tag tag-must">顺序 3</span><strong>第 8 章：Interrupt 中断子系统</strong>（约 4 天）— GIC 中断控制器、链式与层级中断、IRQ Domain、中断上下半部（Tasklet/Workqueue/线程化中断）。<span class="tag tag-hot">面试必考</span></label></li>
+              <li><input type="checkbox" id="c4_4"><label for="c4_4"><span class="tag tag-must">顺序 4</span><strong>第 5 章：Input 输入子系统</strong>（约 3 天 · <a target="_blank" href="https://100ask.net/course/66">单课直达 18 节</a>）— <code>input_dev</code>、<code>input_handler</code>、触摸屏与按键驱动完整编写与验证。</label></li>
+              <li><input type="checkbox" id="c4_5"><label for="c4_5"><span class="tag tag-must">顺序 5</span><strong>第 4 章：I2C 子系统</strong>（约 4 天 · <a target="_blank" href="https://100ask.net/course/xiaoe-57ce22eea94b55262c2ac89577f73de0">单课直达 15 节</a>）— I2C/SMBus 协议、<code>i2c-tools</code>、<code>i2c-dev</code>、<code>i2c_driver/i2c_client/i2c_adapter</code>、GPIO 模拟 I2C 与芯片控制器驱动。<span class="tag tag-hot">BSP 最高频总线</span></label></li>
+              <li><input type="checkbox" id="c4_6"><label for="c4_6"><span class="tag tag-must">顺序 6</span><strong>第 11 章：SPI 子系统</strong>（约 4 天）— SPI 协议、设备树处理、<code>spidev</code>、SPI 设备驱动（DAC/OLED）与 <code>spi_master</code> 控制器驱动。<span class="tag tag-hot">BSP 最高频总线</span></label></li>
+            </ul>
+
+            <div class="sub-heading">第二优先级：专项拔高（约 8 天，以下选 1~2 章精看即可，别贪多！）</div>
+            <ul class="checklist" data-course="c4_opt">
+              <li><input type="checkbox" id="c4_7"><label for="c4_7"><span class="tag tag-opt">推荐选 1</span><strong>第 3 章：LCD 显示子系统</strong>（<a target="_blank" href="https://100ask.net/course/xiaoe-12d15bf8fd4de51da4cbe0d072f957d9">单课直达 19 节</a>）— 8080/TFT-RGB 时序、IMX6ULL LCD 控制器、Framebuffer 驱动与双缓冲（投工控、显控、座舱极常问）。</label></li>
+              <li><input type="checkbox" id="c4_8"><label for="c4_8"><span class="tag tag-opt">推荐选 2</span><strong>第 9 章：UART 串口子系统</strong>（<a target="_blank" href="https://100ask.net/course/xiaoe-be197abf79fd04d30cf5427cb109cf7b">单课直达 21 节</a>）— TTY 架构、<code>uart_port / uart_driver</code>、虚拟 UART 与 <code>printk</code> 底层分析，通用性极高。</label></li>
+              <li><input type="checkbox" id="c4_9"><label for="c4_9"><span class="tag tag-opt">按行业选看</span><strong>第 12 章：USB 驱动专题</strong>（<a target="_blank" href="https://100ask.net/course/xiaoe-41ce0718280d1ea348467bbbdb232644">单课直达 40 节</a>）<strong>或</strong> 驱动大全中的 <strong>V4L2 摄像头子系统</strong>（投安防/车载/视觉选）。</label></li>
+            </ul>
+            <div class="skip-strip"><strong>这门课里可以暂缓跳过的章节：</strong>❌ 第 10 章《PCI 和 PCIe 子系统》（<a target="_blank" href="https://100ask.net/course/56">仅作备查</a>）——IMX6ULL 本身不带 PCIe，校招/初阶 BSP 较少深挖 PCIe 驱动，留到入职后再学。</div>
+          </div>
+        </details>
+
+        <!-- COURSE 5 -->
+        <details class="course-card" id="c5" open>
+          <summary>
+            <div class="course-head-left">
+              <div class="order-circle alt">5</div>
+              <div>
+                <div class="course-name">系统移植核心课：韦东山 U-Boot 移植 + 正点原子 IMX6ULL 系统移植篇</div>
+                <div class="course-meta">
+                  <span class="tag tag-free">免费为主</span>
+                  <span>硬件：继续用 100ASK_IMX6ULL Pro</span>
+                  <span>耗时：8 天（约 72 小时）</span>
+                  <span>建议日期：03.03 – 03.11</span>
+                </div>
+              </div>
+            </div>
+            <span class="course-prog" data-course-progress="c5"></span>
+          </summary>
+          <div class="course-body">
+            <div class="links-row">
+              <a class="link-btn" target="_blank" href="https://100ask.net/course/52">🎬 韦东山《u-boot完全分析与移植》（32节·适用IMX6ULL）</a>
+              <a class="link-btn" target="_blank" href="https://www.bilibili.com/video/BV12E411h71h/">📺 正点原子《IMX6ULL 系统移植与根文件系统构建》（B站免费 56 集）</a>
+              <a class="link-btn" target="_blank" href="https://100ask.net/course/xiaoe-f40c9841c913195dc5a45b66ef214358">🎬 韦东山免费【毕业班】系统移植原理篇（51节）</a>
+              <a class="link-btn" target="_blank" href="https://100ask.net/download/course/31">💾 IMX6ULL Pro Buildroot 与移植资料</a>
+            </div>
+            <div class="why-line"><strong>怎么搭配这两门课最省时间？</strong>用 <strong>韦东山《u-boot完全分析与移植》</strong> 吃透 U-Boot 启动源码和原理，用 <strong>正点原子 B 站免费的 56 集 IMX6ULL 系统移植课</strong> 跟着实操一遍 U-Boot 移植、Linux 内核移植和 Busybox 根文件系统构建（注：正点原子官网文档站当前 502 不可访问，直接跟着 B 站视频操作 + 结合百问网 IMX6ULL 源码即可）。</div>
+            <div class="sub-heading">精确观看顺序（4 大核心模块全看）</div>
+            <ul class="checklist" data-course="c5">
+              <li><input type="checkbox" id="c5_1"><label for="c5_1"><span class="tag tag-hot">必看</span><strong>模块一：U-Boot 启动流程与移植</strong>（3 天）— 先看韦东山 <a target="_blank" href="https://100ask.net/course/52">u-boot完全分析与移植</a> 吃透启动链与传参，再对照正点原子 <a target="_blank" href="https://www.bilibili.com/video/BV12E411h71h/">BV12E411h71h</a> 实操新增单板配置。</label></li>
+              <li><input type="checkbox" id="c5_2"><label for="c5_2"><span class="tag tag-hot">必看</span><strong>模块二：Linux 内核移植与裁剪</strong>（2 天）— 从源码编译 <code>zImage</code> 与 <code>.dtb</code>、添加自己单板的 <code>defconfig</code> 和设备树、理解内核 <code>menuconfig</code> 与 Kconfig。</label></li>
+              <li><input type="checkbox" id="c5_3"><label for="c5_3"><span class="tag tag-must">必看</span><strong>模块三：Busybox 手工构建根文件系统</strong>（1.5 天）— 彻底明白 <code>/bin /lib /etc/inittab /etc/init.d/rcS</code> 是怎么拼出一个最小 Linux 系统的。</label></li>
+              <li><input type="checkbox" id="c5_4"><label for="c5_4"><span class="tag tag-must">必看</span><strong>模块四：Buildroot 自动化构建根文件系统</strong>（1.5 天）— 跟着百问网 <a target="_blank" href="https://linux.100ask.net/">linux.100ask.net</a> 与 <a target="_blank" href="https://100ask.net/download/course/31">IMX6ULL Pro 资料</a> 编通一次 Buildroot。</label></li>
+            </ul>
+            <div class="pass-strip"><strong>过关标志：</strong>能从头自己编译出 <code>u-boot.imx + zImage + 自改.dtb + rootfs</code> 并烧录进板子成功启动；能口述“从芯片上电到进入 Linux 命令行”的完整过程。</div>
+          </div>
+        </details>
+
+        <!-- COURSE 6 -->
+        <details class="course-card" id="c6" open>
+          <summary>
+            <div class="course-head-left">
+              <div class="order-circle pro">6</div>
+              <div>
+                <div class="course-name">韦东山《全志 Tina-BSP 专题课程》（一板通百板通 · T113S4 / T113s3）</div>
+                <div class="course-meta">
+                  <span class="tag tag-paid">百问网 Pro 专题课</span>
+                  <span>硬件：100ASK_T113s4 / T113 Pro</span>
+                  <span>耗时：14 天（约 125 小时）</span>
+                  <span>建议日期：03.12 – 03.26</span>
+                </div>
+              </div>
+            </div>
+            <span class="course-prog" data-course-progress="c6"></span>
+          </summary>
+          <div class="course-body">
+            <div class="links-row">
+              <a class="link-btn" target="_blank" href="https://100ask.net/ai-agent/pro/tina-bsp">🚀 Tina-BSP PRO 专题总页</a>
+              <a class="link-btn" target="_blank" href="https://100ask.net/course/48">🎬 Tina5SDK T113S4 主课程（62节）</a>
+              <a class="link-btn" target="_blank" href="https://100ask.net/course/46">🎬 Tina4SDK T113s3 课程（26节）</a>
+              <a class="link-btn" target="_blank" href="https://100ask.net/course/124">📺 B站 T113 公开入门课（23节）</a>
+              <a class="link-btn" target="_blank" href="https://docs.100ask.net/TinaSDK/">📘 Tina-SDK 在线手册（秒开镜像）</a>
+              <a class="link-btn" target="_blank" href="https://docs.100ask.net/T113s3-Pro/">🛠️ T113s3-Pro 新版文档中心</a>
+              <a class="link-btn" target="_blank" href="https://100ask.net/download/course/20">💾 T113_Pro 新版下载页</a>
+              <a class="link-btn" target="_blank" href="https://100ask.net/download/course/4">💾 BSP 全志系列资料下载页</a>
+            </div>
+            <div class="why-line"><strong>学这门的目的：</strong>这是你最初问的那门课！放在第 6 门来学，价值最大化——把前 5 门学到的标准 Linux 驱动与系统移植知识，真正落地到<strong>企业量产级原厂大 SDK（全志 Tina SDK 5.0）</strong>的板级 Bring-up、存储分区、启动裁剪与工厂打包全流程上，直接成为简历里最有含金量的 BSP 项目！（注意：购板时看清课程配套的是 T113s4 还是 T113s3，优先选最新 <strong>Tina5SDK 62 节</strong> 对应的板卡。）</div>
+            <div class="sub-heading">按课程两期顺序全刷（一节不漏）</div>
+            <ul class="checklist" data-course="c6">
+              <li><input type="checkbox" id="c6_1"><label for="c6_1"><span class="tag tag-must">第一期</span><strong>Tina SDK 环境与目录剖析 + 系统构建与多介质烧录闭环</strong>（3 天）— 掌握受控原厂 SDK 构建机制、串口日志追踪、SPI NAND / eMMC / TF 卡烧录。</label></li>
+              <li><input type="checkbox" id="c6_2"><label for="c6_2"><span class="tag tag-must">第一期</span><strong>Bootloader 与内核独立更新 + 存储分区对比与轻量化裁剪</strong>（2 天）— 掌握日常快速单编替换内核/设备树的工作流。</label></li>
+              <li><input type="checkbox" id="c6_3"><label for="c6_3"><span class="tag tag-hot">第二期·核心</span><strong>硬件原理图核对 + Boot0 / U-Boot 板级适配</strong>（3 天）— 对照原理图核查电源时序、DDR、引脚复用、存储启动配置；主动对比全志 Boot0 与 IMX6ULL 的差异。</label></li>
+              <li><input type="checkbox" id="c6_4"><label for="c6_4"><span class="tag tag-hot">第二期·核心</span><strong>Linux 内核与设备树 Bring-up + 外设驱动使能</strong>（3 天）— 打通 Kernel 与 DTS 节点编写，结合你在《驱动大全》学的知识，顺手在 T113 上移植/调试 1~2 个外设驱动。</label></li>
+              <li><input type="checkbox" id="c6_5"><label for="c6_5"><span class="tag tag-hot">第二期·简历亮点</span><strong>RootFS 裁剪与启动耗时优化 + <code>sys_partition</code> 量产烧录打包</strong>（3 天）— 记录真实的体积压缩与开机提速数据，直接写进春招简历！</label></li>
+            </ul>
+            <div class="pass-strip"><strong>过关标志：</strong>至此你已完整打通 <strong>NXP i.MX6ULL（标准驱动+系统移植） + 全志 T113（原厂 SDK Bring-up+量产）</strong> 双平台闭环！</div>
+          </div>
+        </details>
+
+        <!-- COURSE 7 OPTIONAL -->
+        <details class="course-card" id="c7">
+          <summary>
+            <div class="course-head-left">
+              <div class="order-circle" style="background:var(--purple);">+</div>
+              <div>
+                <div class="course-name">【可选加餐】百问网已实测可用的实战小项目 / 专项课（仅提前刷完 ①~⑥ 再看）</div>
+                <div class="course-meta">
+                  <span class="tag tag-opt">按目标行业选学</span>
+                  <span>耗时：2~7 天</span>
+                </div>
+              </div>
+            </div>
+            <span class="course-prog" data-course-progress="c7"></span>
+          </summary>
+          <div class="course-body">
+            <div class="links-row">
+              <a class="link-btn" target="_blank" href="https://100ask.net/course/bilibili-bv1pfzzy9edx">🎬 T113s3 快速实现 WiFi 配网与无线 USB 共享（7节）</a>
+              <a class="link-btn" target="_blank" href="https://100ask.net/ai-agent/pro/v853-ai-media">🚀 全志 V853 音视频 MPP 专题（含音频模块）</a>
+              <a class="link-btn" target="_blank" href="https://100ask.net/course/49">🎬 全志多媒体 V85x 音视频开发（148节）</a>
+              <a class="link-btn" target="_blank" href="https://100ask.net/docs">📚 百问网新版文档中心（聚合 23 个文档站）</a>
+            </div>
+            <ul class="checklist" data-course="c7">
+              <li><input type="checkbox" id="c7_1"><label for="c7_1"><span class="tag tag-opt">联网/IoT方向 · 仅需半天</span><strong>全志 T113s3 WiFi 配网与无线 USB 设备共享小项目</strong>（7 节免费公开课，直接用你手里的 T113 板子就能跑通，顺手补齐 WiFi 配网经验）。</label></li>
+              <li><input type="checkbox" id="c7_2"><label for="c7_2"><span class="tag tag-opt">安防/音视频方向</span><strong>全志 V85x 音视频 MPP 专题</strong>（百问网目前没有独立纯 ALSA 单课，音频/视频编解码已整合在此专题中；只有明确投音视频/IPC 摄像头方向才需要看）。</label></li>
+            </ul>
+          </div>
+        </details>
+      </section>
+
+      <!-- WHAT TO AVOID -->
+      <section id="avoid">
+        <div class="section-title"><span class="section-num">2</span>避坑指南：百问网官网上这些课，春招找 BSP 千万别浪费时间看！</div>
+        <div class="card">
+          <p style="font-size:14px;color:var(--text-muted);margin-bottom:14px;">百问网课程极多，但很多是为了单片机、应用开发或 AI 视觉准备的。你的目标是 <strong>3~4 月春招拿 BSP Offer</strong>，以下课程请果断跳过：</p>
+          <div class="avoid-grid">
+            <div class="avoid-item">
+              <strong>❌ STM32 HAL 库 / FreeRTOS / 裸机开发</strong>
+              你已经有 STM32 基础了，Linux BSP 面试不会考单片机外设，也不要花几周学 ARM 裸机点灯，直接从课程 ① 进 Linux。
+            </div>
+            <div class="avoid-item">
+              <strong>❌ LVGL 专题 / Qt 图形界面开发</strong>
+              这是偏嵌入式应用/GUI 工程师的方向，BSP 工程师负责把屏幕点亮（Framebuffer/DRM + 触摸屏 Input 驱动），不负责画界面。
+            </div>
+            <div class="avoid-item">
+              <strong>❌ 工业控制 Pro 专题（Modbus / 上位机）</strong>
+              属于工控协议与上位机/应用开发，跟底层 Linux 内核驱动和系统移植路线偏离较大。
+            </div>
+            <div class="avoid-item">
+              <strong>❌ 数码相框 / 电子书 / AI 模型部署</strong>
+              属于上层应用与端侧 AI 推理方向；除非你明确想转应用/AI 工程师，否则春招冲 BSP 不要分心看。
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TIMELINE & JOB APPLICATION -->
+      <section id="timeline">
+        <div class="section-title"><span class="section-num">3</span>把 6 门课对齐到春招时间节点（怎么配合投简历）</div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>时间段</th><th>对应课程进度</th><th>求职配合动作</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>1 月（W1 – W4）</strong><br/>12.31 – 01.27</td>
+                  <td>刷完 <strong>① 完全手册 1~3篇 → ② 第4篇 → ③ 第5篇驱动入门</strong></td>
+                  <td>每天晚上留 30 分钟刷 C 语言基础题（指针、结构体对齐、<code>static/const/volatile</code>、链表）。</td>
+                </tr>
+                <tr>
+                  <td><strong>2 月（W5 – W8）</strong><br/>01.28 – 03.02</td>
+                  <td>啃透 <strong>④《Linux 驱动大全》</strong>（必看 7 章 + 选看 1~2 章）</td>
+                  <td>每学完一章画一张结构体与调用流程图；第 8 周末下单 T113 开发板准备接第 6 门课。</td>
+                </tr>
+                <tr>
+                  <td><strong>3 月上中旬（W9 – W10）</strong><br/>03.03 – 03.18</td>
+                  <td>刷完 <strong>⑤ 系统移植（U-Boot + 内核 + 根文件系统）</strong>，开始 <strong>⑥ 韦东山 Tina-BSP</strong></td>
+                  <td><span class="tag tag-hot">关键动作</span><strong>3 月中旬写完初版简历，先投 15~20 家中小厂试水面试！</strong>千万别等全部看完才投。</td>
+                </tr>
+                <tr>
+                  <td><strong>3 月下旬（W11 – W12）</strong><br/>03.19 – 03.31</td>
+                  <td>刷完 <strong>⑥ 韦东山 Tina-BSP 第二期（Bring-up 与量产）</strong></td>
+                  <td>把 ④⑤ IMX6ULL 驱动+移植 和 ⑥ T113 Tina-BSP 包装成 2 个简历项目，更新简历正式海投中大厂与芯片原厂/方案商。</td>
+                </tr>
+                <tr>
+                  <td><strong>4 月（W13 – W16）</strong><br/>04.01 – 04.25</td>
+                  <td>不再开新大课，回顾笔记 + 针对面试薄弱点回看对应章节</td>
+                  <td>在 <a target="_blank" href="https://www.nowcoder.com/">牛客网</a> 刷嵌入式 BSP/驱动面经 + <a target="_blank" href="https://leetcode.cn/problem-list/2cktkvj/">力扣 Hot 100</a> 基础链表/位运算/字符串题，集中面试拿 Offer。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout callout-success" style="margin-top:14px;">
+            <strong>遇到报错去哪查？</strong>每天 9~10 小时里建议 <strong>4 小时看课记笔记 + 5 小时动手敲代码上板排错</strong>。遇到编译报错或驱动不工作，直接去 <a target="_blank" href="https://forums.100ask.net/">百问网官方问答社区（forums.100ask.net）</a> 或 <a target="_blank" href="https://100ask.net/download">新版下载中心</a> 查资料和提问，别在一个环境小报错上死磕一整天！
+          </div>
+        </div>
+      </section>
+
+      <footer style="text-align:center;color:var(--text-muted);font-size:13px;padding-top:14px;border-top:1px solid var(--border);">
+        韦东山嵌入式 Linux BSP 精确选课单与观看顺序（2027 春招版 · 全部链接已于 2026-12-30 浏览器实测可访问）· 勾选进度自动同步至云端数据库
+      </footer>
+    </main>
+  </div>
+
+  <!-- Auth Modal -->
+  <div class="modal-backdrop no-print" id="authModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+      <h3 id="authModalTitle">解锁云端打卡</h3>
+      <p class="modal-desc">请输入服务端配置的管理口令（<code>ADMIN_PASSWORD</code>），验证通过后当前设备将保持登录状态。</p>
+      <form id="authForm">
+        <input class="modal-input" type="password" id="authPasswordInput" placeholder="输入管理口令" autocomplete="current-password" required />
+        <div class="modal-error" id="authError"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn" id="authCancelBtn">取消</button>
+          <button type="submit" class="btn btn-primary-soft" id="authSubmitBtn">确认解锁</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container no-print" id="toastContainer"></div>
+
+  <script>
+    const PLAN_ID = 'bsp_spring_2027';
+    const STORAGE_KEY = 'weidongshan_bsp_courses_v2';
+    const THEME_KEY = 'weidongshan_bsp_theme_v2';
+    const IS_CLOUD_MODE = window.location.protocol !== 'file:';
+
+    const checkboxes = Array.from(document.querySelectorAll('.checklist input[type="checkbox"]'));
+    const totalPctEl = document.getElementById('totalPct');
+    const totalBarEl = document.getElementById('totalBar');
+    const totalDoneTextEl = document.getElementById('totalDoneText');
+    const syncStatusEl = document.getElementById('syncStatus');
+    const authBtn = document.getElementById('authBtn');
+    const authModal = document.getElementById('authModal');
+    const authForm = document.getElementById('authForm');
+    const authPasswordInput = document.getElementById('authPasswordInput');
+    const authErrorEl = document.getElementById('authError');
+    const authSubmitBtn = document.getElementById('authSubmitBtn');
+    const authCancelBtn = document.getElementById('authCancelBtn');
+    const migrateBanner = document.getElementById('migrateBanner');
+    const migrateText = document.getElementById('migrateText');
+    const migrateBtn = document.getElementById('migrateBtn');
+    const migrateDismissBtn = document.getElementById('migrateDismissBtn');
+    const toastContainer = document.getElementById('toastContainer');
+
+    let isAuthenticated = !IS_CLOUD_MODE;
+    let authRequired = IS_CLOUD_MODE;
+    let inFlightCount = 0;
+    let pendingToggle = null;
+    let cloudHasAnyChecked = false;
+    let migrationDismissed = false;
+    const itemReqSeq = {};
+
+    function showToast(message, type = 'info') {
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = message;
+      toastContainer.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.2s ease';
+        setTimeout(() => el.remove(), 220);
+      }, 2800);
+    }
+
+    function setSyncStatus(text, state) {
+      syncStatusEl.textContent = text;
+      syncStatusEl.setAttribute('data-state', state);
+    }
+
+    function loadLocalState() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
+    }
+    function saveLocalState(state) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    const initialLocalState = loadLocalState();
+
+    function collectCurrentState() {
+      const state = {};
+      checkboxes.forEach(cb => { state[cb.id] = cb.checked; });
+      return state;
+    }
+
+    function renderProgress(persistLocal = true) {
+      const state = {};
+      let done = 0;
+      checkboxes.forEach(cb => {
+        state[cb.id] = cb.checked;
+        cb.closest('li').classList.toggle('done', cb.checked);
+        if (cb.checked) done++;
+      });
+      if (persistLocal) saveLocalState(state);
+
+      const total = checkboxes.length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      totalPctEl.textContent = pct + '%';
+      totalBarEl.style.width = pct + '%';
+      totalDoneTextEl.textContent = `已完成 ${done} / ${total} 项`;
+
+      document.querySelectorAll('[data-course-progress]').forEach(el => {
+        const key = el.getAttribute('data-course-progress');
+        const card = document.getElementById(key);
+        if (!card) return;
+        const items = card.querySelectorAll('input[type="checkbox"]');
+        const checked = card.querySelectorAll('input[type="checkbox"]:checked').length;
+        el.textContent = `${checked} / ${items.length}`;
+        el.style.color = checked === items.length && items.length > 0 ? 'var(--success)' : 'var(--text-muted)';
+      });
+    }
+
+    function applyStateToCheckboxes(itemsMap, persistLocal = true) {
+      checkboxes.forEach(cb => {
+        cb.checked = Boolean(itemsMap && itemsMap[cb.id]);
+      });
+      renderProgress(persistLocal);
+    }
+
+    function updateAuthUI() {
+      if (!IS_CLOUD_MODE) {
+        authBtn.style.display = 'none';
+        setSyncStatus('本地自动保存', 'synced');
+        return;
+      }
+      if (!authRequired) {
+        authBtn.style.display = 'none';
+      } else if (isAuthenticated) {
+        authBtn.style.display = '';
+        authBtn.textContent = '退出编辑模式';
+        authBtn.classList.remove('btn-primary-soft');
+      } else {
+        authBtn.style.display = '';
+        authBtn.textContent = '解锁云端打卡';
+        authBtn.classList.add('btn-primary-soft');
+      }
+      maybeShowMigrationBanner();
+    }
+
+    function maybeShowMigrationBanner() {
+      if (!IS_CLOUD_MODE || !isAuthenticated || cloudHasAnyChecked || migrationDismissed) {
+        migrateBanner.hidden = true;
+        return;
+      }
+      const localCheckedCount = checkboxes.filter(cb => Boolean(initialLocalState[cb.id])).length;
+      if (localCheckedCount > 0) {
+        migrateText.textContent = `检测到本机缓存有 ${localCheckedCount} 项已完成记录，是否一键迁移到云端数据库？`;
+        migrateBanner.hidden = false;
+      } else {
+        migrateBanner.hidden = true;
+      }
+    }
+
+    function openAuthModal(message = '') {
+      authErrorEl.textContent = message;
+      authPasswordInput.value = '';
+      authModal.hidden = false;
+      setTimeout(() => authPasswordInput.focus(), 30);
+    }
+
+    function closeAuthModal() {
+      authModal.hidden = true;
+      authErrorEl.textContent = '';
+      pendingToggle = null;
+    }
+
+    async function apiFetch(url, options = {}) {
+      const headers = Object.assign({ 'Content-Type': 'application/json' }, options.headers || {});
+      const resp = await fetch(url, Object.assign({ credentials: 'same-origin' }, options, { headers }));
+      let data = {};
+      try { data = await resp.json(); } catch {}
+      if (!resp.ok) {
+        const err = new Error(data.detail || `请求失败 (${resp.status})`);
+        err.status = resp.status;
+        throw err;
+      }
+      return data;
+    }
+
+    async function syncFromCloud() {
+      if (!IS_CLOUD_MODE) return;
+      setSyncStatus('同步中...', 'syncing');
+      try {
+        const [authData, progressData] = await Promise.all([
+          apiFetch('/api/auth/me', { method: 'GET' }),
+          apiFetch(`/api/progress?plan=${encodeURIComponent(PLAN_ID)}`, { method: 'GET' }),
+        ]);
+        isAuthenticated = Boolean(authData.authenticated);
+        authRequired = Boolean(authData.authRequired);
+
+        const cloudItems = progressData.items || {};
+        cloudHasAnyChecked = Object.values(cloudItems).some(Boolean);
+        applyStateToCheckboxes(cloudItems, true);
+        updateAuthUI();
+
+        if (isAuthenticated) {
+          setSyncStatus('已同步云端', 'synced');
+        } else {
+          setSyncStatus('只读模式（点下方解锁）', 'readonly');
+        }
+      } catch (err) {
+        setSyncStatus('云端连接失败', 'error');
+        showToast(err.message || '无法连接到云端数据库', 'error');
+      }
+    }
+
+    async function persistSingleItem(cb, targetChecked) {
+      const id = cb.id;
+      const seq = (itemReqSeq[id] || 0) + 1;
+      itemReqSeq[id] = seq;
+
+      inFlightCount++;
+      setSyncStatus('保存中...', 'syncing');
+
+      try {
+        await apiFetch(`/api/progress/${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ plan: PLAN_ID, checked: targetChecked }),
+        });
+        if (targetChecked) {
+          cloudHasAnyChecked = true;
+          migrateBanner.hidden = true;
+        }
+        if (inFlightCount <= 1) {
+          setSyncStatus('已同步云端', 'synced');
+        }
+      } catch (err) {
+        if (itemReqSeq[id] === seq) {
+          cb.checked = !targetChecked;
+          renderProgress(true);
+          if (err.status === 401) {
+            isAuthenticated = false;
+            updateAuthUI();
+            setSyncStatus('登录已失效', 'readonly');
+            pendingToggle = { cb, targetChecked };
+            openAuthModal('登录状态已失效，请重新输入口令解锁');
+          } else {
+            setSyncStatus('同步失败', 'error');
+            showToast(`保存失败，已回滚：${err.message}`, 'error');
+          }
+        }
+      } finally {
+        inFlightCount = Math.max(0, inFlightCount - 1);
+      }
+    }
+
+    async function handleCheckboxChange(cb) {
+      const targetChecked = cb.checked;
+      if (!IS_CLOUD_MODE) {
+        renderProgress(true);
+        return;
+      }
+      if (!isAuthenticated) {
+        cb.checked = !targetChecked;
+        pendingToggle = { cb, targetChecked };
+        openAuthModal('当前为只读模式，输入口令解锁后将自动保存此项');
+        return;
+      }
+      renderProgress(true);
+      await persistSingleItem(cb, targetChecked);
+    }
+
+    // Initial render from local cache to avoid flicker, then hydrate from cloud
+    applyStateToCheckboxes(initialLocalState, false);
+    checkboxes.forEach(cb => {
+      cb.addEventListener('change', () => handleCheckboxChange(cb));
+    });
+    updateAuthUI();
+    if (IS_CLOUD_MODE) {
+      syncFromCloud();
+    }
+
+    authBtn.addEventListener('click', async () => {
+      if (!IS_CLOUD_MODE) return;
+      if (isAuthenticated) {
+        try {
+          await apiFetch('/api/auth/logout', { method: 'POST' });
+          isAuthenticated = false;
+          updateAuthUI();
+          setSyncStatus('只读模式（点下方解锁）', 'readonly');
+          showToast('已退出编辑模式', 'info');
+        } catch (err) {
+          showToast(err.message || '退出失败', 'error');
+        }
+      } else {
+        openAuthModal();
+      }
+    });
+
+    authCancelBtn.addEventListener('click', closeAuthModal);
+    authModal.addEventListener('click', e => {
+      if (e.target === authModal) closeAuthModal();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !authModal.hidden) closeAuthModal();
+    });
+
+    authForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      const password = authPasswordInput.value;
+      if (!password) return;
+
+      authSubmitBtn.disabled = true;
+      authSubmitBtn.textContent = '验证中...';
+      authErrorEl.textContent = '';
+
+      try {
+        await apiFetch('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ password }),
+        });
+        const queued = pendingToggle;
+        closeAuthModal();
+        isAuthenticated = true;
+        updateAuthUI();
+        setSyncStatus('已同步云端', 'synced');
+        showToast('已解锁云端编辑模式', 'success');
+
+        if (queued) {
+          queued.cb.checked = queued.targetChecked;
+          renderProgress(true);
+          await persistSingleItem(queued.cb, queued.targetChecked);
+        }
+      } catch (err) {
+        authErrorEl.textContent = err.message || '验证失败';
+      } finally {
+        authSubmitBtn.disabled = false;
+        authSubmitBtn.textContent = '确认解锁';
+      }
+    });
+
+    migrateBtn.addEventListener('click', async () => {
+      migrateBtn.disabled = true;
+      setSyncStatus('迁移中...', 'syncing');
+      try {
+        const itemsToUpload = {};
+        checkboxes.forEach(cb => {
+          if (initialLocalState[cb.id]) itemsToUpload[cb.id] = true;
+        });
+        await apiFetch('/api/progress/bulk', {
+          method: 'PUT',
+          body: JSON.stringify({ plan: PLAN_ID, items: itemsToUpload }),
+        });
+        cloudHasAnyChecked = true;
+        migrateBanner.hidden = true;
+        applyStateToCheckboxes(itemsToUpload, true);
+        setSyncStatus('已同步云端', 'synced');
+        showToast(`已成功将 ${Object.keys(itemsToUpload).length} 项本地进度迁移至云端`, 'success');
+      } catch (err) {
+        setSyncStatus('迁移失败', 'error');
+        showToast(`迁移失败：${err.message}`, 'error');
+      } finally {
+        migrateBtn.disabled = false;
+      }
+    });
+
+    migrateDismissBtn.addEventListener('click', () => {
+      migrationDismissed = true;
+      migrateBanner.hidden = true;
+    });
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem(THEME_KEY, theme);
+      const label = theme === 'dark' ? '浅色模式' : '深色模式';
+      document.getElementById('themeBtn').textContent = label;
+      document.getElementById('mobileThemeBtn').textContent = label;
+    }
+    applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+
+    function toggleTheme() {
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    }
+    document.getElementById('themeBtn').addEventListener('click', toggleTheme);
+    document.getElementById('mobileThemeBtn').addEventListener('click', toggleTheme);
+
+    let allExpanded = true;
+    const expandBtn = document.getElementById('expandBtn');
+    expandBtn.addEventListener('click', () => {
+      allExpanded = !allExpanded;
+      document.querySelectorAll('details.course-card').forEach(d => d.open = allExpanded);
+      expandBtn.textContent = allExpanded ? '折叠全部' : '展开全部';
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', async () => {
+      if (IS_CLOUD_MODE && !isAuthenticated) {
+        openAuthModal('请先解锁云端编辑后再执行重置');
+        return;
+      }
+      if (!confirm('确定要清空所有课程打卡进度吗？')) return;
+
+      if (!IS_CLOUD_MODE) {
+        checkboxes.forEach(cb => cb.checked = false);
+        renderProgress(true);
+        return;
+      }
+
+      setSyncStatus('重置中...', 'syncing');
+      try {
+        await apiFetch(`/api/progress?plan=${encodeURIComponent(PLAN_ID)}`, { method: 'DELETE' });
+        cloudHasAnyChecked = false;
+        migrationDismissed = true;
+        checkboxes.forEach(cb => cb.checked = false);
+        renderProgress(true);
+        setSyncStatus('已同步云端', 'synced');
+        showToast('云端与本地打卡进度已重置', 'warn');
+      } catch (err) {
+        if (err.status === 401) {
+          isAuthenticated = false;
+          updateAuthUI();
+          openAuthModal('登录状态已失效，请重新输入口令解锁');
+        } else {
+          setSyncStatus('重置失败', 'error');
+          showToast(`重置失败：${err.message}`, 'error');
+        }
+      }
+    });
+
+    const sidebar = document.getElementById('sidebar');
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => sidebar.classList.toggle('open'));
+    document.querySelectorAll('.nav-link').forEach(l => l.addEventListener('click', () => sidebar.classList.remove('open')));
+
+    const sections = Array.from(document.querySelectorAll('header[id], section[id], details.course-card[id]'));
+    const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+    window.addEventListener('scroll', () => {
+      let currentId = '';
+      for (const sec of sections) {
+        if (sec.getBoundingClientRect().top <= 120) currentId = sec.id;
+      }
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + currentId));
+    }, { passive: true });
+  </script>
+</body>
+</html>
